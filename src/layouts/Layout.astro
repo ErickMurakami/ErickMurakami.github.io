@@ -7,7 +7,6 @@ import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-600.css";
 import "@fontsource/inter/latin-700.css";
 import Icon from "../components/Icon.astro";
-import DriftCursor from "../components/DriftCursor.astro";
 import ImageViewer from "../components/ImageViewer.astro";
 import { getPublishedCertifications } from "../lib/certifications";
 import { getPublishedPosts } from "../lib/blog";
@@ -266,13 +265,11 @@ if (posts.length)
         <span>© {new Date().getFullYear()} Erick Murakami</span>
       </div>
     </footer>
-    <DriftCursor />
     <ImageViewer />
     <script>
       import "../scripts/navigation";
       import "../scripts/environment";
       import "../scripts/home-motion";
-      import "../scripts/cursor";
       import "../scripts/images";
     </script>
   </body>

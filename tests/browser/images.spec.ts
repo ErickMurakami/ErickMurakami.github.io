@@ -55,17 +55,17 @@ for (const prefix of ['', '/pt']) {
   }
 }
 
-test('image dialog remains accessible in both themes and keeps the custom cursor in its top layer', async ({ page }) => {
+test('image dialog remains accessible in both themes with native cursors', async ({ page }) => {
   await page.goto('/projects/roast-my-taste/');
   for (const theme of ['dark', 'light']) {
     if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.theme').click();
     await page.locator('[data-image-zoom]').last().click();
     const viewer = page.locator('[data-image-viewer]');
-    await expect(viewer.locator('[data-drift-cursor]')).toHaveCount(1);
+    await expect(viewer.locator('[data-image-viewer-close]')).toHaveCSS('cursor', 'pointer');
     const violations = (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations;
     expect(violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
     await page.keyboard.press('Escape');
-    await expect(page.locator('body > [data-drift-cursor]')).toHaveCount(1);
+    await expect(page.locator('[data-drift-cursor]')).toHaveCount(0);
   }
 });
 

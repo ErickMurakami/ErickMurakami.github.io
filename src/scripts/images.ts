@@ -11,17 +11,13 @@ function initializeImages() {
   let trigger: HTMLElement | null = null;
   let overflow = '', padding = '', anchoring = '';
   let savedX = 0, savedY = 0;
-  let cursor: HTMLElement | null = null;
-  const refreshCursor = () => document.dispatchEvent(new Event('cursor:refresh'));
   const restore = () => {
     document.documentElement.style.overflow = overflow;
     document.body.style.paddingRight = padding;
     document.documentElement.style.setProperty('overflow-anchor', anchoring);
-    if (cursor) { document.body.append(cursor); cursor = null; }
     if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     window.scrollTo({ left: savedX, top: savedY, behavior: 'instant' });
     trigger = null;
-    refreshCursor();
   };
   const close = () => { if (dialog?.open) dialog.close(); };
   document.querySelectorAll<HTMLImageElement>('img').forEach(image => { image.draggable = false; });
@@ -58,12 +54,8 @@ function initializeImages() {
       if (gutter > 0) document.body.style.paddingRight = `${gutter}px`;
       document.documentElement.style.overflow = 'hidden';
       document.documentElement.style.setProperty('overflow-anchor', 'none');
-      cursor = document.querySelector<HTMLElement>('[data-drift-cursor]');
-      // Keep the cursor in the dialog's top layer while the page remains behind it.
-      if (cursor) dialog.append(cursor);
       dialog.showModal();
       window.scrollTo({ left: savedX, top: savedY, behavior: 'instant' });
-      refreshCursor();
     }, { signal });
     dialog.querySelector('[data-image-viewer-close]')?.addEventListener('click', close, { signal });
     dialog.addEventListener('click', event => {
