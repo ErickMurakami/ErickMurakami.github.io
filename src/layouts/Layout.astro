@@ -39,12 +39,14 @@ interface Props {
   title: string;
   projectTitle?: string;
   articleTitle?: string;
+  socialImage?: string;
   description?: string;
 }
 const {
   title,
   projectTitle,
   articleTitle,
+  socialImage,
   description = localized(
     "Backend projects by Erick Murakami: personal finance, delivery orders, Redis rate limiting and PostgreSQL multitenancy.",
     "Projetos backend de Erick Murakami: finanças pessoais, gestão de pedidos, controle de requisições com Redis e multitenancy com PostgreSQL.",
@@ -87,13 +89,13 @@ if (posts.length)
     <meta property="og:url" content={canonical} />
     <meta
       property="og:image"
-      content={new URL(pt ? "/social-pt.png" : "/social.png", Astro.site)}
+      content={new URL(socialImage ?? (pt ? "/social-pt.png" : "/social.png"), Astro.site)}
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Erick Murakami — Back-end Software Engineer. Java, Quarkus and Spring Boot."
+      content={socialImage ? title : "Erick Murakami — Back-end Software Engineer. Java, Quarkus and Spring Boot."}
     />
     <meta name="twitter:card" content="summary_large_image" />
     {(isNotFound || Astro.url.pathname === "/pt/404/") && (

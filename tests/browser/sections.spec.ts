@@ -29,7 +29,7 @@ for (const prefix of ["", "/pt"]) {
     await expect(
       page.locator('.primary-nav a[href*="certifications"]'),
     ).toHaveCount(0);
-    await expect(page.locator('.primary-nav a[href*="blog"]')).toHaveCount(0);
+    await expect(page.locator(`.primary-nav a[href="${prefix}/blog/"]`)).toHaveCount(1);
     await page.goto(`${prefix}/projects/`);
     await expect(page.locator(".project-card")).toHaveCount(5);
     await page.locator(".language-toggle").click();
@@ -88,8 +88,8 @@ test("header and footer use EM branding and a compact primary menu", async ({
     const labels = await page.locator(".primary-nav a").allTextContents();
     expect(labels.map((label) => label.trim())).toEqual(
       home === "/"
-        ? ["Projects", "About", "Contact"]
-        : ["Projetos", "Sobre", "Contato"],
+        ? ["Projects", "Writing", "About", "Contact"]
+        : ["Projetos", "Artigos", "Sobre", "Contato"],
     );
   }
 });

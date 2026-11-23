@@ -2,6 +2,8 @@
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import Layout from "../layouts/Layout.astro";
+import ArticleImages from "./ArticleImages.astro";
+import { readingTime } from "../lib/reading-time.mjs";
 interface Props {
   posts: (CollectionEntry<"notes"> | CollectionEntry<"notesPt">)[];
   post?: CollectionEntry<"notes"> | CollectionEntry<"notesPt">;
@@ -12,11 +14,13 @@ const pt = locale === "pt";
 const home = pt ? "/pt/" : "/";
 const rendered = post ? await render(post) : null;
 const Content = rendered?.Content;
+const estimate = post ? readingTime(post.body).minutes : 1;
 ---
 
 <Layout
   title={post?.data.title ?? "Blog"}
   articleTitle={post?.data.title}
+  socialImage={post?.data.socialImage}
   description={
     post?.data.description ??
     (pt
@@ -34,6 +38,7 @@ const Content = rendered?.Content;
             timeZone: "UTC",
           })}
         </time>
+        <span class="reading-time"> · {estimate} {pt ? "min de leitura" : "min read"}</span>
       </p>
       <p class="intro">{post.data.description}</p>
       {Content && <Content />}
@@ -64,4 +69,5 @@ const Content = rendered?.Content;
       </div>
     </section>
   )}
+  {post && <ArticleImages locale={locale} />}
 </Layout>

@@ -1,0 +1,72 @@
+---
+interface Props { locale: "en" | "pt" }
+const { locale } = Astro.props;
+const pt = locale === "pt";
+---
+<dialog class="article-image-viewer" aria-label={pt ? "Diagrama ampliado" : "Enlarged diagram"}>
+  <button type="button" autofocus>{pt ? "Fechar" : "Close"}</button>
+  <p class="article-image-hint">{pt ? "Deslize para os lados para explorar o diagrama." : "Swipe sideways to explore the diagram."}</p>
+  <img alt="" />
+</dialog>
+<script>
+  let cleanup = () => {};
+  function initialiseArticleImages() {
+    cleanup();
+    const dialog = document.querySelector<HTMLDialogElement>(".article-image-viewer");
+    if (!dialog) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let trigger: HTMLAnchorElement | undefined;
+    let previousOverflow = "";
+    let position = { x: 0, y: 0 };
+    const close = () => dialog.close();
+    const restore = () => {
+      document.body.style.overflow = previousOverflow;
+      trigger?.focus({ preventScroll: true });
+      window.scrollTo({ left: position.x, top: position.y, behavior: "instant" });
+      trigger = undefined;
+    };
+    document.querySelectorAll<HTMLAnchorElement>(".note a.article-diagram").forEach(link => {
+      link.addEventListener("click", event => {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const source = link.querySelector("img");
+        const image = dialog.querySelector("img");
+        if (!source || !image) return;
+        event.preventDefault();
+        trigger = link;
+        image.src = source.src;
+        image.alt = source.alt;
+        previousOverflow = document.body.style.overflow;
+        position = { x: scrollX, y: scrollY };
+        dialog.showModal();
+        document.body.style.overflow = "hidden";
+      }, { signal });
+    });
+    dialog.querySelector("button")?.addEventListener("click", close, { signal });
+    dialog.addEventListener("click", event => { if (event.target === dialog) close(); }, { signal });
+    dialog.addEventListener("close", restore, { signal });
+    cleanup = () => {
+      if (dialog.open) { dialog.close(); restore(); }
+      controller.abort();
+    };
+  }
+  document.addEventListener("astro:before-swap", () => cleanup());
+  document.addEventListener("astro:page-load", initialiseArticleImages);
+  initialiseArticleImages();
+</script>
+<style is:global>
+  .note { font-size: 1rem; }
+  .note img { display: block; width: 100%; height: auto; margin-block: 24px; }
+  .note a.article-diagram { display: block; }
+  .note a.article-diagram:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+  .article-image-viewer { max-width: min(96vw, 1200px); max-height: 94dvh; margin: auto; padding: 16px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); overflow: auto; }
+  .article-image-viewer::backdrop { background: #000b; }
+  .article-image-hint { display: none; }
+  .article-image-viewer button { display: block; margin: 0 0 12px auto; padding: 8px 16px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); cursor: pointer; }
+  .article-image-viewer img { display: block; max-width: 100%; height: auto; max-height: 80dvh; margin: auto; }
+  @media (max-width: 650px) {
+    .article-image-hint { display: block; font-size: 14px; margin-bottom: 12px; }
+    .article-image-viewer img { min-width: 720px; max-height: none; }
+    .article-image-viewer button { position: sticky; top: 0; right: 0; }
+  }
+</style>

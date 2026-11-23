@@ -16,6 +16,7 @@ const noteSchema = z.object({
   category: z.string(),
   draft: z.boolean().default(false),
   localOnly: z.boolean().default(false),
+  socialImage: z.string().startsWith("/").optional(),
 });
 const certificationSchema = z
   .object({
