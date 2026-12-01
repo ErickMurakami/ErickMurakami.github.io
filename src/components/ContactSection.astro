@@ -2,8 +2,9 @@
 interface Props {
   locale: "en" | "pt";
   standalone?: boolean;
+  number?: string;
 }
-const { locale, standalone = false } = Astro.props;
+const { locale, standalone = false, number } = Astro.props;
 const pt = locale === "pt";
 const Heading = standalone ? "h1" : "h2";
 const channels = [
@@ -31,12 +32,11 @@ const channels = [
 ---
 
 <section id="contact" class="shell contact-banner section-layout">
-  <div class="section-rail home-section-intro">
-    {!standalone && (
-      <p class="section-kicker"><span class="section-number" aria-hidden="true" />{pt ? "Vamos conversar" : "Let’s talk"}</p>
-    )}
-    <Heading>{pt ? "Entre em contato" : "Get in touch"}</Heading>
-  </div>
+  <Heading class="chapter-heading" data-chapter-heading={standalone ? undefined : ""}>
+    {number && <span class="chapter-no" aria-hidden="true">{number}</span>}
+    {pt ? "Entre em contato" : "Get in touch"}
+  </Heading>
+  <div class="section-rail home-section-intro"></div>
   <ul class="contact-links resume-links">
     {channels.map((channel) => (
       <li>

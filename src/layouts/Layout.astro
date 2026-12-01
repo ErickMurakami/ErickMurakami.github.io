@@ -164,7 +164,6 @@ if (posts.length)
         >
           <span class="brand-symbol">EM<span>.</span></span>
           <span class="brand-name">Erick Murakami</span>
-          <span class="brand-role">{localized("Backend Engineer", "Engenheiro Back-end")}</span>
         </a>
         <nav
           class="primary-nav"
@@ -245,54 +244,27 @@ if (posts.length)
       <slot />
     </main>
     <footer class="footer">
-      <div class="shell">
-        <div class="footer-grid">
-          <div class="footer-identity">
+      <div class="shell footer-row">
+        <a
+          class="brand-symbol"
+          href={home}
+          aria-label={localized("Home", "Início")}
+        >EM<span>.</span></a>
+        <ul class="footer-links">
+          {links.map(([href, label]) => (
+            <li><a href={href}>{label}</a></li>
+          ))}
+          <li class="footer-gap"><a href="https://github.com/ErickMurakami" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="https://www.linkedin.com/in/erick-murakami" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
+          <li>
             <a
-              class="brand-symbol"
-              href={home}
-              aria-label={localized("Home", "Início")}
-            >EM<span>.</span></a>
-            <p>
-              {localized(
-                "Erick Murakami. Backend software engineer working with Java, Spring Boot and Quarkus.",
-                "Erick Murakami. Engenheiro de software back-end com Java, Spring Boot e Quarkus.",
-              )}
-            </p>
-          </div>
-          <div class="footer-nav">
-            <div>
-              <span class="meta-label">{localized("Site", "Site")}</span>
-              <ul>
-                {links.map(([href, label]) => (
-                  <li><a href={href}>{label}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <span class="meta-label">{localized("Elsewhere", "Em outros lugares")}</span>
-              <ul>
-                <li>
-                  <a href="https://github.com/ErickMurakami" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-                </li>
-                <li>
-                  <a href="https://www.linkedin.com/in/erick-murakami" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-                </li>
-                <li>
-                  <a
-                    href={pt ? "/resume/erick-murakami-curriculo-pt.pdf" : "/resume/erick-murakami-resume-en.pdf"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >{localized("CV (PDF) ↗", "Currículo (PDF) ↗")}</a>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div class="footer-base">
-          <span>© {new Date().getFullYear()} Erick Murakami</span>
-          <span>{localized("Built with Astro · Hosted on GitHub Pages", "Feito com Astro · Hospedado no GitHub Pages")}</span>
-        </div>
+              href={pt ? "/resume/erick-murakami-curriculo-pt.pdf" : "/resume/erick-murakami-resume-en.pdf"}
+              target="_blank"
+              rel="noopener noreferrer"
+            >{localized("CV ↗", "Currículo ↗")}</a>
+          </li>
+        </ul>
+        <span class="footer-copy">© {new Date().getFullYear()} Erick Murakami</span>
       </div>
     </footer>
     <ImageViewer />
@@ -302,6 +274,7 @@ if (posts.length)
       import "../scripts/home-motion";
       import "../scripts/images";
       import "../scripts/reading";
+      import "../scripts/chapters";
     </script>
   </body>
 </html>

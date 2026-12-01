@@ -39,9 +39,8 @@ const formatDate = (date: Date, long = false) =>
       <TableOfContents headings={rendered?.headings ?? []} locale={locale} />
       <article class="prose note">
         <header class="article-header">
-          <p class="eyebrow">{post.data.category}</p>
           <p class="post-meta">
-            Erick Murakami ·{" "}
+            {post.data.category} ·{" "}
             <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, true)}</time>
             <span class="reading-time"> · {estimate} {pt ? "min de leitura" : "min read"}</span>
           </p>
@@ -53,9 +52,7 @@ const formatDate = (date: Date, long = false) =>
   ) : (
     <section class="shell section">
       <div class="page-intro">
-        <p class="eyebrow">{pt ? "Artigos" : "Writing"}</p>
         <h1>{pt ? "Artigos" : "Articles"}</h1>
-        <p class="page-lede">{listingDescription}</p>
       </div>
       <ol class="post-list post-index">
         {posts.map((entry) => (

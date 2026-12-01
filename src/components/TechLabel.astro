@@ -1,8 +1,10 @@
 ---
 interface Props {
   name: string;
+  /** Text only: logos are reserved for the stack strip and case-study headers. */
+  plain?: boolean;
 }
-const { name } = Astro.props;
+const { name, plain = false } = Astro.props;
 const normalized = name.toLowerCase();
 const logos: Record<string, string> = {
   langchain4j: "langchain4j",
@@ -27,7 +29,7 @@ const key = Object.keys(logos).find((key) => normalized.startsWith(key));
 ---
 
 <span class="tech-label">
-  {key && (
+  {key && !plain && (
     <img
       src={`/technologies/${logos[key]}.${key === "langchain4j" ? "png" : "svg"}`}
       alt=""

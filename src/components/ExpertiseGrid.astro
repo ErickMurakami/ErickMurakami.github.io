@@ -57,9 +57,9 @@ const cards = pt
   <div class="expertise-grid">
     {cards.map((card) => (
       <article class="expertise-card">
-        <p class="expertise-label">{card.label}</p>
-        <h2>{card.title}</h2>
+        <h3>{card.title}</h3>
         <p>{card.text}</p>
+        <p class="expertise-label">{card.label}</p>
       </article>
     ))}
   </div>

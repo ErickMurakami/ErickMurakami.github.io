@@ -36,12 +36,11 @@ function initializeHeader() {
     });
   }
   if (header && "ResizeObserver" in window) {
-    resizeObserver = new ResizeObserver(() =>
-      document.documentElement.style.setProperty(
-        "--header-offset",
-        `${header.getBoundingClientRect().height + 16}px`,
-      ),
-    );
+    resizeObserver = new ResizeObserver(() => {
+      const height = header.getBoundingClientRect().height;
+      document.documentElement.style.setProperty("--header-height", `${height}px`);
+      document.documentElement.style.setProperty("--header-offset", `${height + 16}px`);
+    });
     resizeObserver.observe(header);
   }
   const updateSectionNavigation = () => {

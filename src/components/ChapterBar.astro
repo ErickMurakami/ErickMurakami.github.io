@@ -1,0 +1,30 @@
+---
+// Compact, sticky echo of a homepage chapter heading. Purely visual: the real
+// <h2> stays in the document and the accessibility tree; this bar is hidden
+// from assistive technology and takes no layout space. Its optional link is a
+// pointer shortcut only (tabindex -1): the same destination is a regular,
+// keyboard-reachable link inside the section itself.
+interface Props {
+  number: string;
+  title: string;
+  note?: string;
+  href?: string;
+  linkLabel?: string;
+}
+const { number, title, note, href, linkLabel } = Astro.props;
+---
+
+<div class="chapter-bar" aria-hidden="true" data-chapter-bar>
+  <div class="chapter-bar-inner">
+    <div class="shell chapter-bar-row">
+      <span class="chapter-no">{number}</span>
+      <span class="chapter-bar-title" data-chapter-title>{title}</span>
+      {note && <span class="chapter-bar-note">{note}</span>}
+      {href && linkLabel && (
+        <a class="chapter-bar-link" href={href} tabindex="-1">
+          {linkLabel} <span class="arrow">→</span>
+        </a>
+      )}
+    </div>
+  </div>
+</div>

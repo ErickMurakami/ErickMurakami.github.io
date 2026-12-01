@@ -7,6 +7,7 @@ import TechLabel from "./TechLabel.astro";
 import CircuitField from "./CircuitField.astro";
 import ExpertiseGrid from "./ExpertiseGrid.astro";
 import BlogPreview from "./BlogPreview.astro";
+import ChapterBar from "./ChapterBar.astro";
 import Layout from "../layouts/Layout.astro";
 import { getPublishedPosts } from "../lib/blog";
 import { experience } from "../data/experience";
@@ -22,6 +23,12 @@ const projects = (await getCollection(pt ? "projectsPt" : "projects")).sort(
 const posts = await getPublishedPosts(locale);
 const current = experience[0];
 const stack = ["Java", "Quarkus", "Spring Boot", "PostgreSQL", "Docker", "LangChain4j"];
+// Chapter numbers follow the sections actually rendered (Writing is conditional).
+const chapterNumbers = ["focus", "projects", ...(posts.length ? ["writing"] : []), "about", "contact"];
+const number = (key: string) => String(chapterNumbers.indexOf(key) + 1).padStart(2, "0");
+const projectsLede = pt
+  ? "O que fiz em cada projeto, como funciona e o que ainda pode melhorar."
+  : "What each project does, how it works, and what I’d change.";
 ---
 
 <Layout title={pt ? "Engenheiro de Software Back-end" : "Backend Software Engineer"}>
@@ -98,23 +105,25 @@ const stack = ["Java", "Quarkus", "Spring Boot", "PostgreSQL", "Docker", "LangCh
         </div>
       </div>
       <div class="home-band home-band-expertise">
+        <ChapterBar number={number("focus")} title={pt ? "Foco em engenharia" : "Engineering focus"} />
         <div class="shell expertise-section section-layout">
-          <div class="section-rail home-section-intro">
-            <p class="section-kicker"><span class="section-number" aria-hidden="true" />{pt ? "Foco em engenharia" : "Engineering focus"}</p>
-          </div>
+          <h2 class="chapter-heading" data-chapter-heading><span class="chapter-no" aria-hidden="true">{number("focus")}</span>{pt ? "Foco em engenharia" : "Engineering focus"}</h2>
+          <div class="section-rail home-section-intro"></div>
           <ExpertiseGrid locale={locale} />
         </div>
       </div>
       <div class="home-band home-band-projects">
+        <ChapterBar
+          number={number("projects")}
+          title={pt ? "Projetos" : "Projects"}
+          note={projectsLede}
+          href={`${home}projects/`}
+          linkLabel={pt ? "Todos os projetos" : "All projects"}
+        />
         <section id="projects" class="shell section section-layout">
+          <h2 class="chapter-heading" data-chapter-heading><span class="chapter-no" aria-hidden="true">{number("projects")}</span>{pt ? "Projetos" : "Projects"}</h2>
           <div class="section-rail home-section-intro">
-            <p class="section-kicker"><span class="section-number" aria-hidden="true" />{pt ? "Projetos em destaque" : "Selected work"}</p>
-            <h2>{pt ? "Projetos" : "Projects"}</h2>
-            <p class="section-lede">
-              {pt
-                ? "O que fiz em cada projeto, como funciona e o que ainda pode melhorar."
-                : "What each project does, how it works, and what I’d change."}
-            </p>
+            <p class="section-lede">{projectsLede}</p>
             <a class="text-link" href={`${home}projects/`}>
               {pt ? "Ver todos os projetos" : "View all projects"} <span class="arrow" aria-hidden="true">→</span>
             </a>
@@ -124,7 +133,19 @@ const stack = ["Java", "Quarkus", "Spring Boot", "PostgreSQL", "Docker", "LangCh
       </div>
     </div>
   </section>
-  <BlogPreview posts={posts} locale={locale} />
-  <div class="home-band home-band-about"><AboutSection locale={locale} /></div>
-  <div class="home-band home-band-contact"><ContactSection locale={locale} /></div>
+  <BlogPreview posts={posts} locale={locale} number={number("writing")} />
+  <div class="home-band home-band-about">
+    <ChapterBar
+      number={number("about")}
+      title={pt ? "Sobre mim" : "About me"}
+      note={pt ? "Perfil profissional" : "Professional background"}
+      href={`${home}about/`}
+      linkLabel={pt ? "Mais detalhes" : "More details"}
+    />
+    <AboutSection locale={locale} number={number("about")} />
+  </div>
+  <div class="home-band home-band-contact">
+    <ChapterBar number={number("contact")} title={pt ? "Entre em contato" : "Get in touch"} />
+    <ContactSection locale={locale} number={number("contact")} />
+  </div>
 </Layout>

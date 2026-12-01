@@ -1,21 +1,28 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { readingTime } from "../lib/reading-time.mjs";
+import ChapterBar from "./ChapterBar.astro";
 interface Props {
   posts: (CollectionEntry<"notes"> | CollectionEntry<"notesPt">)[];
   locale: "en" | "pt";
+  number?: string;
 }
-const { posts, locale } = Astro.props;
+const { posts, locale, number = "03" } = Astro.props;
 const pt = locale === "pt";
 const home = pt ? "/pt/" : "/";
 ---
 
 {posts.length > 0 && (
   <div class="home-band home-band-writing">
+    <ChapterBar
+      number={number}
+      title={pt ? "Artigos" : "Articles"}
+      href={`${home}blog/`}
+      linkLabel={pt ? "Todos os artigos" : "All articles"}
+    />
     <section id="blog" class="shell section section-layout blog-preview">
+      <h2 class="chapter-heading" data-chapter-heading><span class="chapter-no" aria-hidden="true">{number}</span>{pt ? "Artigos" : "Articles"}</h2>
       <div class="section-rail home-section-intro">
-        <p class="section-kicker"><span class="section-number" aria-hidden="true" />{pt ? "Artigos" : "Writing"}</p>
-        <h2>{pt ? "Artigos" : "Articles"}</h2>
         <a class="text-link" href={`${home}blog/`}>
           {pt ? "Ver todos os artigos" : "All articles"} <span class="arrow" aria-hidden="true">→</span>
         </a>
