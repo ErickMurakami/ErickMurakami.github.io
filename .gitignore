@@ -23,3 +23,11 @@ test-results/
 /src/content/certifications/local-preview-*.md
 /src/content/certifications-pt/local-preview-*.md
 /src/content/learning/local-preview-*.md
+
+# Temporary fixtures written by tests/*-visibility.mjs. They are removed when a
+# run completes; an interrupted run can leave them behind, so never commit them.
+/src/content/notes/portfolio-visibility-check.md
+/src/content/notes-pt/portfolio-visibility-check.md
+/src/content/certifications/portfolio-visibility-check.md
+/src/content/certifications-pt/portfolio-visibility-check.md
+/src/content/learning/portfolio-training-qa-*.md
