@@ -21,7 +21,7 @@ A forma mais confiável que encontrei de enxergar esse progresso foram outros en
 
 O [Java Noroeste](https://javanoroeste.com.br/) é um grupo de usuários Java fundado em 2004, em Votuporanga, com o objetivo de difundir o Java pelo noroeste paulista. Seus eventos anuais, os Java Days, reúnem desenvolvedores de diferentes trajetórias e em momentos muito distintos da carreira.
 
-![Logo do Java Noroeste: uma raposa laranja ao lado das palavras "Java Noroeste" e do lema "Qual legado você quer deixar?"](/articles/java-communities/java-noroeste-logo.png)
+![Logo do Java Noroeste, uma raposa laranja ao lado das palavras "Java Noroeste" e do lema "Qual legado você quer deixar?", sobre uma mesa escura com um editor de código, uma caneca do Java e livros.](/articles/java-communities/java-noroeste-banner.jpg)
 
 É essa mistura que torna os eventos valiosos para mim. A mesma pergunta sobre um framework ou uma decisão de arquitetura recebe respostas bem diferentes dependendo de quem responde, e ouvi-las lado a lado ensina mais do que qualquer uma delas isoladamente.
 
@@ -39,7 +39,7 @@ Algumas das partes mais úteis desses eventos acontecem entre as sessões. As co
 
 O [Quarkus Club](https://quarkusclub.github.io/) é uma comunidade de desenvolvedores interessados em Java moderno, arquitetura cloud native e no ecossistema Quarkus. O Book Club da comunidade tem lido *Effective Java*, de Joshua Bloch, um item por sessão. Cada sessão vem com slides bilíngues e um módulo Quarkus cujos testes comprovam o que é apresentado, tudo publicado no [repositório do Book Club](https://github.com/quarkusclub/book-club) e no [site do GitHub Pages](https://quarkusclub.github.io/book-club/).
 
-![Logo do Quarkus Club: Duke, o mascote do Java, usando um capacete com chifres e carregando o logo do Quarkus, abaixo das palavras "Quarkus Club"](/articles/java-communities/quarkus-club-logo.svg)
+![Logo do Quarkus Club, o Duke com um capacete de chifres e o logo do Quarkus no corpo, abaixo das palavras "Quarkus Club", ao lado de um exemplar de Effective Java, uma caneca do Java e um método equals() na tela.](/articles/java-communities/quarkus-club-banner.jpg)
 
 A [introdução à leitura](https://quarkusclub.github.io/posts/welcome-to-the-effective-java-book-club/) resume bem o livro: ele não ensina Java, parte do princípio de que você já escreve Java e foca em como escrever melhor. É justamente por isso que a leitura tem sido uma lição de humildade. A maioria dos temas não era nova para mim. O que discuti-los em grupo revelou foi a distância entre conhecer uma regra e entender suas implicações.
 

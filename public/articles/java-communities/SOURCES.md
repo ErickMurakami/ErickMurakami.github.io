@@ -1,11 +1,8 @@
 # Community asset sources
 
-## Logos
+## Community banners
 
-Both logos are copied unchanged from the communities' own published assets. Neither source declares a licence; the logos are used only to identify each community in the article that discusses it.
-
-- `java-noroeste-logo.png`: https://javanoroeste.com.br/javanoroeste-images/logo-header.png (official website header logo, 347 × 94 PNG). No SVG version is published on the website or in https://github.com/JavaNoroeste.
-- `quarkus-club-logo.svg`: https://quarkusclub.github.io/images/quarkusclub.svg (official website logo; also `public/images/quarkusclub.svg` in https://github.com/quarkusclub/quarkusclub.github.io).
+- `java-noroeste-banner.jpg` and `quarkus-club-banner.jpg`: banners supplied by the site owner on 2026-12-01, featuring each community's official logo (Java Noroeste: https://javanoroeste.com.br/; Quarkus Club: https://quarkusclub.github.io/images/quarkusclub.svg). Converted from PNG to JPEG at the original dimensions (1774 × 887 and 1717 × 916). Neither community declares a licence for its logo; they are used only to identify each community in the article that discusses it.
 
 ## Quarkus Club Book Club material
 

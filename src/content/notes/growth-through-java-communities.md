@@ -21,7 +21,7 @@ That is the distinction this article is about. Acquiring knowledge is one thing.
 
 [Java Noroeste](https://javanoroeste.com.br/) is a Java User Group founded in 2004 in Votuporanga, with the aim of spreading Java across the north-west of São Paulo state. Its annual Java Day events bring together developers from different backgrounds and at very different stages of their careers.
 
-![Java Noroeste logo: an orange fox mascot beside the words "Java Noroeste" and the tagline "Qual legado você quer deixar?"](/articles/java-communities/java-noroeste-logo.png)
+![Java Noroeste logo, an orange fox mascot beside the words "Java Noroeste" and the tagline "Qual legado você quer deixar?", set against a dark desk with a code editor, a Java mug and books.](/articles/java-communities/java-noroeste-banner.jpg)
 
 That mix is what makes the events valuable to me. The same question about a framework or an architectural decision receives very different answers depending on who is answering, and hearing them side by side is more instructive than any single one.
 
@@ -39,7 +39,7 @@ Some of the most useful parts of these events happen between sessions. Conversat
 
 [Quarkus Club](https://quarkusclub.github.io/) is a community of developers interested in modern Java, cloud-native architecture and the Quarkus ecosystem. Its Book Club has been reading Joshua Bloch's *Effective Java*, one item per session. Each session comes with a bilingual slide deck and a Quarkus module whose tests back up the claims, all published in the [Book Club repository](https://github.com/quarkusclub/book-club) and on its [GitHub Pages site](https://quarkusclub.github.io/book-club/).
 
-![Quarkus Club logo: Duke, the Java mascot, wearing a horned helmet and carrying the Quarkus logo, beneath the words "Quarkus Club"](/articles/java-communities/quarkus-club-logo.svg)
+![Quarkus Club logo, Duke wearing a horned helmet with the Quarkus logo on its body beneath the words "Quarkus Club", beside a copy of Effective Java, a Java mug and an equals() method on screen.](/articles/java-communities/quarkus-club-banner.jpg)
 
 The [introduction to the reading](https://quarkusclub.github.io/posts/welcome-to-the-effective-java-book-club/) sums up the book well: it does not teach Java, it assumes you already write it and focuses on how to write it better. That premise is why the reading has been humbling. Most of the topics were not new to me. What discussing them collectively exposed was the distance between being familiar with a rule and understanding its implications.
 
