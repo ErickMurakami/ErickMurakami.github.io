@@ -47,6 +47,14 @@ function synchronizeDepth() {
   }
   if (reduced) hero?.style.removeProperty('--hero-scale');
   else hero?.style.setProperty('--hero-scale', heroScale.toFixed(4));
+  // Name opening: 0 while the hero is in place, 1 once it has scrolled ~55% of
+  // its height under the header. CSS slides the two name lines apart with it.
+  if (hero) {
+    const motionOff = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const exit = Math.min(1, Math.max(0, (top - hero.getBoundingClientRect().top) / (hero.offsetHeight * .55)));
+    if (motionOff) hero.style.removeProperty('--hero-exit');
+    else hero.style.setProperty('--hero-exit', exit.toFixed(4));
+  }
 }
 
 function initializeHomeMotion() {

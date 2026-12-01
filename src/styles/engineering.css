@@ -114,7 +114,7 @@ h1.chapter-heading { font-size: clamp(2.5rem, 4.4vw, 3.5rem); }
 .hero-status strong { color: var(--foreground); font-weight: 400; }
 .hero h1.hero-name {
   grid-column: 1 / -1; margin-bottom: clamp(32px, 4.5vw, 56px);
-  font-size: clamp(3.75rem, 14.2vw, 14.5rem); font-weight: 600; line-height: .82; letter-spacing: -.072em;
+  font-size: clamp(3.5rem, 12vw, 12.25rem); font-weight: 600; line-height: .84; letter-spacing: -.07em;
 }
 .hero-name span { display: block; }
 .hero-name span:last-child { margin-left: clamp(0px, 8.3vw, 116px); }
@@ -474,7 +474,7 @@ html:has(.note) { overflow-anchor: none; }
   .chapter-bar-note { display: none; }
   .hero { padding-block: 40px 48px; }
   .hero-status { min-block-size: 3.2em; margin-bottom: 28px; }
-  .hero h1.hero-name { font-size: clamp(3.5rem, 17vw, 5.5rem); margin-bottom: 24px; }
+  .hero h1.hero-name { font-size: clamp(3.25rem, 15vw, 5rem); margin-bottom: 24px; }
   .hero-name span:last-child { margin-left: 0; }
   .hero .role { font-size: 1.5rem; min-block-size: 2.4em; }
   .hero .intro { font-size: 16px; min-block-size: 5.1em; }
@@ -512,3 +512,4 @@ html:has(.note) { overflow-anchor: none; }
   .circuit-wave path { animation: none; transform: none; }
   .circuit-wave { transform: none; transition: none; }
 }
+  .hero-name span, .hero-name span:last-child { opacity: 1; transform: none; }
