@@ -46,6 +46,8 @@ interface Props {
   pageTitle?: string;
   /** Design previews: kept out of search results and the sitemap. */
   noindex?: boolean;
+  /** Homepage scroll effect; "roll" (camera roll) is the default, "none" disables it. */
+  scrollEffect?: "roll" | "none";
   socialImage?: string;
   description?: string;
 }
@@ -55,6 +57,7 @@ const {
   articleTitle,
   pageTitle,
   noindex = false,
+  scrollEffect = "roll",
   socialImage,
   description = localized(
     "Backend projects by Erick Murakami: personal finance, delivery orders, Redis rate limiting and PostgreSQL multitenancy.",
@@ -242,6 +245,7 @@ if (posts.length)
     <main
       id="main"
       class:list={{ "portfolio-home": onHome, "portfolio-page": !onHome }}
+      data-scroll-effect={onHome ? scrollEffect : undefined}
       data-page-section={pageSection}
       tabindex="-1"
       transition:name="page-content"

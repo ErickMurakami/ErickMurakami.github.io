@@ -41,19 +41,25 @@ for (const { width, fallback } of [320, 360, 390, 768, 1440].map(width => ({ wid
 }
 
 for (const prefix of ['', '/pt']) {
-  test(`home sections keep their natural size while scrolling ${prefix || 'en'}`, async ({ page }) => {
-    // Scroll-linked scaling was removed: resizing text while it is read adds motion without information.
+  test(`incoming sections grow while outgoing sections shrink in either scroll direction ${prefix || 'en'}`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${prefix}/`);
     await page.evaluate(() => document.fonts.ready);
+    const projects = page.locator('.home-band-projects > .shell');
+    const expertise = page.locator('.home-band-expertise > .shell');
+    const scale = (locator: typeof projects) => locator.evaluate(el => parseFloat(getComputedStyle(el).scale));
     const top = await page.locator('.home-band-projects').evaluate(el => el.getBoundingClientRect().top + scrollY);
-    for (const offset of [780, 315, 0]) {
-      await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), top - offset);
-      for (const band of ['.home-band-projects > .shell', '.home-band-expertise > .shell', '.hero-copy']) {
-        await expect(page.locator(band)).toHaveCSS('scale', 'none');
-        await expect(page.locator(band)).toHaveCSS('transform', 'none');
-      }
-    }
+    await page.evaluate(top => scrollTo({ top: top - 780, behavior: 'instant' }), top);
+    await expect.poll(() => scale(projects)).toBeLessThan(.95);
+    const incoming = await scale(projects), outgoing = await scale(expertise);
+    await page.evaluate(top => scrollTo({ top: top - 315, behavior: 'instant' }), top);
+    await expect.poll(() => scale(projects)).toBeGreaterThan(incoming + .02);
+    await expect.poll(() => scale(expertise)).toBeLessThan(outgoing - .005);
+    await page.evaluate(top => scrollTo({ top: top - 780, behavior: 'instant' }), top);
+    await expect.poll(() => scale(projects)).toBeCloseTo(incoming, 3);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(projects).toHaveCSS('scale', 'none');
+    await expect(expertise).toHaveCSS('scale', 'none');
   });
 }
 

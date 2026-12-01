@@ -422,6 +422,18 @@ html:has(.note) { overflow-anchor: none; }
   .section-layout { gap: 40px; }
   .section-layout > .chapter-heading, .professional-about > .chapter-heading { margin-bottom: 0; }
   .professional-about > .chapter-heading { margin-bottom: 32px; }
+/* "Camera roll" (default scroll effect, data-scroll-effect="roll"): an incoming
+   chapter grows from 94% while the outgoing one shrinks, and each chapter tilts
+   into place as it enters. Driven by scripts/home-motion.ts; off with reduced motion. */
+.has-scroll-chapters .home-band > .shell { scale: var(--chapter-scale, 1); transform-origin: center var(--chapter-origin, top); }
+.has-scroll-chapters .hero-copy, .has-scroll-chapters .circuit-field { scale: var(--hero-scale, 1); transform-origin: center bottom; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .portfolio-home[data-scroll-effect="roll"] .home-band > .shell { animation: chapter-roll linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; transform-origin: center top; }
+  }
+}
+@keyframes chapter-roll { from { opacity: .75; transform: perspective(1400px) translateY(14px) rotateX(-.6deg); } to { opacity: 1; transform: none; } }
+
   .section-rail:empty { display: none; }
   .specialty-strip > .shell { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .stack-list { justify-content: flex-start; gap: 14px 32px; }
@@ -480,3 +492,4 @@ html:has(.note) { overflow-anchor: none; }
   .circuit-wave path { animation: none; transform: none; }
   .circuit-wave { transform: none; transition: none; }
 }
+  .has-scroll-chapters .home-band > .shell, .has-scroll-chapters .hero-copy, .has-scroll-chapters .circuit-field { scale: none; }
