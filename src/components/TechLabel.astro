@@ -7,6 +7,14 @@ interface Props {
 const { name, plain = false } = Astro.props;
 const normalized = name.toLowerCase();
 const logos: Record<string, string> = {
+  "github actions": "githubactions",
+  github: "github",
+  linkedin: "linkedin",
+  kotlin: "kotlin",
+  python: "python",
+  fastapi: "fastapi",
+  mysql: "mysql",
+  podman: "podman",
   langchain4j: "langchain4j",
   java: "java",
   quarkus: "quarkus",

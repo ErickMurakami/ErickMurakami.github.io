@@ -18,18 +18,26 @@ const EntryHeading = standalone ? "h3" : "h4";
 const Details = standalone ? "div" : "details";
 const certifications = await getPublishedCertifications(locale);
 const summary = pt
-  ? "Desenvolvo sistemas backend em Java e Spring Boot, com foco em APIs REST, multitenancy e integrações. Em projetos pessoais e acadêmicos, exploro Quarkus e IA. Meu interesse está em conectar requisitos de negócio a decisões de arquitetura que mantenham o software confiável e fácil de evoluir."
-  : "I build Java and Spring Boot backend systems, working on REST APIs, multitenancy and integrations. Personal and academic projects let me explore Quarkus and AI. I focus on connecting business requirements with architecture decisions that keep software reliable and easy to evolve.";
+  ? "Construo backends em Java para plataformas corporativas: autorização multi-tenant, integrações entre domínios de negócio e as APIs que as conectam. Na Genesys Software, liderei a migração para schema por tenant e reduzi payloads com imagens em cerca de 90%; também mantenho, como projeto contratado, uma plataforma de pagamentos em produção. Em projetos pessoais, exploro Quarkus, fluxos reativos e integração com LLMs, tema que apresentei como co-palestrante no Java Day 2025."
+  : "I build Java backends for enterprise platforms: multi-tenant authorisation, integrations across business domains and the APIs that connect them. At Genesys Software I led the move to schema-per-tenant isolation and cut image-heavy payloads by about 90%, and on contract I maintain a production payment platform. In personal projects I explore Quarkus, reactive workflows and LLM integration, which I co-presented at Java Day 2025.";
+// Stack groups as listed on the CV (Technical skills).
+const stackGroups: [string, string[]][] = [
+  [pt ? "Linguagens" : "Languages", ["Java", "Kotlin", "Python"]],
+  ["Frameworks", ["Spring Boot", "Quarkus", "FastAPI"]],
+  [pt ? "IA" : "AI", ["LangChain4j", "Spring AI"]],
+  [pt ? "Dados" : "Data", ["PostgreSQL", "MySQL", "Redis"]],
+  [pt ? "Ferramentas" : "Tooling", ["Docker", "Podman", "GitHub Actions"]],
+];
 const paragraphs = pt
   ? [
-      "Sou engenheiro backend com foco em Java. Desenvolvo sistemas e APIs REST com atenção à arquitetura, ao desempenho e à manutenção do código.",
-      "No trabalho, uso Java e Spring Boot em aplicações empresariais com multitenancy, bancos relacionais e integrações com serviços externos. Java é meu principal ecossistema, com Spring Boot e Quarkus, mas também exploro ferramentas fora da JVM quando elas se ajustam melhor ao problema.",
-      "Em projetos pessoais e acadêmicos, exploro integrações com LLMs, agentes e MCP usando Spring AI, LangChain4j, Quarkus e Python. Me interessam as decisões por trás desses sistemas: entender os compromissos de cada abordagem e manter a arquitetura simples o suficiente para o software evoluir.",
+      "Sou engenheiro de software backend e trabalho principalmente com Java, Spring Boot e Quarkus, além de Kotlin. Me importo com arquiteturas que continuem fáceis de mudar e com entender os compromissos por trás de cada decisão.",
+      "Na Genesys Software, mantenho integrações backend de uma plataforma corporativa. Implementei autorização multi-tenant com controle de acesso granular, liderei a migração de um schema único para isolamento com schema por tenant e reduzi payloads JSON com imagens em Base64 de cerca de 2 GB para 200 MB, sem perda de dados. Desde janeiro de 2026, também liderei, como projeto contratado, a migração de um aplicativo de pagamentos em produção de .NET MAUI para Kotlin Multiplatform, integrando o SDK da Getnet, e sigo como seu principal mantenedor.",
+      "Antes, na Brasil Rural, fui o principal ponto de contato de TI: migrei mais de 20 integrações legadas em PHP para fluxos no n8n em três semanas e liderei a modernização de um monólito desktop para uma plataforma web em Java e Angular. Fora do trabalho, exploro integração com LLMs usando LangChain4j e Spring AI, e fui co-palestrante de “LangChain4j na prática com Quarkus” no Java Day 2025.",
     ]
   : [
-      "I’m a Backend Engineer focused on Java. I build backend systems and REST APIs with attention to architecture, performance and maintainability.",
-      "In my professional work, I use Java and Spring Boot for enterprise applications with multi-tenant systems, relational databases and external integrations. Spring Boot and Quarkus are my main backend tools, and I explore options outside the JVM when they fit the problem better.",
-      "Personal and academic projects give me room to explore LLM integrations, agents and MCP with Spring AI, LangChain4j, Quarkus and Python. I’m interested in the decisions behind these systems: understanding trade-offs and keeping architecture simple enough for software to evolve.",
+      "I'm a backend software engineer working mainly with Java, Spring Boot and Quarkus, and with Kotlin. I care about architecture that stays easy to change and about understanding the trade-offs behind each decision.",
+      "At Genesys Software I maintain backend integrations for a corporate platform. I implemented multi-tenant authorisation with fine-grained access control, led the migration from a single shared schema to schema-per-tenant isolation, and reduced JSON payloads carrying Base64 images from about 2 GB to 200 MB without data loss. Since January 2026 I have also led, on contract, the migration of a production payment application from .NET MAUI to Kotlin Multiplatform, integrating the Getnet SDK, and I remain its primary maintainer.",
+      "Before that, at Brasil Rural, I was the company's main IT contact: I moved more than 20 legacy PHP integrations to n8n workflows in three weeks and led the modernisation of a desktop monolith into a Java and Angular web platform. Outside work I explore LLM integration with LangChain4j and Spring AI, and co-presented “Practical LangChain4j with Quarkus” at Java Day 2025.",
     ];
 ---
 
@@ -102,7 +110,7 @@ const paragraphs = pt
                 aria-label={pt ? "Tecnologias utilizadas" : "Technologies used"}
               >
                 {position.technologies.map((technology) => (
-                  <li><TechLabel name={technology} plain /></li>
+                  <li><TechLabel name={technology} /></li>
                 ))}
               </ul>
             </Details>
@@ -110,6 +118,33 @@ const paragraphs = pt
         </li>
       ))}
     </ol>
+  </section>
+  <section id="talks" class="about-subsection" aria-labelledby="talks-heading">
+    <Subheading id="talks-heading">{pt ? "Palestras" : "Talks"}</Subheading>
+    <ol class="experience-list">
+      <li>
+        <article>
+          <p class="post-meta">Java Day 2025</p>
+          <EntryHeading>{pt ? "LangChain4j na prática com Quarkus" : "Practical LangChain4j with Quarkus"}</EntryHeading>
+          <p class="experience-company">{pt ? "Co-palestrante" : "Co-speaker"}</p>
+        </article>
+      </li>
+    </ol>
+  </section>
+  <section id="stack" class="about-subsection" aria-labelledby="stack-heading">
+    <Subheading id="stack-heading">{pt ? "Tecnologias" : "Stack"}</Subheading>
+    <dl class="stack-groups">
+      {stackGroups.map(([label, items]) => (
+        <div>
+          <dt class="meta-label">{label}</dt>
+          <dd>
+            <ul class="stack-logos">
+              {items.map((item) => <li><TechLabel name={item} /></li>)}
+            </ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
   </section>
   <LearningSection
     locale={locale}

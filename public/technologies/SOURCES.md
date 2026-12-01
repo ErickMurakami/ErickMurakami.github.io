@@ -10,3 +10,5 @@
 - `angular.svg`: https://raw.githubusercontent.com/devicons/devicon/master/icons/angular/angular-original.svg.
 - `php.svg`: https://raw.githubusercontent.com/devicons/devicon/master/icons/php/php-original.svg.
 - `n8n.svg`: https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/n8n.svg.
+
+- `kotlin.svg`, `python.svg`, `fastapi.svg`, `mysql.svg`, `podman.svg`, `githubactions.svg`, `github.svg` and `linkedin.svg`: Devicon v2.17.0 (MIT; license in `LICENSE.txt`), from https://cdn.jsdelivr.net/npm/devicon@2.17.0/icons/ (`<name>-original.svg`; `linkedin-plain.svg`). GitHub and LinkedIn marks are used only to link to the respective profiles.
