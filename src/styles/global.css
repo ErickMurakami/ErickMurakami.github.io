@@ -174,7 +174,7 @@ code, kbd, pre, samp { font-family: var(--font-mono); }
   /* Keep the resting fill so the label never sits on a changing colour. */
   .button.primary:is(:hover, :focus-visible) { background-color: var(--primary); }
 
-  :is(.primary-nav a, .footer-links a, .case-back, .reading-layout > aside a, .toc-mobile a, .text-link,
+  :is(.primary-nav a, .footer-inline a, .case-back, .reading-layout > aside a, .toc-mobile a, .text-link,
       .card-links > a:first-child, .chapter-bar-link, .code-copy, .prose a:not(.button, .article-diagram)) {
     background:
       radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--lava-2) 0 24%, transparent 52%),
@@ -187,12 +187,12 @@ code, kbd, pre, samp { font-family: var(--font-mono); }
     animation: lava-a 3.2s ease-in-out infinite alternate, lava-b 3.8s ease-in-out infinite alternate, lava-c 4.6s ease-in-out infinite alternate;
     animation-play-state: paused;
   }
-  :is(.primary-nav a, .footer-links a, .case-back, .reading-layout > aside a, .toc-mobile a, .text-link,
+  :is(.primary-nav a, .footer-inline a, .case-back, .reading-layout > aside a, .toc-mobile a, .text-link,
       .card-links > a:first-child, .chapter-bar-link, .code-copy, .prose a:not(.button, .article-diagram)):is(:hover, :focus-visible) {
     color: transparent; text-decoration-color: var(--lava-2); animation-play-state: running;
   }
   :is(.theme, .language-toggle, .card-links > a:last-child, .experience-more summary, .education-more summary svg,
-      .toc-mobile summary, .footer .brand-symbol, .brand-symbol span):is(:hover, :focus-visible) {
+      .toc-mobile summary, .brand-symbol span):is(:hover, :focus-visible) {
     animation: lava-ink 1.8s ease-in-out infinite alternate;
   }
 }
@@ -306,13 +306,42 @@ html:has(.listing-bar) { overflow-anchor: none; }
 /* ------------------------------------------------------------------
    Footer
    ------------------------------------------------------------------ */
-.footer { background: var(--background); }
-.footer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; padding-block: 32px; }
-.footer-links { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0 0 0 auto; padding: 0; list-style: none; }
-.footer-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--muted-foreground); }
-.footer-links a:hover { color: var(--foreground); }
-.footer-gap { margin-left: 18px; }
-.footer-copy { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); }
+/* Footer: a thin animated echo of the hero waveform over one quiet line.
+   Near-black like the header, so the page is bookended. Compact by design. */
+.footer { background: var(--background); border-top: 1px solid var(--border); }
+.footer-wave { padding-top: 36px; color: var(--wave-rest); }
+.footer-wave svg { display: block; width: 100%; height: 33px; overflow: visible; }
+.footer-wave rect {
+  fill: currentColor; opacity: .5; transform-box: fill-box; transform-origin: center;
+  animation: footer-signal 2.8s ease-in-out infinite; animation-delay: calc(var(--i) * -70ms); animation-play-state: paused;
+}
+.footer-wave.is-visible rect { animation-play-state: running; }
+@keyframes footer-signal {
+  0%, 100% { transform: scaleY(.45); opacity: .4; fill: var(--wave-rest); }
+  45% { transform: scaleY(1); opacity: .85; fill: var(--cobalt); }
+  70% { transform: scaleY(.65); opacity: .55; fill: color-mix(in srgb, var(--wave-rest) 60%, var(--cobalt)); }
+}
+.footer-ledger { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding-block: 18px 30px; }
+.footer .brand-symbol { font-size: 26px; }
+/* The footer mark carries the same lava flow as the header mark. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .footer .brand-symbol {
+    background:
+      radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--lava-1) 0 22%, transparent 48%),
+      radial-gradient(circle at var(--lava-x2) var(--lava-y2), var(--lava-2) 0 20%, transparent 44%),
+      linear-gradient(var(--lava-base), var(--lava-base));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: lava-a 11s ease-in-out infinite alternate, lava-b 13s ease-in-out infinite alternate;
+  }
+}
+@media (forced-colors: active) { .footer .brand-symbol { background: none; color: CanvasText; } }
+.footer-sign { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted-foreground); }
+.footer-inline { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+.footer-inline a { display: inline-flex; align-items: center; min-height: 48px; font-size: 15px; color: var(--muted-foreground); }
+.footer-inline a:hover { color: var(--foreground); }
+.footer-split { margin-left: 10px; padding-left: 22px; border-left: 1px solid var(--border); }
+.footer-top { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-family: var(--font-mono); font-size: 12.5px; color: var(--muted-foreground); }
+.footer-top:hover { color: var(--foreground); }
 
 /* ------------------------------------------------------------------
    Image viewer (case-study screenshots)
@@ -337,9 +366,7 @@ html:has(.listing-bar) { overflow-anchor: none; }
   :root { --gutter: 32px; --rail: 200px; }
 }
 @media (max-width: 900px) {
-  .footer-links { margin-left: 0; order: 3; width: 100%; }
-  .footer-gap { margin-left: 0; }
-  .footer-copy { margin-left: auto; }
+  .footer-inline { margin-left: 0; width: 100%; }
 }
 @media (max-width: 720px) {
   :root { --gutter: 20px; }
@@ -359,6 +386,9 @@ html:has(.listing-bar) { overflow-anchor: none; }
   .image-viewer { padding-inline: 8px; }
   .image-viewer-panel { padding: 6px; }
   .image-viewer-close { right: 8px; }
+}
+@media (max-width: 560px) {
+  .footer-split { margin-left: 0; padding-left: 0; border-left: 0; }
 }
 @media (max-width: 380px) {
   .brand { gap: 10px; }

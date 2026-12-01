@@ -1,0 +1,59 @@
+---
+// Footer: a thin animated echo of the hero waveform over a single quiet line
+// (mark, sign-off, links, back to top). The strip pulses only while visible
+// and holds still with reduced motion.
+interface Props {
+  locale: "en" | "pt";
+  home: string;
+  links: string[][];
+}
+const { locale, home, links } = Astro.props;
+const pt = locale === "pt";
+const t = (en: string, br: string) => (pt ? br : en);
+const cv = pt ? "/resume/erick-murakami-curriculo-pt.pdf" : "/resume/erick-murakami-resume-en.pdf";
+const external = [
+  ["https://github.com/ErickMurakami", "GitHub ↗"],
+  ["https://www.linkedin.com/in/erick-murakami", "LinkedIn ↗"],
+  [cv, t("CV ↗", "Currículo ↗")],
+];
+const bars = Array.from({ length: 96 }, (_, i) => {
+  const envelope = 0.25 + 0.75 * Math.exp(-Math.pow((i / 95 - 0.62) / 0.26, 2));
+  const rhythm = 0.45 + 0.55 * Math.pow(Math.sin(i * 0.71 + 0.3), 2);
+  return { x: i * 10 + 3.5, h: Math.max(3, 26 * envelope * rhythm), i };
+});
+---
+
+<footer class="footer">
+  <div class="shell footer-wave" aria-hidden="true" data-footer-wave>
+    <svg viewBox="0 0 960 28" preserveAspectRatio="none">
+      {bars.map(({ x, h, i }) => <rect x={x} y={14 - h / 2} width="3" height={h} rx="1" style={`--i:${i}`} />)}
+    </svg>
+  </div>
+  <div class="shell footer-ledger">
+    <a class="brand-symbol" href={home} aria-label={t("Home", "Início")}>EM<span>.</span></a>
+    <p class="footer-sign">
+      © {new Date().getFullYear()} Erick Murakami{" "}
+      <span>· {t("Backend Software Engineer", "Engenheiro de Software Back-end")}</span>
+    </p>
+    <ul class="footer-inline">
+      {links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
+      {external.map(([href, label], i) => (
+        <li class:list={{ "footer-split": i === 0 }}><a href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>
+      ))}
+    </ul>
+    <a class="footer-top" href="#main">{t("Back to top", "Voltar ao topo")} <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
+
+<script>
+  let observer: IntersectionObserver | undefined;
+  function watchFooterWave() {
+    observer?.disconnect();
+    const wave = document.querySelector<HTMLElement>("[data-footer-wave]");
+    if (!wave) return;
+    observer = new IntersectionObserver(([entry]) => wave.classList.toggle("is-visible", entry.isIntersecting));
+    observer.observe(wave);
+  }
+  document.addEventListener("astro:before-swap", () => observer?.disconnect());
+  document.addEventListener("astro:page-load", watchFooterWave);
+</script>

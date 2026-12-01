@@ -11,6 +11,7 @@ import interRegular from "@fontsource/inter/files/inter-latin-400-normal.woff2?u
 import interMedium from "@fontsource/inter/files/inter-latin-500-normal.woff2?url";
 import Icon from "../components/Icon.astro";
 import ImageViewer from "../components/ImageViewer.astro";
+import Footer from "../components/Footer.astro";
 import { getPublishedCertifications } from "../lib/certifications";
 import { getPublishedPosts } from "../lib/blog";
 import { languagePaths } from "../lib/i18n";
@@ -275,30 +276,7 @@ if (posts.length)
       )}
       <slot />
     </main>
-    <footer class="footer">
-      <div class="shell footer-row">
-        <a
-          class="brand-symbol"
-          href={home}
-          aria-label={localized("Home", "Início")}
-        >EM<span>.</span></a>
-        <ul class="footer-links">
-          {links.map(([href, label]) => (
-            <li><a href={href}>{label}</a></li>
-          ))}
-          <li class="footer-gap"><a href="https://github.com/ErickMurakami" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-          <li><a href="https://www.linkedin.com/in/erick-murakami" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
-          <li>
-            <a
-              href={pt ? "/resume/erick-murakami-curriculo-pt.pdf" : "/resume/erick-murakami-resume-en.pdf"}
-              target="_blank"
-              rel="noopener noreferrer"
-            >{localized("CV ↗", "Currículo ↗")}</a>
-          </li>
-        </ul>
-        <span class="footer-copy">© {new Date().getFullYear()} Erick Murakami</span>
-      </div>
-    </footer>
+    <Footer locale={pt ? "pt" : "en"} home={home} links={links} />
     <ImageViewer />
     <script>
       import "../scripts/navigation";
