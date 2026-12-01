@@ -6,46 +6,46 @@ const pt = Astro.props.locale === "pt";
 const cards = pt
   ? [
       {
-        title: "Backend empresarial",
+        title: "Plataformas multi-tenant",
         label: "Experiência profissional",
-        text: "Java e Spring Boot em aplicações com APIs REST, multitenancy, bancos relacionais e integrações com serviços externos.",
+        text: "Isolamento entre tenants, controle de acesso granular e contratos de APIs REST com Java e Spring Boot, incluindo a migração para schema por tenant na Genesys Software.",
+      },
+      {
+        title: "Desempenho e integrações",
+        label: "Experiência profissional",
+        text: "Integrações backend entre domínios de negócio. Reduzi payloads JSON com imagens em Base64 em cerca de 90%, de 2 GB para 200 MB, sem perda de dados.",
       },
       {
         title: "Arquitetura backend",
         label: "Decisões de engenharia",
-        text: "Clean Architecture, Domain-Driven Design e os compromissos de cada abordagem. Estruturas que acompanhem a evolução do software sem complexidade desnecessária.",
+        text: "Clean Architecture, DDD e design orientado a eventos onde compensam, estruturas mais simples onde não compensam, e o compromisso registrado em cada escolha.",
       },
       {
         title: "Engenharia de IA",
-        label: "Projetos pessoais e acadêmicos",
-        text: "Exploração de integração com LLMs, agentes e MCP com Spring AI, LangChain4j, Quarkus e Python.",
-      },
-      {
-        title: "Além da JVM",
-        label: "Escolha de ferramentas",
-        text: "Exploração de Python e tecnologias fora do Java quando elas se ajustam melhor ao problema. A escolha parte dos requisitos e das limitações de cada solução.",
+        label: "Projetos pessoais e Java Day 2025",
+        text: "Agentes, tool calling e respostas estruturadas com LangChain4j, Spring AI e Quarkus. Co-palestrante de “LangChain4j na prática com Quarkus” no Java Day 2025.",
       },
     ]
   : [
       {
-        title: "Enterprise Backend",
+        title: "Multi-tenant platforms",
         label: "Professional experience",
-        text: "Java and Spring Boot applications with REST APIs, multi-tenant systems, relational databases and external service integrations.",
+        text: "Tenant isolation, fine-grained access control and REST API contracts with Java and Spring Boot, including the move to schema-per-tenant at Genesys Software.",
       },
       {
-        title: "Backend Architecture",
+        title: "Performance & integrations",
+        label: "Professional experience",
+        text: "Backend integrations across business domains. I cut JSON payloads carrying Base64 images by about 90%, from 2 GB to 200 MB, without data loss.",
+      },
+      {
+        title: "Backend architecture",
         label: "Engineering decisions",
-        text: "Clean Architecture, Domain-Driven Design and the trade-offs behind each approach. Structures that let software evolve without unnecessary complexity.",
+        text: "Clean Architecture, DDD and event-driven design where they pay off, simpler structures where they don't, and the trade-off written down either way.",
       },
       {
-        title: "AI Engineering",
-        label: "Personal and academic projects",
-        text: "Exploring LLM integration, agents and MCP with Spring AI, LangChain4j, Quarkus and Python.",
-      },
-      {
-        title: "Beyond the JVM",
-        label: "Tool selection",
-        text: "Exploring Python and technologies outside Java when they fit the problem better. Requirements and the limitations of each solution guide that choice.",
+        title: "AI engineering",
+        label: "Personal projects and Java Day 2025",
+        text: "Agents, tool calling and structured output with LangChain4j, Spring AI and Quarkus. Co-presented “Practical LangChain4j with Quarkus” at Java Day 2025.",
       },
     ];
 ---

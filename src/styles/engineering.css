@@ -562,7 +562,8 @@ html:has(.note) { overflow-anchor: none; }
   .hero h1.hero-name { font-size: clamp(3.25rem, 15vw, 5rem); margin-bottom: 24px; }
   .hero-name span:last-child { margin-left: 0; }
   .hero .role { font-size: 1.5rem; min-block-size: 2.4em; }
-  .hero .intro { font-size: 16px; min-block-size: 5.1em; }
+  /* Reserve the longer language's lines so EN and PT heroes match in height. */
+  .hero .intro { font-size: 16px; min-block-size: 8.5em; }
   .hero .actions { flex-direction: column; align-items: flex-start; align-self: stretch; gap: 16px; }
   .hero .actions .button.primary { width: 100%; }
   .specialty-strip > .shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -587,7 +588,7 @@ html:has(.note) { overflow-anchor: none; }
   .page-intro { margin-bottom: 40px; }
 }
 @media (max-width: 374px) {
-  .hero .intro { min-block-size: 6.8em; }
+  .hero .intro { min-block-size: 10.2em; }
   .hero-status { min-block-size: 4.8em; }
 }
 @media (prefers-reduced-motion: reduce) {
