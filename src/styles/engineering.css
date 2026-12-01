@@ -87,11 +87,13 @@ h1.chapter-heading { font-size: clamp(2.5rem, 4.4vw, 3.5rem); }
 /* ------------------------------------------------------------------
    Hero
    ------------------------------------------------------------------ */
+/* Full-bleed hero so the waveform can run edge to edge behind the copy. */
 .hero {
-  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: stretch;
+  position: relative; isolation: isolate; display: block; max-width: none; overflow: hidden;
+  padding-inline: max(var(--gutter), calc((100% - var(--shell)) / 2));
   padding-block: clamp(64px, 8.5vw, 120px) clamp(56px, 7vw, 96px);
 }
-.hero-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.hero-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; max-width: 680px; }
 .hero-status {
   margin-bottom: 36px;
   font-family: var(--font-mono); font-size: 12px; line-height: 1.6; letter-spacing: .02em; color: var(--muted-foreground);
@@ -110,7 +112,12 @@ h1.chapter-heading { font-size: clamp(2.5rem, 4.4vw, 3.5rem); }
 .hero-links a { font-size: 14px; }
 
 /* Signature waveform: its own column, never underneath the copy. */
-.circuit-field { position: relative; min-height: 280px; color: var(--wave-rest); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 88%, transparent); }
+/* Behind the letters the waveform is held back to a faint texture so the copy
+   stays sharp; it reaches full strength only beyond the text column. */
+.circuit-field {
+  position: absolute; inset: 0; z-index: -1; color: var(--wave-rest); pointer-events: none;
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / .1) 0%, rgb(0 0 0 / .12) 52%, rgb(0 0 0 / .7) 68%, #000 84%);
+}
 .circuit-field svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .circuit-traces { opacity: .35; }
 .circuit-nodes { opacity: .55; }
@@ -411,8 +418,8 @@ html:has(.note) { overflow-anchor: none; }
    Responsive
    ------------------------------------------------------------------ */
 @media (max-width: 1023px) {
-  .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .circuit-field { min-height: 0; height: 104px; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  /* The copy spans the whole width here, so the wave stays a faint texture throughout. */
+  .circuit-field { mask-image: linear-gradient(90deg, rgb(0 0 0 / .12), rgb(0 0 0 / .22)); }
 }
 @media (max-width: 900px) {
   .section-layout, .about-introduction, .about-subsection, .case-header, .reading-layout { grid-template-columns: minmax(0, 1fr); }
