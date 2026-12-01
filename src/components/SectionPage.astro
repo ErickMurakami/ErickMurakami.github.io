@@ -37,7 +37,13 @@ const projects =
   {section === "projects" ? (
     <section class="shell section">
       <div class="page-intro">
+        <p class="eyebrow">{pt ? "Projetos em destaque" : "Selected work"}</p>
         <h1>{titles.projects}</h1>
+        <p class="page-lede">
+          {pt
+            ? "O que fiz em cada projeto, como funciona e o que ainda pode melhorar."
+            : "What each project does, how it works, and what I’d change."}
+        </p>
       </div>
       <ProjectGallery projects={projects} locale={locale} />
     </section>
@@ -49,8 +55,6 @@ const projects =
   ) : section === "about" ? (
     <AboutSection locale={locale} standalone />
   ) : (
-    <div class="section">
-      <ContactSection locale={locale} standalone />
-    </div>
+    <ContactSection locale={locale} standalone />
   )}
 </Layout>

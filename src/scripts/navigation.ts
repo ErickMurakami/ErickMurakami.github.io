@@ -39,7 +39,7 @@ function initializeHeader() {
     resizeObserver = new ResizeObserver(() =>
       document.documentElement.style.setProperty(
         "--header-offset",
-        `${header.getBoundingClientRect().height + 24}px`,
+        `${header.getBoundingClientRect().height + 16}px`,
       ),
     );
     resizeObserver.observe(header);
@@ -198,7 +198,7 @@ function revealSection(target: HTMLElement, behavior: ScrollBehavior = "instant"
       ),
     ) ||
     (document.querySelector(".header")?.getBoundingClientRect().height ?? 0) +
-      24;
+      16;
   scrollTo({
     top: releasedDocumentY(target) + parseFloat(getComputedStyle(target).paddingTop) - headerOffset,
     behavior,

@@ -17,10 +17,18 @@ test('engineering layouts preserve content, accessibility and native scrolling',
         await expect(page.locator('.showcase-sticky')).not.toHaveCSS('position', 'sticky');
         expect(await page.locator('.home-band-expertise').evaluate(el => !!el.previousElementSibling?.classList.contains('specialty-strip'))).toBe(true);
         await expect(page.locator('.specialty-strip img').first()).toHaveCSS('filter', 'none');
-        const hero = await page.locator('.hero').boundingBox();
-        const circuit = await page.locator('.circuit-field').boundingBox();
-        expect(Math.abs(hero!.width - circuit!.width)).toBeLessThan(2);
-        expect(Math.abs(hero!.height - circuit!.height)).toBeLessThan(2);
+        // The waveform has its own column (desktop) or band (narrower), never behind the copy.
+        const hero = (await page.locator('.hero').boundingBox())!;
+        const copy = (await page.locator('.hero-copy').boundingBox())!;
+        const circuit = (await page.locator('.circuit-field').boundingBox())!;
+        expect(circuit.width).toBeGreaterThan(0);
+        expect(circuit.height).toBeGreaterThan(40);
+        expect(circuit.x).toBeGreaterThanOrEqual(hero.x - 1);
+        expect(circuit.x + circuit.width).toBeLessThanOrEqual(hero.x + hero.width + 1);
+        const beside = circuit.x >= copy.x + copy.width - 1;
+        const below = circuit.y >= copy.y + copy.height - 1;
+        expect(beside || below, `${route} at ${width}: waveform overlaps the hero copy`).toBe(true);
+        expect(beside).toBe(width >= 1024);
         await page.locator('.primary-nav a[href*="#projects"]').click();
         await expect(page.locator('#projects h2')).toBeInViewport();
         await page.locator('.project-card').last().scrollIntoViewIfNeeded();

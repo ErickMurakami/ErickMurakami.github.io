@@ -41,7 +41,7 @@ const paragraphs = pt
       <Heading>{pt ? "Sobre mim" : "About me"}</Heading>
       {!standalone && (
         <a class="text-link" href={`${pt ? "/pt" : ""}/about/`}>
-          {pt ? "Mais detalhes →" : "More details →"}
+          {pt ? "Mais detalhes" : "More details"} <span class="arrow" aria-hidden="true">→</span>
         </a>
       )}
     </div>

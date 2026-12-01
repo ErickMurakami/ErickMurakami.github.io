@@ -6,6 +6,9 @@ import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-600.css";
 import "@fontsource/inter/latin-700.css";
+// Preload the two weights used above the fold so headings do not reflow on font swap.
+import interRegular from "@fontsource/inter/files/inter-latin-400-normal.woff2?url";
+import interMedium from "@fontsource/inter/files/inter-latin-500-normal.woff2?url";
 import Icon from "../components/Icon.astro";
 import ImageViewer from "../components/ImageViewer.astro";
 import { getPublishedCertifications } from "../lib/certifications";
@@ -103,6 +106,8 @@ if (posts.length)
     )}
     <link rel="sitemap" href="/sitemap.xml" />
     <title>{title} · Erick Murakami</title>
+    <link rel="preload" href={interRegular} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={interMedium} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
     {(!pt || translatedPageExists) && (
@@ -157,10 +162,9 @@ if (posts.length)
             "Página inicial de Erick Murakami",
           )}
         >
-          <span class="brand-symbol">
-            EM<span>.</span>
-          </span>
-          <span>Erick Murakami</span>
+          <span class="brand-symbol">EM<span>.</span></span>
+          <span class="brand-name">Erick Murakami</span>
+          <span class="brand-role">{localized("Backend Engineer", "Engenheiro Back-end")}</span>
         </a>
         <nav
           class="primary-nav"
@@ -184,6 +188,7 @@ if (posts.length)
             </a>
           ))}
         </nav>
+        <div class="nav-tools">
         <a
           class="language-toggle"
           href={languageTarget}
@@ -213,6 +218,7 @@ if (posts.length)
           <span class="theme-icon-sun"><Icon name="sun" /></span>
           <span class="theme-icon-moon"><Icon name="moon" /></span>
         </button>
+        </div>
       </div>
       {(projectTitle || articleTitle) && (
         <div class="shell case-bar" data-case-bar>
@@ -238,33 +244,55 @@ if (posts.length)
     >
       <slot />
     </main>
-    <footer class="shell footer">
-      <div>
-        <a
-          class="brand-symbol"
-          href={home}
-          aria-label={localized("Home", "Início")}
-        >
-          EM<span>.</span>
-        </a>
-      </div>
-      <div class="footer-links">
-        <a
-          href="https://github.com/ErickMurakami"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub ↗
-        </a>
-        <a
-          href="https://www.linkedin.com/in/erick-murakami"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          LinkedIn ↗
-        </a>
-        <a href={sectionLink("contact")}>{localized("Contact", "Contato")}</a>
-        <span>© {new Date().getFullYear()} Erick Murakami</span>
+    <footer class="footer">
+      <div class="shell">
+        <div class="footer-grid">
+          <div class="footer-identity">
+            <a
+              class="brand-symbol"
+              href={home}
+              aria-label={localized("Home", "Início")}
+            >EM<span>.</span></a>
+            <p>
+              {localized(
+                "Erick Murakami. Backend software engineer working with Java, Spring Boot and Quarkus.",
+                "Erick Murakami. Engenheiro de software back-end com Java, Spring Boot e Quarkus.",
+              )}
+            </p>
+          </div>
+          <div class="footer-nav">
+            <div>
+              <span class="meta-label">{localized("Site", "Site")}</span>
+              <ul>
+                {links.map(([href, label]) => (
+                  <li><a href={href}>{label}</a></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <span class="meta-label">{localized("Elsewhere", "Em outros lugares")}</span>
+              <ul>
+                <li>
+                  <a href="https://github.com/ErickMurakami" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                </li>
+                <li>
+                  <a href="https://www.linkedin.com/in/erick-murakami" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                </li>
+                <li>
+                  <a
+                    href={pt ? "/resume/erick-murakami-curriculo-pt.pdf" : "/resume/erick-murakami-resume-en.pdf"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >{localized("CV (PDF) ↗", "Currículo (PDF) ↗")}</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="footer-base">
+          <span>© {new Date().getFullYear()} Erick Murakami</span>
+          <span>{localized("Built with Astro · Hosted on GitHub Pages", "Feito com Astro · Hospedado no GitHub Pages")}</span>
+        </div>
       </div>
     </footer>
     <ImageViewer />
