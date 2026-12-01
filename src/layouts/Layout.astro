@@ -232,7 +232,7 @@ if (posts.length)
         </div>
       </div>
       {(projectTitle || articleTitle) && (
-        <div class="shell case-bar" data-case-bar>
+        <div class:list={["shell case-bar", { "case-bar-article": articleTitle }]} data-case-bar>
           <a
             class="case-back"
             href={articleTitle ? `${home}blog/` : `${home}projects/`}

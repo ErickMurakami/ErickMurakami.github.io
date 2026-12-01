@@ -30,18 +30,17 @@ const home = pt ? "/pt/" : "/";
       <ol class="post-list post-index">
         {posts.slice(0, 3).map((post) => (
           <li class="post-item">
-            <p class="post-meta post-date">
-              <time datetime={post.data.date.toISOString()}>
+            <div>
+              <p class="post-meta">
+                <time datetime={post.data.date.toISOString()}>
                 {post.data.date.toLocaleDateString(pt ? "pt-BR" : "en-GB", {
                   timeZone: "UTC",
                   day: "2-digit",
                   month: "short",
                   year: "numeric",
                 })}
-              </time>
-            </p>
-            <div>
-              <p class="post-meta">{post.data.category}</p>
+              </time> · {post.data.category}
+              </p>
               <h3>
                 <a href={`${home}blog/${post.id}/`}>{post.data.title}</a>
               </h3>

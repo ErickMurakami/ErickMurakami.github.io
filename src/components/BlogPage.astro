@@ -55,11 +55,10 @@ const formatDate = (date: Date, long = false) =>
       <ol class="post-list post-index">
         {posts.map((entry) => (
           <li class="post-item">
-            <p class="post-meta post-date">
-              <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
-            </p>
             <div>
-              <p class="post-meta">{entry.data.category}</p>
+              <p class="post-meta">
+                <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time> · {entry.data.category}
+              </p>
               <h2>
                 <a href={`${home}blog/${entry.id}/`}>{entry.data.title}</a>
               </h2>
