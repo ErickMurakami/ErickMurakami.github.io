@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import Layout from "../layouts/Layout.astro";
 import ArticleImages from "./ArticleImages.astro";
+import TableOfContents from "./TableOfContents.astro";
 import { readingTime } from "../lib/reading-time.mjs";
 interface Props {
   posts: (CollectionEntry<"notes"> | CollectionEntry<"notesPt">)[];
@@ -15,58 +16,66 @@ const home = pt ? "/pt/" : "/";
 const rendered = post ? await render(post) : null;
 const Content = rendered?.Content;
 const estimate = post ? readingTime(post.body).minutes : 1;
+const listingDescription = pt
+  ? "Artigos de Erick Murakami sobre desenvolvimento de software."
+  : "Articles by Erick Murakami about software development.";
+const formatDate = (date: Date, long = false) =>
+  date.toLocaleDateString(pt ? "pt-BR" : "en-GB", {
+    timeZone: "UTC",
+    day: long ? "numeric" : "2-digit",
+    month: long ? "long" : "short",
+    year: "numeric",
+  });
 ---
 
 <Layout
   title={post?.data.title ?? "Blog"}
   articleTitle={post?.data.title}
   socialImage={post?.data.socialImage}
-  description={
-    post?.data.description ??
-    (pt
-      ? "Artigos de Erick Murakami sobre desenvolvimento de software."
-      : "Articles by Erick Murakami about software development.")
-  }
+  description={post?.data.description ?? listingDescription}
 >
   {post ? (
-    <article class="shell section prose note">
-      <p class="eyebrow">{post.data.category}</p>
-      <p class="post-meta">
-        Erick Murakami ·{" "}
-        <time datetime={post.data.date.toISOString()}>
-          {post.data.date.toLocaleDateString(pt ? "pt-BR" : "en-GB", {
-            timeZone: "UTC",
-          })}
-        </time>
-        <span class="reading-time"> · {estimate} {pt ? "min de leitura" : "min read"}</span>
-      </p>
-      <p class="intro">{post.data.description}</p>
-      {Content && <Content />}
-    </article>
+    <div class="shell section article-page reading-layout">
+      <TableOfContents headings={rendered?.headings ?? []} locale={locale} />
+      <article class="prose note">
+        <header class="article-header">
+          <p class="eyebrow">{post.data.category}</p>
+          <p class="post-meta">
+            Erick Murakami ·{" "}
+            <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, true)}</time>
+            <span class="reading-time"> · {estimate} {pt ? "min de leitura" : "min read"}</span>
+          </p>
+          <p class="intro">{post.data.description}</p>
+        </header>
+        {Content && <Content />}
+      </article>
+    </div>
   ) : (
     <section class="shell section">
       <div class="page-intro">
-        <p class="eyebrow">BLOG</p>
+        <p class="eyebrow">{pt ? "Artigos" : "Writing"}</p>
         <h1>{pt ? "Artigos" : "Articles"}</h1>
+        <p class="page-lede">{listingDescription}</p>
       </div>
-      <div class="post-list">
+      <ol class="post-list post-index">
         {posts.map((entry) => (
-          <article class="post-item">
-            <p class="post-meta">
-              <time datetime={entry.data.date.toISOString()}>
-                {entry.data.date.toLocaleDateString(pt ? "pt-BR" : "en-GB", {
-                  timeZone: "UTC",
-                })}
-              </time>{" "}
-              · {entry.data.category}
+          <li class="post-item">
+            <p class="post-meta post-date">
+              <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
             </p>
-            <h2>
-              <a href={`${home}blog/${entry.id}/`}>{entry.data.title}</a>
-            </h2>
-            <p>{entry.data.description}</p>
-          </article>
+            <div>
+              <p class="post-meta">{entry.data.category}</p>
+              <h2>
+                <a href={`${home}blog/${entry.id}/`}>{entry.data.title}</a>
+              </h2>
+              <p>{entry.data.description}</p>
+            </div>
+            <p class="post-meta post-aside">
+              {readingTime(entry.body).minutes} {pt ? "min de leitura" : "min read"}
+            </p>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   )}
   {post && <ArticleImages locale={locale} />}

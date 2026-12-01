@@ -1,0 +1,33 @@
+---
+import type { MarkdownHeading } from "astro";
+interface Props {
+  headings: MarkdownHeading[];
+  locale: "en" | "pt";
+}
+const { headings, locale } = Astro.props;
+const pt = locale === "pt";
+const sections = headings.filter((heading) => heading.depth === 2);
+const label = pt ? "Nesta página" : "On this page";
+---
+
+{sections.length > 1 && (
+  <>
+    <aside aria-label={label} data-toc>
+      <span class="small-label">{label}</span>
+      {sections.map((heading) => (
+        <a href={`#${heading.slug}`}>{heading.text}</a>
+      ))}
+    </aside>
+    <details class="toc-mobile">
+      <summary class="small-label">
+        {label} · {sections.length}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </summary>
+      <ol>
+        {sections.map((heading) => (
+          <li><a href={`#${heading.slug}`}>{heading.text}</a></li>
+        ))}
+      </ol>
+    </details>
+  </>
+)}
