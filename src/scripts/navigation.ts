@@ -24,11 +24,13 @@ function initializeHeader() {
   let projectFrame = 0;
   const header = document.querySelector<HTMLElement>(".header");
   const caseBar = document.querySelector("[data-case-bar]");
-  if (caseBar && header) {
+  // Case studies and articles compact the header; listings compact their own bar.
+  const compactTarget = caseBar ? header : document.querySelector<HTMLElement>("[data-listing-bar]");
+  if (compactTarget && header) {
     const updateReadingHeader = () =>
-      header.classList.toggle("is-compact", window.scrollY > 64);
+      compactTarget.classList.toggle("is-compact", window.scrollY > 64);
     if (readingPosition)
-      header.classList.toggle("is-compact", readingPosition.y > 64);
+      compactTarget.classList.toggle("is-compact", readingPosition.y > 64);
     else updateReadingHeader();
     window.addEventListener("scroll", updateReadingHeader, {
       passive: true,
@@ -237,6 +239,9 @@ document.addEventListener("astro:before-swap", (event) => {
     homeScrollTarget = undefined;
     window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
   }
+  newDocument
+    .querySelector("[data-listing-bar]")
+    ?.classList.toggle("is-compact", readingPosition.y > 64);
   if (newDocument.querySelector("[data-case-bar]"))
     newDocument
       .querySelector(".header")

@@ -42,6 +42,8 @@ interface Props {
   title: string;
   projectTitle?: string;
   articleTitle?: string;
+  /** Listing pages (Projects, Articles): title in the sticky bar, no back link. */
+  pageTitle?: string;
   socialImage?: string;
   description?: string;
 }
@@ -49,6 +51,7 @@ const {
   title,
   projectTitle,
   articleTitle,
+  pageTitle,
   socialImage,
   description = localized(
     "Backend projects by Erick Murakami: personal finance, delivery orders, Redis rate limiting and PostgreSQL multitenancy.",
@@ -241,6 +244,15 @@ if (posts.length)
       transition:name="page-content"
       transition:animate={fade({ duration: "180ms" })}
     >
+      {pageTitle && (
+        // Listing titles stick and compact like case-study titles, but live in the
+        // page content: inside the shared header they stalled page transitions.
+        <div class="listing-bar" data-listing-bar>
+          <div class="shell case-bar">
+            <h1 class="case-title">{pageTitle}</h1>
+          </div>
+        </div>
+      )}
       <slot />
     </main>
     <footer class="footer">

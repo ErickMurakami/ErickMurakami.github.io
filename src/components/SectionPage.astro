@@ -33,11 +33,10 @@ const projects =
     : [];
 ---
 
-<Layout title={titles[section]}>
+<Layout title={titles[section]} pageTitle={section === "projects" ? titles.projects : undefined}>
   {section === "projects" ? (
-    <section class="shell section">
+    <section class="shell section listing-page">
       <div class="page-intro">
-        <h1>{titles.projects}</h1>
         <p class="page-lede">
           {pt
             ? "O que fiz em cada projeto, como funciona e o que ainda pode melhorar."

@@ -31,6 +31,7 @@ const formatDate = (date: Date, long = false) =>
 <Layout
   title={post?.data.title ?? "Blog"}
   articleTitle={post?.data.title}
+  pageTitle={post ? undefined : pt ? "Artigos" : "Articles"}
   socialImage={post?.data.socialImage}
   description={post?.data.description ?? listingDescription}
 >
@@ -50,10 +51,7 @@ const formatDate = (date: Date, long = false) =>
       </article>
     </div>
   ) : (
-    <section class="shell section">
-      <div class="page-intro">
-        <h1>{pt ? "Artigos" : "Articles"}</h1>
-      </div>
+    <section class="shell section listing-page">
       <ol class="post-list post-index">
         {posts.map((entry) => (
           <li class="post-item">
