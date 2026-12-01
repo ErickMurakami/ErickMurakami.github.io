@@ -1,0 +1,247 @@
+---
+// Variant 3 — "Swiss". International Typographic Style: a strict 12-column grid,
+// oversized grotesque type, one cobalt plane, problem statements as pull quotes.
+// Content comes only from homeData().
+import Layout from "../../layouts/Layout.astro";
+import TechLabel from "../TechLabel.astro";
+import VariantNav from "./VariantNav.astro";
+import { homeData, type Locale } from "../../lib/home-data";
+import { inlineCode } from "../../lib/case-study";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = await homeData(locale);
+const pt = d.pt;
+---
+
+<Layout title={d.role} noindex>
+  <div class="v3">
+    <section class="v3-hero">
+      <div class="v3-grid">
+        <p class="v3-index">EM.</p>
+        <p class="v3-kicker">{d.current.role[locale]}<br />{d.current.company}</p>
+        <h1 class="v3-name"><span>Erick</span> <span>Murakami</span></h1>
+      </div>
+      <div class="v3-plane">
+        <div class="v3-grid">
+          <p class="v3-role">{d.role}<span class="v3-dot">.</span></p>
+          <p class="v3-intro">{d.intro}</p>
+          <ul class="v3-links">
+            <li><a href="#v3-projects">{pt ? "Projetos" : "Projects"} ↓</a></li>
+            <li><a href={d.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+            <li><a href={d.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
+            <li><a href={d.links.cv} target="_blank" rel="noopener noreferrer">{pt ? "Currículo ↗" : "CV ↗"}</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="v3-band" aria-labelledby="v3-focus">
+      <div class="v3-grid">
+        <h2 id="v3-focus" class="v3-h2">{pt ? "Foco em engenharia" : "Engineering focus"}</h2>
+        <div class="v3-focus">
+          {d.focus.map((f, i) => (
+            <div>
+              <span class="v3-num">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+              <p class="v3-small">{f.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="v3-projects" class="v3-projects" aria-labelledby="v3-projects-h">
+      <div class="v3-grid">
+        <h2 id="v3-projects-h" class="v3-h2">{pt ? "Projetos" : "Projects"}</h2>
+        <p class="v3-lede">{d.projectsLede}</p>
+      </div>
+      {d.projects.map((p, i) => (
+        <article class="v3-project">
+          <div class="v3-grid">
+            <span class="v3-big" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <div class="v3-project-head">
+              <h3><a href={p.href}>{p.title}</a></h3>
+              <p class="v3-small">{p.focus}</p>
+            </div>
+            {p.problem && (
+              <blockquote class="v3-quote">
+                <p>{inlineCode(p.problem).map((part) => (part.code ? <code>{part.value}</code> : part.value))}</p>
+              </blockquote>
+            )}
+            <div class="v3-project-body">
+              <p>{p.description}</p>
+              <ul class="v3-stack" aria-label={pt ? "Tecnologias" : "Technologies"}>
+                {p.stack.map((s) => <li><TechLabel name={s} /></li>)}
+              </ul>
+              <p class="v3-project-links">
+                <a href={p.href}>{pt ? "Estudo de caso" : "Case study"} →</a>
+                <a href={p.source} target="_blank" rel="noopener noreferrer">{pt ? "Código" : "Source"} ↗</a>
+              </p>
+            </div>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="v3-band v3-timeline" aria-labelledby="v3-exp">
+      <div class="v3-grid">
+        <h2 id="v3-exp" class="v3-h2">{pt ? "Experiência" : "Experience"}</h2>
+        <ol>
+          {d.experience.map((e) => (
+            <li>
+              <span class="v3-small">{e.period[locale]}</span>
+              <h3>{e.role[locale]}</h3>
+              <p>{e.company}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="v3-about">{d.summary}</p>
+        <p class="v3-small v3-about-meta">{d.languages} · <a href={`${d.home}about/`}>{pt ? "Perfil completo" : "Full profile"} →</a></p>
+      </div>
+    </section>
+
+    {d.posts.length > 0 && (
+      <section class="v3-writing" aria-labelledby="v3-writing">
+        <div class="v3-grid">
+          <h2 id="v3-writing" class="v3-h2">{pt ? "Artigos" : "Writing"}</h2>
+          <ul>
+            {d.posts.map((post) => (
+              <li>
+                <span class="v3-small">{post.category}</span>
+                <a href={post.href}>{post.title}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <section class="v3-contact" aria-labelledby="v3-contact">
+      <div class="v3-grid">
+        <h2 id="v3-contact">{pt ? "Entre em contato" : "Get in touch"}</h2>
+        <ul>
+          <li><a href={d.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
+          <li><a href={d.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href={d.links.cvEn} target="_blank" rel="noopener noreferrer">CV · English ↗</a></li>
+          <li><a href={d.links.cvPt} target="_blank" rel="noopener noreferrer">Currículo · Português ↗</a></li>
+        </ul>
+      </div>
+    </section>
+  </div>
+  <VariantNav current={3} locale={locale} />
+</Layout>
+
+<style>
+  .v3 {
+    --v3-bg: #f4f2ee; --v3-ink: #111214; --v3-soft: #55575f; --v3-rule: #111214; --v3-blue: #2346d6; --v3-on-blue: #ffffff;
+    background: var(--v3-bg); color: var(--v3-ink);
+  }
+  :global(.dark) .v3 { --v3-bg: #0b0c0f; --v3-ink: #f2efe8; --v3-soft: #a7aab4; --v3-rule: #f2efe8; --v3-blue: #2a4fd8; }
+  :global(.portfolio-page:has(.v3)) { background: var(--v3-bg, var(--background)); }
+  .v3 p { color: inherit; }
+  .v3 a { color: inherit; }
+  .v3-grid {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px;
+    max-width: calc(1360px + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter);
+  }
+  .v3-small { font: 12px/1.6 var(--font-mono); letter-spacing: .04em; color: var(--v3-soft) !important; }
+  .v3-h2 { grid-column: 1 / span 3; font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: uppercase; padding-top: 14px; border-top: 3px solid var(--v3-rule); align-self: start; }
+
+  /* Hero */
+  .v3-hero { padding-top: clamp(32px, 5vw, 64px); }
+  .v3-index { grid-column: 1 / span 6; font-size: 15px; font-weight: 700; letter-spacing: -.04em; }
+  .v3-kicker { grid-column: 7 / -1; font-size: 15px; line-height: 1.4; color: var(--v3-soft) !important; }
+  .v3-name {
+    grid-column: 1 / -1; margin-top: clamp(40px, 7vw, 96px);
+    font-size: clamp(4rem, 15.2vw, 15.5rem); line-height: .82; letter-spacing: -.075em; font-weight: 600;
+  }
+  .v3-name span { display: block; }
+  .v3-name span:last-child { margin-left: clamp(0px, 8.3vw, 112px); }
+  .v3-plane { margin-top: clamp(32px, 5vw, 56px); padding-block: clamp(40px, 6vw, 80px); background: var(--v3-blue); color: var(--v3-on-blue); }
+  .v3-role { grid-column: 1 / span 6; font-size: clamp(1.75rem, 3.4vw, 3rem); line-height: 1.05; letter-spacing: -.04em; font-weight: 500; }
+  .v3-dot { color: var(--v3-on-blue); opacity: .55; }
+  .v3-intro { grid-column: 8 / -1; font-size: 18px; line-height: 1.55; }
+  .v3-links { grid-column: 8 / -1; display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 15px; font-weight: 500; }
+  .v3-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: rgb(255 255 255 / .45); }
+  .v3-links a:hover { text-decoration-color: #fff; color: #fff; }
+
+  /* Focus */
+  .v3-band { padding-block: clamp(64px, 8vw, 112px); }
+  .v3-focus { grid-column: 4 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 24px; }
+  .v3-focus > div { padding-top: 14px; border-top: 1px solid var(--v3-rule); }
+  .v3-num { display: block; margin-bottom: 20px; font-size: 15px; font-weight: 600; color: var(--v3-blue); }
+  :global(.dark) .v3-num { color: #8ea4ff; }
+  .v3-focus h3 { font-size: 1.5rem; letter-spacing: -.03em; margin-bottom: 10px; }
+  .v3-focus p:not(.v3-small) { color: var(--v3-soft) !important; font-size: 15px; margin-bottom: 10px; }
+
+  /* Projects */
+  .v3-projects { padding-bottom: clamp(48px, 6vw, 80px); }
+  .v3-projects > .v3-grid:first-child { padding-bottom: 32px; }
+  .v3-lede { grid-column: 4 / span 6; padding-top: 14px; font-size: 20px; line-height: 1.45; letter-spacing: -.01em; }
+  .v3-project { padding-block: clamp(40px, 5vw, 72px); border-top: 1px solid color-mix(in srgb, var(--v3-ink) 18%, transparent); }
+  .v3-big { grid-column: 1 / span 3; grid-row: 1 / span 3; font-size: clamp(4rem, 10vw, 9rem); line-height: .8; font-weight: 600; letter-spacing: -.08em; color: var(--v3-blue); }
+  :global(.dark) .v3-big { color: #8ea4ff; }
+  .v3-project-head { grid-column: 4 / -1; }
+  .v3-project-head h3 { font-size: clamp(2rem, 4.4vw, 3.75rem); line-height: 1; letter-spacing: -.055em; }
+  .v3-project-head h3 a { text-decoration: none; }
+  .v3-project-head .v3-small { margin-top: 10px; }
+  .v3-quote { grid-column: 4 / span 6; margin: 32px 0 0; padding: 0; }
+  .v3-quote p { font-size: clamp(1.25rem, 2.1vw, 1.75rem); line-height: 1.3; letter-spacing: -.025em; font-weight: 500; }
+  .v3-quote p::before { content: "“"; color: var(--v3-blue); margin-left: -.45em; }
+  .v3-quote p::after { content: "”"; color: var(--v3-blue); }
+  :global(.dark) .v3-quote p::before, :global(.dark) .v3-quote p::after { color: #8ea4ff; }
+  .v3-quote code { font-size: .8em; }
+  .v3-project-body { grid-column: 10 / -1; grid-row: 2 / span 2; margin-top: 32px; font-size: 15px; }
+  .v3-project-body > p:first-child { color: var(--v3-soft) !important; }
+  .v3-stack { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 16px 0 0; padding: 0; list-style: none; font: 12px var(--font-mono); }
+  .v3-stack :global(img) { width: 14px; height: 14px; }
+  .v3-project-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 12px; font-weight: 600; }
+  .v3-project-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 5px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .v3-project:hover .v3-project-head h3 a, .v3-project:focus-within .v3-project-head h3 a {
+      background: var(--wave-text) 0% 50% / 200% 100% repeat-x; -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: wave-sweep 2.8s linear infinite;
+    }
+  }
+
+  /* Experience timeline */
+  .v3-timeline { background: color-mix(in srgb, var(--v3-ink) 5%, var(--v3-bg)); }
+  .v3-timeline ol { grid-column: 4 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+  .v3-timeline li { padding-top: 14px; border-top: 3px solid var(--v3-blue); }
+  .v3-timeline h3 { margin-top: 10px; font-size: 1.5rem; letter-spacing: -.03em; }
+  .v3-timeline li p { color: var(--v3-soft) !important; }
+  .v3-about { grid-column: 4 / span 7; margin-top: 56px; font-size: clamp(1.125rem, 1.7vw, 1.375rem); line-height: 1.5; letter-spacing: -.01em; }
+  .v3-about-meta { grid-column: 4 / -1; margin-top: 16px; }
+  .v3-about-meta a { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Writing */
+  .v3-writing { padding-block: clamp(64px, 8vw, 112px); }
+  .v3-writing ul { grid-column: 4 / -1; margin: 0; padding: 0; list-style: none; }
+  .v3-writing li { display: grid; gap: 6px; padding-block: 14px; border-top: 1px solid var(--v3-rule); }
+  .v3-writing a { font-size: clamp(1.5rem, 3vw, 2.5rem); line-height: 1.05; letter-spacing: -.045em; font-weight: 500; text-decoration: none; }
+  .v3-writing a:hover { color: var(--v3-blue); }
+
+  /* Contact: full-bleed cobalt */
+  .v3-contact { background: var(--v3-blue); color: var(--v3-on-blue); padding-block: clamp(64px, 9vw, 128px); }
+  .v3-contact h2 { grid-column: 1 / -1; font-size: clamp(3rem, 10vw, 9.5rem); line-height: .85; letter-spacing: -.07em; font-weight: 600; }
+  .v3-contact ul { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; margin: clamp(40px, 6vw, 72px) 0 0; padding: 0; list-style: none; }
+  .v3-contact li { padding-top: 14px; border-top: 2px solid rgb(255 255 255 / .9); }
+  .v3-contact a { display: inline-flex; align-items: center; min-height: 48px; font-size: clamp(1rem, 1.6vw, 1.375rem); font-weight: 500; letter-spacing: -.02em; }
+  .v3-contact a:hover { color: #fff; text-decoration: underline; text-underline-offset: 6px; }
+
+  @media (max-width: 960px) {
+    .v3-h2, .v3-focus, .v3-lede, .v3-project-head, .v3-quote, .v3-project-body, .v3-timeline ol, .v3-about, .v3-about-meta, .v3-writing ul, .v3-role, .v3-intro, .v3-links, .v3-index, .v3-kicker { grid-column: 1 / -1; grid-row: auto; }
+    .v3-h2 { margin-bottom: 28px; }
+    .v3-kicker { margin-top: 8px; }
+    .v3-intro { margin-top: 20px; }
+    .v3-big { grid-column: 1 / -1; grid-row: auto; margin-bottom: 16px; }
+    .v3-project-body { margin-top: 24px; }
+    .v3-quote p::before { margin-left: 0; }
+    .v3-contact ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+  }
+  @media (max-width: 560px) {
+    .v3-focus, .v3-timeline ol, .v3-contact ul { grid-template-columns: minmax(0, 1fr); }
+    .v3-name span:last-child { margin-left: 0; }
+  }
+</style>
