@@ -1,5 +1,22 @@
 # Engineering portfolio redesign
 
+## Editorial refinement (December 2026)
+
+The previous iteration worked, but its surfaces competed with its content: five tinted chapter bands with gradient fades, content scaled and tilted by scroll position, a waveform drawn behind the hero copy, three equal-weight hero buttons and an article layout whose title, metadata and body sat on different left edges with a large dead gap beneath the header.
+
+This iteration keeps the content, routes, translations, EM. identity, waveform, cobalt accent and every behavioural guarantee, and changes the presentation:
+
+- One surface per theme, hairline structure and a consistent label-rail grid across all homepage sections, About, case studies and articles.
+- A compact hero: current position, name and role, one primary action, quiet secondary links; the waveform in its own column or band.
+- Project rows that quote each case study's problem statement verbatim, so the index shows the engineering question rather than only a summary.
+- A reading layout shared by case studies and articles: contents rail with the current section marked, aligned metadata, flat code panels with language labels and a copy action.
+- A link-list contact block and a structured footer (site links, professional links, CV).
+- Scroll-linked section scaling and the circuit parallax were removed; reveal motion is shorter. Inter weights used above the fold are preloaded, which removed homepage and case-study layout shift.
+
+No dependencies were added. Existing articles and case-study Markdown are unchanged. `tests/browser/reading.spec.ts` covers the new reading features; `redesign.spec.ts` and `home-motion.spec.ts` now assert the waveform never overlaps the hero copy and that sections keep their natural size while scrolling.
+
+## Earlier iteration
+
 The initial audit found an Astro static site with locally hosted Inter, reusable bilingual content, semantic routes, keyboard controls and a light/dark theme. The visual weaknesses were accumulated, conflicting homepage CSS, repeated rounded cards, weak differentiation between content types and a pinned expertise stack that prolonged mobile scrolling. The stack also required scroll geometry calculations and resize handling.
 
 The redesign keeps Astro, all content collections, SEO, translations, resume and social destinations, and GitHub Pages configuration. It adds no dependencies. `engineering.css` supplies shared tokens, editorial project rows, restrained cobalt accents, responsive typography, a timeline and coherent route styling. Superseded homepage CSS was removed from `global.css`.
