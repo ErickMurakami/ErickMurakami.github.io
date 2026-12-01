@@ -120,7 +120,7 @@ code, kbd, pre, samp { font-family: var(--font-mono); }
 .blue { color: var(--cobalt); }
 
 /* Mono metadata voice: labels, dates, indices. */
-.eyebrow, .small-label, .post-meta, .section-kicker, .meta-label {
+.small-label, .post-meta, .meta-label {
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 400;
@@ -128,7 +128,7 @@ code, kbd, pre, samp { font-family: var(--font-mono); }
   letter-spacing: .02em;
   color: var(--muted-foreground);
 }
-.eyebrow, .small-label, .meta-label { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+.small-label, .meta-label { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
 
 .skip {
   position: fixed; left: 16px; top: -100px; z-index: 100;

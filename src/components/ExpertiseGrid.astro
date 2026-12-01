@@ -50,10 +50,7 @@ const cards = pt
     ];
 ---
 
-<section
-  class="expertise"
-  aria-label={pt ? "Atuação e interesses" : "Work and interests"}
->
+<div class="expertise">
   <div class="expertise-grid">
     {cards.map((card) => (
       <article class="expertise-card">
@@ -63,12 +60,4 @@ const cards = pt
       </article>
     ))}
   </div>
-  <div class="expertise-progress" aria-hidden="true">
-    {cards.map((card, index) => (
-      <span
-        class:list={["expertise-mark", { "is-active": index === 0 }]}
-        title={card.title}
-      />
-    ))}
-  </div>
-</section>
+</div>
