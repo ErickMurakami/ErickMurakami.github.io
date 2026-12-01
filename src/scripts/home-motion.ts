@@ -29,9 +29,11 @@ function synchronizeDepth() {
   home.classList.toggle('has-scroll-chapters', !reduced);
   const top = document.querySelector('.header')?.getBoundingClientRect().bottom ?? 0;
   const space = Math.max(1, innerHeight - top);
-  const visibility = (element: Element) => {
+  // `edge` is where content stops being visible at the top: the header's bottom,
+  // or 0 for the hero, which a transparent header floats over without hiding.
+  const visibility = (element: Element, edge = top) => {
     const rect = element.getBoundingClientRect();
-    const visible = Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, top));
+    const visible = Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, edge));
     const ratio = Math.min(1, visible / Math.max(1, Math.min(rect.height, space)));
     return ratio * ratio * (3 - 2 * ratio);
   };
@@ -40,7 +42,7 @@ function synchronizeDepth() {
     origin: band.getBoundingClientRect().top >= top ? 'top' : 'bottom',
   }));
   const hero = home.querySelector<HTMLElement>('.hero');
-  const heroScale = hero ? .96 + .04 * visibility(hero) : 1;
+  const heroScale = hero ? .96 + .04 * visibility(hero, document.documentElement.hasAttribute('data-hx-transparent') ? 0 : top) : 1;
   for (const { content, scale, origin } of bands) {
     if (reduced) { content?.style.removeProperty('--chapter-scale'); content?.style.removeProperty('--chapter-origin'); }
     else { content?.style.setProperty('--chapter-scale', scale.toFixed(4)); content?.style.setProperty('--chapter-origin', origin); }

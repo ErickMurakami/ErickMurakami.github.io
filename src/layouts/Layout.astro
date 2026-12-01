@@ -87,7 +87,15 @@ if (posts.length)
 ---
 
 <!doctype html>
-<html lang={pt ? "pt-BR" : "en-GB"} class="dark" data-theme="dark" transition:animate="none">
+<html
+  lang={pt ? "pt-BR" : "en-GB"}
+  class="dark"
+  data-theme="dark"
+  data-hx-transparent
+  data-hx-track
+  data-hx-brand
+  transition:animate="none"
+>
   <head>
     <meta charset="UTF-8" />
     <ClientRouter fallback="swap" />
@@ -244,6 +252,7 @@ if (posts.length)
           <h1 class="case-title">{projectTitle || articleTitle}</h1>
         </div>
       )}
+      <span class="scroll-progress" aria-hidden="true"></span>
     </header>
     <main
       id="main"
@@ -298,6 +307,7 @@ if (posts.length)
       import "../scripts/images";
       import "../scripts/reading";
       import "../scripts/chapters";
+      import "../scripts/header-modes";
     </script>
   </body>
 </html>

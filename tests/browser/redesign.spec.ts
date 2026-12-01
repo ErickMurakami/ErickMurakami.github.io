@@ -67,7 +67,9 @@ test('project continuity, translated button sizes and brand colors stay consiste
     await expect(page.locator('#projects [data-project="quarkus-schema-per-tenant"] img[src="/technologies/flyway.svg"]')).toHaveCount(1);
     const brand = page.locator('.header .brand-symbol');
     const foreground = await page.locator('body').evaluate(el => getComputedStyle(el).color);
-    await expect(brand).toHaveCSS('color', foreground);
+    // The header mark carries the lava flow over the foreground colour.
+    const base = await brand.evaluate(el => { const cs = getComputedStyle(el); return cs.color === 'rgba(0, 0, 0, 0)' ? cs.backgroundColor : cs.color; });
+    expect(base).toBe(foreground);
     await expect(brand.locator('span')).not.toHaveCSS('color', foreground);
   }
   await page.goto('/projects/quarkus-schema-per-tenant/');

@@ -8,7 +8,6 @@ import CircuitField from "./CircuitField.astro";
 import ExpertiseGrid from "./ExpertiseGrid.astro";
 import BlogPreview from "./BlogPreview.astro";
 import ChapterBar from "./ChapterBar.astro";
-import EffectsPanel from "./EffectsPanel.astro";
 import Layout from "../layouts/Layout.astro";
 import { getPublishedPosts } from "../lib/blog";
 import { experience } from "../data/experience";
@@ -147,5 +146,4 @@ const projectsLede = pt
     <ChapterBar number={number("contact")} title={pt ? "Entre em contato" : "Get in touch"} />
     <ContactSection locale={locale} number={number("contact")} />
   </div>
-  <EffectsPanel />
 </Layout>

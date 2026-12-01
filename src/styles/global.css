@@ -241,6 +241,49 @@ code, kbd, pre, samp { font-family: var(--font-mono); }
 .theme-icon-sun, .dark .theme-icon-moon { display: none; }
 .theme-icon-moon, .dark .theme-icon-sun { display: inline-flex; }
 
+/* ------------------------------------------------------------------
+   Header modes (attributes on <html> set in Layout.astro; driven by
+   scripts/header-modes.ts): transparent over hero, live tracking, brand.
+   ------------------------------------------------------------------ */
+.header { transition: background-color var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), transform var(--dur-base) var(--ease); }
+
+/* Transparent over hero: the homepage header floats over the waveform until scrolled. */
+html[data-hx-transparent]:has(.portfolio-home) .header { margin-bottom: calc(var(--header-height, 68px) * -1); }
+html[data-hx-transparent]:has(.portfolio-home) .header:not(.is-scrolled) { background-color: transparent; border-bottom-color: transparent; }
+html[data-hx-transparent] .portfolio-home .hero.hero { padding-top: calc(var(--header-height, 68px) + clamp(40px, 6vw, 88px)); }
+
+/* Live section tracking: a single indicator slides to the chapter being read. */
+.primary-nav { position: relative; }
+.nav-indicator {
+  position: absolute; left: 0; bottom: 8px; height: 1px; width: var(--ind-w, 0px); pointer-events: none;
+  background: var(--link); opacity: 0; transform: translateX(var(--ind-x, 0px));
+  transition: transform var(--dur-base) var(--ease), width var(--dur-base) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+html[data-hx-track] .nav-indicator.is-on { opacity: 1; }
+html[data-hx-track] .primary-nav a::after { display: none; }
+html[data-hx-track] .primary-nav a.is-tracked { color: var(--foreground); }
+
+/* Brand mark: EM. carries the lava flow; on the homepage the name beside it
+   appears only after the poster name has opened and left. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  html[data-hx-brand] .brand > .brand-symbol {
+    background:
+      radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--lava-1) 0 22%, transparent 48%),
+      radial-gradient(circle at var(--lava-x2) var(--lava-y2), var(--lava-2) 0 20%, transparent 44%),
+      var(--lava-base);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: lava-a 11s ease-in-out infinite alternate, lava-b 13s ease-in-out infinite alternate;
+  }
+}
+html[data-hx-brand] .brand > .brand-name { transition: opacity var(--dur-base) var(--ease), transform var(--dur-base) var(--ease); }
+html[data-hx-brand]:has(.portfolio-home) .header:not(.name-away) .brand > .brand-name { opacity: 0; transform: translateX(-8px); }
+
+/* Reading progress along the header's bottom edge (scripts/header-modes.ts). */
+.scroll-progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+  background: var(--cobalt); transform: scaleX(0); transform-origin: left center;
+}
+
 /* Case-study and article title bar inside the sticky header. */
 .case-bar { display: flex; flex-direction: column; gap: 10px; padding-block: 18px 26px; transition: padding var(--dur-base) var(--ease), gap var(--dur-base) var(--ease); }
 .case-back {
@@ -300,6 +343,7 @@ html:has(.listing-bar) { overflow-anchor: none; }
 }
 @media (max-width: 720px) {
   :root { --gutter: 20px; }
+  .nav-indicator { bottom: 6px; }
   .nav-shell { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; min-height: 0; padding-top: 6px; }
   .brand > .brand-name { font-size: 13px; }
   .nav-tools { border-left: 0; padding-left: 0; }
