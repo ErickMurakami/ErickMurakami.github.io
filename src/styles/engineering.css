@@ -126,6 +126,34 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
   will-change: transform, opacity;
 }
 .hero-name span:last-child { transform: translateX(calc(var(--hero-exit, 0) * 24vw)); }
+
+/* Lava lamp: slow, soft blobs in the page's own colours drift inside the
+   letters of the name. Positions are registered properties so each blob moves
+   smoothly and independently. Text stays solid where clipping is unsupported. */
+@property --lava-x1 { syntax: "<percentage>"; inherits: false; initial-value: 18%; }
+@property --lava-y1 { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
+@property --lava-x2 { syntax: "<percentage>"; inherits: false; initial-value: 72%; }
+@property --lava-y2 { syntax: "<percentage>"; inherits: false; initial-value: 70%; }
+@property --lava-x3 { syntax: "<percentage>"; inherits: false; initial-value: 46%; }
+@property --lava-y3 { syntax: "<percentage>"; inherits: false; initial-value: 10%; }
+:root { --lava-base: var(--foreground); --lava-1: #30374f; --lava-2: #2b4fc4; --lava-3: #59667d; }
+:root.dark { --lava-base: var(--foreground); --lava-1: #c3cad9; --lava-2: #9fb3ff; --lava-3: #d9d2c4; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero-name span {
+    background:
+      radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--lava-1) 0 16%, transparent 38%),
+      radial-gradient(circle at var(--lava-x2) var(--lava-y2), var(--lava-2) 0 12%, transparent 32%),
+      radial-gradient(circle at var(--lava-x3) var(--lava-y3), var(--lava-3) 0 14%, transparent 36%),
+      var(--lava-base);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: lava-a 19s ease-in-out infinite alternate, lava-b 23s ease-in-out infinite alternate, lava-c 29s ease-in-out infinite alternate;
+  }
+  .hero-name span:last-child { animation-delay: -7s, -11s, -17s; animation-direction: alternate-reverse; }
+}
+@keyframes lava-a { 0% { --lava-x1: 12%; --lava-y1: 20%; } 50% { --lava-x1: 48%; --lava-y1: 85%; } 100% { --lava-x1: 88%; --lava-y1: 35%; } }
+@keyframes lava-b { 0% { --lava-x2: 80%; --lava-y2: 80%; } 50% { --lava-x2: 30%; --lava-y2: 15%; } 100% { --lava-x2: 8%; --lava-y2: 70%; } }
+@keyframes lava-c { 0% { --lava-x3: 40%; --lava-y3: 5%; } 50% { --lava-x3: 92%; --lava-y3: 60%; } 100% { --lava-x3: 55%; --lava-y3: 95%; } }
+@media (forced-colors: active) { .hero-name span { background: none; color: CanvasText; } }
 .hero .role {
   grid-column: 1; color: var(--muted-foreground);
   font-size: clamp(1.375rem, 2.2vw, 1.875rem); font-weight: 400; line-height: 1.2; letter-spacing: -.025em;
