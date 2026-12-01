@@ -503,10 +503,7 @@ html:has(.note) { overflow-anchor: none; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .portfolio-home[data-scroll-effect="roll"] { --fx-roll: chapter-roll; }
-    .portfolio-home[data-reveal="split"] { --fx-reveal: reveal-split; }
-    .portfolio-home[data-reveal="wipe"] { --fx-reveal: reveal-wipe; }
     .portfolio-home[data-reveal="curtain"] { --fx-reveal: reveal-curtain; }
-    .portfolio-home[data-reveal="iris"] { --fx-reveal: reveal-iris; }
     .portfolio-home .home-band > .shell {
       animation-name: var(--fx-roll, none), var(--fx-reveal, none);
       animation-timing-function: linear, linear;
@@ -518,10 +515,7 @@ html:has(.note) { overflow-anchor: none; }
   }
 }
 @keyframes chapter-roll { from { opacity: .75; transform: perspective(1400px) translateY(14px) rotateX(-.6deg); } to { opacity: 1; transform: none; } }
-@keyframes reveal-split { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
-@keyframes reveal-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes reveal-curtain { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes reveal-iris { from { clip-path: inset(30% 32% 30% 32% round 24px); } to { clip-path: inset(0 0 0 0 round 0); } }
 
 /* Reveal: a short fade only, content readable without JavaScript. */
 .reveal { opacity: 0; transform: translateY(10px); transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease); }
