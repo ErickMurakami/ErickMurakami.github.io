@@ -1,0 +1,205 @@
+---
+// Variant 2 — "Specification". The portfolio as an engineering design document:
+// a document header, numbered contents, numbered sections, and each project as a
+// small spec (problem, approach, stack, source). Content comes only from homeData().
+import Layout from "../../layouts/Layout.astro";
+import TechLabel from "../TechLabel.astro";
+import VariantNav from "./VariantNav.astro";
+import { homeData, type Locale } from "../../lib/home-data";
+import { inlineCode } from "../../lib/case-study";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = await homeData(locale);
+const pt = d.pt;
+const t = pt
+  ? { contents: "Conteúdo", summary: "Resumo", focus: "Foco em engenharia", projects: "Projetos", experience: "Experiência", writing: "Artigos", contact: "Contato", author: "Autor", role: "Função", status: "Situação", languages: "Idiomas", problem: "Problema", approach: "Abordagem", stack: "Tecnologias", source: "Código", read: "Ler estudo de caso", min: "min de leitura" }
+  : { contents: "Contents", summary: "Summary", focus: "Engineering focus", projects: "Projects", experience: "Experience", writing: "Writing", contact: "Contact", author: "Author", role: "Role", status: "Status", languages: "Languages", problem: "Problem", approach: "Approach", stack: "Stack", source: "Source", read: "Read case study", min: "min read" };
+const sections = [
+  ["summary", t.summary],
+  ["focus", t.focus],
+  ["projects", t.projects],
+  ["experience", t.experience],
+  ...(d.posts.length ? [["writing", t.writing]] : []),
+  ["contact", t.contact],
+] as const;
+const n = (key: string) => sections.findIndex(([id]) => id === key) + 1;
+---
+
+<Layout title={d.role} noindex>
+  <div class="v2">
+    <article class="v2-doc">
+      <header class="v2-header">
+        <p class="v2-docid">EM-PORTFOLIO</p>
+        <h1>{d.name}</h1>
+        <p class="v2-sub">{d.intro}</p>
+        <dl class="v2-props">
+          <div><dt>{t.author}</dt><dd>{d.name}</dd></div>
+          <div><dt>{t.role}</dt><dd>{d.role}</dd></div>
+          <div><dt>{t.status}</dt><dd>{d.current.role[locale]}, {d.current.company}</dd></div>
+          <div><dt>{t.languages}</dt><dd>{d.languages}</dd></div>
+        </dl>
+        <p class="v2-links">
+          <a href={d.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href={d.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href={d.links.cv} target="_blank" rel="noopener noreferrer">{pt ? "Currículo (PDF) ↗" : "CV (PDF) ↗"}</a>
+        </p>
+      </header>
+
+      <nav class="v2-toc" aria-labelledby="v2-toc">
+        <h2 id="v2-toc">{t.contents}</h2>
+        <ol>
+          {sections.map(([id, label], i) => (
+            <li><a href={`#v2-${id}`}><span>{i + 1}</span>{label}</a></li>
+          ))}
+        </ol>
+      </nav>
+
+      <section id="v2-summary" class="v2-section">
+        <h2><span>{n("summary")}</span>{t.summary}</h2>
+        <p class="v2-lead">{d.summary}</p>
+      </section>
+
+      <section id="v2-focus" class="v2-section">
+        <h2><span>{n("focus")}</span>{t.focus}</h2>
+        {d.focus.map((f, i) => (
+          <div class="v2-clause">
+            <h3><span>{n("focus")}.{i + 1}</span>{f.title}</h3>
+            <p>{f.text}</p>
+            <p class="v2-note">{f.label}</p>
+          </div>
+        ))}
+      </section>
+
+      <section id="v2-projects" class="v2-section">
+        <h2><span>{n("projects")}</span>{t.projects}</h2>
+        <p class="v2-lead-sm">{d.projectsLede}</p>
+        {d.projects.map((p, i) => (
+          <div class="v2-spec">
+            <h3><span>{n("projects")}.{i + 1}</span><a href={p.href}>{p.title}</a></h3>
+            <dl>
+              {p.problem && (
+                <div><dt>{t.problem}</dt><dd>{inlineCode(p.problem).map((part) => (part.code ? <code>{part.value}</code> : part.value))}</dd></div>
+              )}
+              <div><dt>{t.approach}</dt><dd>{p.description}</dd></div>
+              <div><dt>{t.stack}</dt><dd><ul class="v2-stack">{p.stack.map((s) => <li><TechLabel name={s} /></li>)}</ul></dd></div>
+              <div><dt>{t.source}</dt><dd><a href={p.source} target="_blank" rel="noopener noreferrer">github.com/ErickMurakami/{p.repo} ↗</a></dd></div>
+            </dl>
+            <a class="v2-read" href={p.href}>{t.read} · {p.minutes} {t.min} →</a>
+          </div>
+        ))}
+      </section>
+
+      <section id="v2-experience" class="v2-section">
+        <h2><span>{n("experience")}</span>{t.experience}</h2>
+        {d.experience.map((e, i) => (
+          <div class="v2-clause">
+            <h3><span>{n("experience")}.{i + 1}</span>{e.role[locale]} — {e.company}</h3>
+            <p class="v2-note">{e.period[locale]} · {e.location[locale]}</p>
+            <ul class="v2-list">{e.responsibilities[locale].map((r) => <li>{r}</li>)}</ul>
+          </div>
+        ))}
+        <a class="v2-read" href={`${d.home}about/`}>{pt ? "Perfil completo, formação e cursos" : "Full profile, education and courses"} →</a>
+      </section>
+
+      {d.posts.length > 0 && (
+        <section id="v2-writing" class="v2-section">
+          <h2><span>{n("writing")}</span>{t.writing}</h2>
+          <ol class="v2-refs">
+            {d.posts.map((post) => (
+              <li>
+                <a href={post.href}>{post.title}</a>
+                <span class="v2-note">{post.category} · {post.date.toLocaleDateString(pt ? "pt-BR" : "en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })} · {post.minutes} {t.min}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <section id="v2-contact" class="v2-section">
+        <h2><span>{n("contact")}</span>{t.contact}</h2>
+        <dl class="v2-props v2-contact">
+          <div><dt>LinkedIn</dt><dd><a href={d.links.linkedin} target="_blank" rel="noopener noreferrer">linkedin.com/in/erick-murakami ↗</a></dd></div>
+          <div><dt>GitHub</dt><dd><a href={d.links.github} target="_blank" rel="noopener noreferrer">github.com/ErickMurakami ↗</a></dd></div>
+          <div><dt>CV</dt><dd><a href={d.links.cvEn} target="_blank" rel="noopener noreferrer">English (PDF) ↗</a> · <a href={d.links.cvPt} target="_blank" rel="noopener noreferrer">Português (PDF) ↗</a></dd></div>
+        </dl>
+      </section>
+    </article>
+  </div>
+  <VariantNav current={2} locale={locale} />
+</Layout>
+
+<style>
+  /* A paper document: light by default, with a dark reading mode. */
+  .v2 {
+    --v2-indent: 50px;
+    --paper: #fbf9f4; --ink: #1f2024; --soft: #5d606b; --rule: #d9d4c8; --accent: #2b4fc4; --desk: #ece8e0;
+    background: var(--desk); padding: clamp(24px, 5vw, 72px) var(--gutter) clamp(72px, 9vw, 120px);
+  }
+  :global(.dark) .v2 { --paper: #15171c; --ink: #f1ece2; --soft: #a9acb7; --rule: #2c303b; --accent: #8aa2f0; --desk: #0d0f14; }
+  :global(.portfolio-page:has(.v2)) { background: var(--background); }
+  .v2-doc {
+    max-width: 820px; margin-inline: auto; padding: clamp(28px, 6vw, 80px) clamp(20px, 6vw, 88px);
+    background: var(--paper); color: var(--ink); border: 1px solid var(--rule);
+    font-size: 17px; line-height: 1.7;
+  }
+  .v2-doc p { color: var(--ink); }
+  .v2-doc a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  .v2-doc a:hover { text-decoration-color: currentColor; }
+
+  .v2-header { padding-bottom: 36px; border-bottom: 2px solid var(--ink); }
+  .v2-docid { font: 11px/1 var(--font-mono); letter-spacing: .14em; color: var(--soft) !important; margin-bottom: 28px; }
+  .v2-header h1 { font-size: clamp(2.5rem, 6vw, 4rem); letter-spacing: -.045em; line-height: 1; }
+  .v2-sub { margin-top: 16px; font-size: 19px; line-height: 1.55; color: var(--soft) !important; max-width: 46ch; }
+  .v2-props { display: grid; margin: 32px 0 0; border-top: 1px solid var(--rule); }
+  .v2-props div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding-block: 10px; border-bottom: 1px solid var(--rule); }
+  .v2-props dt { font: 12px/1.9 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+  .v2-props dd { margin: 0; font-size: 15px; }
+  .v2-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 20px; font-size: 15px; }
+  .v2-links a { display: inline-flex; min-height: 44px; align-items: center; }
+
+  .v2-toc { padding-block: 32px; border-bottom: 1px solid var(--rule); }
+  .v2-toc h2 { font: 12px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); margin-bottom: 14px; }
+  .v2-toc ol { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 40px; }
+  .v2-toc a { display: flex; gap: 14px; min-height: 36px; align-items: center; color: var(--ink); text-decoration: none; }
+  .v2-toc a span { width: 1.5em; font-family: var(--font-mono); color: var(--accent); }
+  .v2-toc a:hover { color: var(--accent); }
+
+  .v2-section { padding-top: 56px; scroll-margin-top: 24px; }
+  .v2-section h2 { display: flex; gap: 18px; align-items: baseline; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.035em; padding-bottom: 12px; border-bottom: 1px solid var(--ink); margin-bottom: 24px; }
+  .v2-section h2 span, .v2-doc h3 span { font-family: var(--font-mono); font-weight: 400; color: var(--accent); }
+  .v2-section h2 span { font-size: .6em; }
+  .v2-doc h3 { display: flex; gap: 14px; align-items: baseline; font-size: 1.2rem; letter-spacing: -.02em; margin-bottom: 6px; }
+  .v2-doc h3 span { font-size: 13px; flex: 0 0 36px; }
+  .v2-lead { font-size: 19px; line-height: 1.6; }
+  .v2-lead-sm { color: var(--soft) !important; margin-bottom: 12px; }
+  .v2-clause { padding-block: 16px; }
+  .v2-clause > p:not(.v2-note) { margin-left: var(--v2-indent); }
+  .v2-note { margin-left: var(--v2-indent); font: 12px/1.7 var(--font-mono); color: var(--soft) !important; }
+  .v2-list { margin: 10px 0 0 var(--v2-indent); padding-left: 18px; color: var(--ink); }
+  .v2-list li { margin-block: 6px; }
+
+  .v2-spec { padding-block: 22px; border-bottom: 1px dashed var(--rule); }
+  .v2-spec:last-child { border-bottom: 0; }
+  .v2-spec h3 { font-size: 1.5rem; }
+  .v2-spec h3 a { color: var(--ink); text-decoration: none; }
+  .v2-spec h3 a:hover { color: var(--accent); }
+  .v2-spec dl { margin: 12px 0 0 var(--v2-indent); }
+  .v2-spec dl div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding-block: 6px; }
+  .v2-spec dt { font: 12px/2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+  .v2-spec dd { margin: 0; font-size: 15.5px; line-height: 1.65; }
+  .v2-spec code, .v2-doc code { font-size: .86em; padding: 1px 4px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .v2-stack { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font: 13px var(--font-mono); }
+  .v2-stack :global(img) { width: 14px; height: 14px; }
+  .v2-read { display: inline-flex; min-height: 44px; align-items: center; margin: 6px 0 0 var(--v2-indent); font-size: 14px; font-weight: 500; }
+  .v2-refs { margin: 0; padding-left: var(--v2-indent); }
+  .v2-refs li { display: grid; padding-block: 8px; }
+  .v2-refs .v2-note { margin-left: 0; }
+  .v2-contact div { grid-template-columns: 120px minmax(0, 1fr); }
+
+  @media (max-width: 640px) {
+    .v2-props div, .v2-spec dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .v2-toc ol { columns: 1; }
+    .v2-clause > p:not(.v2-note), .v2-note, .v2-list, .v2-spec dl, .v2-read { margin-left: 0; }
+    .v2-refs { padding-left: 20px; }
+  }
+</style>
