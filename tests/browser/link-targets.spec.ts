@@ -27,6 +27,11 @@ test("external and document links use new tabs while internal navigation stays i
     );
     for (const link of links) {
       const url = new URL(link.href, page.url());
+      // Email links hand off to the mail client; they must not open a blank tab.
+      if (url.protocol === "mailto:") {
+        expect(link.target, link.href).not.toBe("_blank");
+        continue;
+      }
       if (
         url.origin !== new URL(page.url()).origin ||
         /\.pdf(?:[?#]|$)/i.test(link.href)

@@ -11,6 +11,7 @@ const { locale, home, links } = Astro.props;
 const pt = locale === "pt";
 const t = (en: string, br: string) => (pt ? br : en);
 const cv = pt ? "/resume/erick-murakami-curriculo-pt.pdf" : "/resume/erick-murakami-resume-en.pdf";
+const email = "erickmurakami.ehm@gmail.com";
 const external = [
   ["https://github.com/ErickMurakami", "GitHub ↗"],
   ["https://www.linkedin.com/in/erick-murakami", "LinkedIn ↗"],
@@ -37,8 +38,9 @@ const bars = Array.from({ length: 96 }, (_, i) => {
     </p>
     <ul class="footer-inline">
       {links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
+      <li class="footer-split"><a href={`mailto:${email}`}>{t("Email", "E-mail")}</a></li>
       {external.map(([href, label], i) => (
-        <li class:list={{ "footer-split": i === 0 }}><a href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>
+        <li><a href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>
       ))}
     </ul>
     <a class="footer-top" href="#main">{t("Back to top", "Voltar ao topo")} <span aria-hidden="true">↑</span></a>

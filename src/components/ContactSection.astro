@@ -9,6 +9,11 @@ const pt = locale === "pt";
 const Heading = standalone ? "h1" : "h2";
 const channels = [
   {
+    name: "Email",
+    detail: "erickmurakami.ehm@gmail.com",
+    href: "mailto:erickmurakami.ehm@gmail.com",
+  },
+  {
     name: "LinkedIn",
     detail: "linkedin.com/in/erick-murakami",
     href: "https://www.linkedin.com/in/erick-murakami",
@@ -40,7 +45,11 @@ const channels = [
   <ul class="contact-links resume-links">
     {channels.map((channel) => (
       <li>
-        <a href={channel.href} target="_blank" rel="noopener noreferrer">
+        <a
+          href={channel.href}
+          target={channel.href.startsWith("mailto:") ? undefined : "_blank"}
+          rel={channel.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+        >
           <span class="contact-name">{channel.name}</span>
           <span class="contact-detail">{channel.detail}</span>
           <svg class="contact-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
