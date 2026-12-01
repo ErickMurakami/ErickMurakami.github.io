@@ -66,7 +66,7 @@
   --selection: #30374f;
   --wave-grey: #9aa9c6;
   --wave-cobalt: #5b80f0;
-  --chapter-index: #5876d6;
+  --chapter-index: #6380df;
   --chapter-expertise: #14161b;
   --chapter-projects: #181a20;
   --chapter-writing: #111317;
@@ -164,7 +164,8 @@ code, kbd, pre, samp { font-family: var(--font-mono); }
 @keyframes wave-sweep { from { background-position: 0% 50%; } to { background-position: -200% 50%; } }
 @keyframes wave-ink { 0%, 100% { color: var(--wave-grey); } 45% { color: var(--wave-cobalt); } 70% { color: var(--wave-mid); } }
 @media (prefers-reduced-motion: no-preference) {
-  .button:is(:hover, :focus-visible) {
+  /* Specific enough to replace the solid .button.primary:hover fill. */
+  .button:is(.primary, :not(.primary)):is(:hover, :focus-visible) {
     background: var(--wave-fill) 0% 50% / 200% 100% repeat-x; border-color: transparent; color: var(--on-primary);
     animation: wave-sweep 2.8s linear infinite;
   }
