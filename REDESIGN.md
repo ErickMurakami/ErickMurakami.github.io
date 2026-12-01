@@ -1,5 +1,14 @@
 # Engineering portfolio redesign
 
+## Identity recovery (December 2026)
+
+The first refinement flattened the site into one surface and lost the original contrast. This pass restores the chapter surfaces from the original tokens (softened towards greys stepped from the near-black hero), the slate primary button and the warm foreground, and keeps separation by tone instead of rules.
+
+- Chapter titles compact into a sticky bar while their chapter is read, taking over at the same scale as the in-flow heading; the bar is `aria-hidden`, out of flow and static with reduced motion.
+- One motion vocabulary (`--ease`, `--dur-fast/base/slow`) and one hover language: the waveform's colours travelling across buttons, titles and links.
+- Removed: eyebrows above headings, the decorative status dot, the header role, the footer bio and colophon, the hover accent bar on project rows, a hidden progress element, a nested labelled section, dead CSS and redundant rules and separators.
+- The waveform returns behind the hero copy, faint under the letters.
+
 ## Editorial refinement (December 2026)
 
 The previous iteration worked, but its surfaces competed with its content: five tinted chapter bands with gradient fades, content scaled and tilted by scroll position, a waveform drawn behind the hero copy, three equal-weight hero buttons and an article layout whose title, metadata and body sat on different left edges with a large dead gap beneath the header.
