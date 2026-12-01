@@ -116,8 +116,12 @@ for (const [file, nodes] of documents) {
 const sitemap = await readFile("dist/sitemap.xml", "utf8");
 assert.ok(!sitemap.includes("404.html"));
 assert.ok(sitemap.includes(origin + "/projects/econolyze/"));
+// Design previews (/1/, /2/, /3/ and Portuguese equivalents) are noindex and excluded.
+const preview = (p) => /^dist\/(pt\/)?[123]\/index\.html$/.test(p);
+for (const p of files.filter(preview))
+  assert.ok((await readFile(p, "utf8")).includes('name="robots" content="noindex"'), `Preview must be noindex: ${p}`);
 for (const file of files.filter(
-  (p) => !p.endsWith("404.html") && !p.endsWith("pt/404/index.html"),
+  (p) => !p.endsWith("404.html") && !p.endsWith("pt/404/index.html") && !preview(p),
 ))
   assert.ok(
     sitemap.includes(

@@ -44,6 +44,8 @@ interface Props {
   articleTitle?: string;
   /** Listing pages (Projects, Articles): title in the sticky bar, no back link. */
   pageTitle?: string;
+  /** Design previews: kept out of search results and the sitemap. */
+  noindex?: boolean;
   socialImage?: string;
   description?: string;
 }
@@ -52,6 +54,7 @@ const {
   projectTitle,
   articleTitle,
   pageTitle,
+  noindex = false,
   socialImage,
   description = localized(
     "Backend projects by Erick Murakami: personal finance, delivery orders, Redis rate limiting and PostgreSQL multitenancy.",
@@ -104,7 +107,7 @@ if (posts.length)
       content={socialImage ? title : "Erick Murakami — Back-end Software Engineer. Java, Quarkus and Spring Boot."}
     />
     <meta name="twitter:card" content="summary_large_image" />
-    {(isNotFound || Astro.url.pathname === "/pt/404/") && (
+    {(noindex || isNotFound || Astro.url.pathname === "/pt/404/") && (
       <meta name="robots" content="noindex" />
     )}
     <link rel="sitemap" href="/sitemap.xml" />
