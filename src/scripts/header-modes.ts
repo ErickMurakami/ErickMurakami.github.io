@@ -66,7 +66,7 @@ function initializeHeaderModes() {
 
     // Brand: show the name beside EM. only once the hero name has opened and left.
     if (on("brand") && hero) {
-      const exit = (headerBottom - hero.getBoundingClientRect().top) / (hero.offsetHeight * 0.55);
+      const exit = y / (hero.offsetHeight * 0.55);
       setClass(header, "name-away", exit > 0.8);
     } else setClass(header, "name-away", false);
 

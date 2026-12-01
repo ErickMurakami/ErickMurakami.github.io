@@ -53,7 +53,9 @@ function synchronizeDepth() {
   // its height under the header. CSS slides the two name lines apart with it.
   if (hero) {
     const motionOff = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const exit = Math.min(1, Math.max(0, (top - hero.getBoundingClientRect().top) / (hero.offsetHeight * .55)));
+    // The hero opens the page, so scroll position is its exit progress: 0 at rest
+    // even when a transparent header overlaps the hero's top.
+    const exit = Math.min(1, Math.max(0, scrollY / (hero.offsetHeight * .55)));
     if (motionOff) hero.style.removeProperty('--hero-exit');
     else hero.style.setProperty('--hero-exit', exit.toFixed(4));
   }
