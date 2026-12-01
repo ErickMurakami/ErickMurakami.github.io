@@ -13,7 +13,17 @@
 .home-band-projects { --chapter-surface: var(--chapter-projects); }
 .home-band-writing { --chapter-surface: var(--chapter-writing); }
 .home-band-about { --chapter-surface: var(--chapter-about); }
-.home-band-contact { --chapter-surface: var(--chapter-contact); }
+.home-band-contact {
+  --chapter-surface: #2346d6; --chapter-index: #dbe3ff;
+  --foreground: #ffffff; --muted-foreground: #dbe3ff; --border: rgb(255 255 255 / .28); --border-strong: rgb(255 255 255 / .6);
+  --wave-grey: #b9c7ff; --wave-cobalt: #ffffff; --link: #ffffff;
+  --wave-mid: color-mix(in srgb, var(--wave-grey) 50%, var(--wave-cobalt));
+  --wave-text: linear-gradient(90deg, var(--wave-grey), var(--wave-mid), var(--wave-cobalt), var(--wave-mid), var(--wave-grey));
+  color: var(--foreground);
+}
+:root.dark .home-band-contact { --chapter-surface: #2346d6; }
+.home-band-contact .chapter-heading { font-size: clamp(3rem, 9vw, 8.5rem); line-height: .88; letter-spacing: -.065em; font-weight: 600; margin-bottom: clamp(32px, 5vw, 64px); }
+.home-band-contact .chapter-heading .chapter-no { padding-top: .5em; }
 .portfolio-page { --chapter-surface: var(--chapter-expertise); min-height: calc(100svh - var(--header-offset, 96px)); background: var(--chapter-surface); }
 .portfolio-page[data-page-section="projects"], .portfolio-page[data-page-section="certifications"] { --chapter-surface: var(--chapter-projects); }
 .portfolio-page[data-page-section="about"], .portfolio-page[data-page-section="courses"] { --chapter-surface: var(--chapter-about); }
@@ -87,40 +97,46 @@ h1.chapter-heading { font-size: clamp(2.5rem, 4.4vw, 3.5rem); }
 /* ------------------------------------------------------------------
    Hero
    ------------------------------------------------------------------ */
-/* Full-bleed hero so the waveform can run edge to edge behind the copy. */
+/* Hero: the name set large across the full width (Swiss), role and
+   introduction beneath it in two columns, actions on their own line. The
+   production waveform runs behind everything as a faint texture, so the
+   name stays in focus. */
 .hero {
   position: relative; isolation: isolate; display: block; max-width: none; overflow: hidden;
   padding-inline: max(var(--gutter), calc((100% - var(--shell)) / 2));
-  padding-block: clamp(64px, 8.5vw, 120px) clamp(56px, 7vw, 96px);
+  padding-block: clamp(48px, 6vw, 88px) clamp(56px, 7vw, 96px);
 }
-.hero-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; max-width: 680px; }
+.hero-copy { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 64px; align-items: end; min-width: 0; }
 .hero-status {
-  margin-bottom: 36px;
+  grid-column: 1 / -1; margin-bottom: clamp(28px, 4vw, 48px);
   font-family: var(--font-mono); font-size: 12px; line-height: 1.6; letter-spacing: .02em; color: var(--muted-foreground);
 }
 .hero-status strong { color: var(--foreground); font-weight: 400; }
-.hero h1 { font-size: clamp(3rem, 7.2vw, 6rem); font-weight: 500; line-height: .98; letter-spacing: -.055em; }
+.hero h1.hero-name {
+  grid-column: 1 / -1; margin-bottom: clamp(32px, 4.5vw, 56px);
+  font-size: clamp(3.75rem, 14.2vw, 14.5rem); font-weight: 600; line-height: .82; letter-spacing: -.072em;
+}
+.hero-name span { display: block; }
+.hero-name span:last-child { margin-left: clamp(0px, 8.3vw, 116px); }
 .hero .role {
-  display: block; margin-top: 18px; color: var(--muted-foreground);
-  font-size: clamp(1.5rem, 2.7vw, 2.25rem); font-weight: 400; line-height: 1.2; letter-spacing: -.035em;
+  grid-column: 1; color: var(--muted-foreground);
+  font-size: clamp(1.375rem, 2.2vw, 1.875rem); font-weight: 400; line-height: 1.2; letter-spacing: -.025em;
 }
 .hero .role .blue { color: var(--cobalt); }
-.hero .intro { max-width: 46ch; min-block-size: 3.4em; margin-top: 28px; color: var(--muted-foreground); font-size: 17px; line-height: 1.7; }
-.hero .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 36px; }
+.hero .intro { grid-column: 2; max-width: 42ch; min-block-size: 3.4em; margin: 0 0 4px; color: var(--muted-foreground); font-size: 17px; line-height: 1.7; }
+.hero .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 40px; }
 .hero .actions .button.primary { min-width: 200px; justify-content: space-between; }
 .hero-links { display: flex; flex-wrap: wrap; gap: 0 22px; list-style: none; margin: 0; padding: 0; }
 .hero-links a { font-size: 14px; }
 
-/* Signature waveform: its own column, never underneath the copy. */
-/* Behind the letters the waveform is held back to a faint texture so the copy
-   stays sharp; it reaches full strength only beyond the text column. */
+/* Production waveform behind the hero, held back to a texture. */
 .circuit-field {
   position: absolute; inset: 0; z-index: -1; color: var(--wave-rest); pointer-events: none;
-  mask-image: linear-gradient(90deg, rgb(0 0 0 / .1) 0%, rgb(0 0 0 / .12) 52%, rgb(0 0 0 / .7) 68%, #000 84%);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / .14) 0%, rgb(0 0 0 / .2) 45%, rgb(0 0 0 / .42) 80%, rgb(0 0 0 / .5) 100%);
 }
 .circuit-field svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.circuit-traces { opacity: .35; }
 .circuit-nodes { opacity: .55; }
+.circuit-traces { opacity: .35; }
 .circuit-wave { transform-box: fill-box; transform-origin: center; transform: scaleY(var(--wave-boost, 1)); transition: transform var(--dur-fast) var(--ease); }
 .wave-scroll-response { transform-box: fill-box; transform-origin: center; }
 .circuit-wave path { stroke: var(--wave-rest); opacity: .75; transform-box: fill-box; transform-origin: center; animation: signal-wave 2.8s ease-in-out infinite; animation-delay: calc(var(--channel) * -110ms); animation-play-state: paused; }
@@ -161,7 +177,8 @@ h1.chapter-heading { font-size: clamp(2.5rem, 4.4vw, 3.5rem); }
    ------------------------------------------------------------------ */
 .expertise-section { padding-block: var(--space-section); }
 .expertise-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
-.expertise-card { padding-block: 0 44px; }
+.expertise-card { padding: 14px 0 44px; border-top: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent); }
+.expertise-no { display: block; margin-bottom: 18px; font-size: 15px; font-weight: 600; color: var(--chapter-index); }
 .expertise-card h3 { margin-bottom: 10px; font-size: 1.375rem; letter-spacing: -.03em; }
 .expertise-card p { color: var(--muted-foreground); font-size: 15px; line-height: 1.7; max-width: 46ch; }
 .expertise-card .expertise-label { margin-top: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--link); }
@@ -170,14 +187,18 @@ h1.chapter-heading { font-size: clamp(2.5rem, 4.4vw, 3.5rem); }
    Projects: an index of engineering work, not a card wall.
    ------------------------------------------------------------------ */
 .project-grid { container-type: inline-size; }
+/* A tracklist (Frequency) with Swiss accents: large cobalt numerals and the
+   case study's problem statement set as a pull quote. */
 .project-card {
-  position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 0;
-  padding-block: 36px 32px; border-top: 1px solid var(--border);
+  position: relative; display: grid; grid-template-columns: clamp(64px, 8vw, 120px) minmax(0, 1fr) auto; column-gap: 24px;
+  padding-block: 40px 32px; border-top: 1px solid var(--border);
 }
 .project-card:first-child { border-top: 0; padding-top: 0; }
-.project-index { grid-column: 1; grid-row: 1 / span 2; padding-top: 3px; font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); }
-.project-head, .project-body { grid-column: 2; min-width: 0; }
-.project-card h3 { font-size: clamp(1.75rem, 3vw, 2.25rem); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.project-index { grid-column: 1; grid-row: 1 / span 3; font-size: clamp(2.5rem, 4.6vw, 4.25rem); line-height: .82; font-weight: 600; letter-spacing: -.07em; color: var(--chapter-index); }
+.project-head { grid-column: 2; min-width: 0; }
+.project-time { grid-column: 3; grid-row: 1; padding-top: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
+.project-focus { margin-top: 8px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.project-card h3 { font-size: clamp(1.875rem, 3.4vw, 2.75rem); letter-spacing: -.045em; overflow-wrap: anywhere; }
 .project-card h3 a { transition: color var(--dur-fast) var(--ease); }
 .project-card:is(:hover, :focus-within) h3 a, .post-item:is(:hover, :focus-within) :is(h2, h3) a { color: var(--link); }
 
@@ -194,11 +215,12 @@ h1.chapter-heading { font-size: clamp(2.5rem, 4.4vw, 3.5rem); }
     animation: wave-sweep 2.8s linear infinite;
   }
 }
-.project-body { display: grid; gap: 18px; margin-top: 16px; }
-.project-card .card-description { max-width: 60ch; color: var(--foreground); font-size: 17px; line-height: 1.6; }
-.project-problem { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; max-width: 72ch; color: var(--muted-foreground); font-size: 15px; line-height: 1.65; }
-.project-problem .meta-label { padding-top: 3px; }
-.project-problem code, .card-description code { font-size: .88em; }
+.project-body { grid-column: 2 / -1; display: grid; gap: 20px; min-width: 0; margin-top: 22px; }
+.project-problem { display: grid; gap: 8px; max-width: 52ch; }
+.project-problem > span:last-child { color: var(--foreground); font-size: clamp(1.125rem, 1.7vw, 1.4375rem); line-height: 1.35; letter-spacing: -.02em; font-weight: 500; }
+.project-problem > span:last-child::before { content: "“"; margin-left: -.42em; color: var(--chapter-index); }
+.project-problem > span:last-child::after { content: "”"; color: var(--chapter-index); }
+.project-problem code { font-size: .8em; font-weight: 400; }
 .project-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
 .card-links { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500; }
 .card-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
@@ -209,12 +231,6 @@ h1.chapter-heading { font-size: clamp(2.5rem, 4.4vw, 3.5rem); }
 .project-card[data-project] .card-links { position: relative; z-index: 2; pointer-events: none; }
 .project-card[data-project] .card-links a { pointer-events: auto; }
 
-@container (min-width: 1000px) {
-  .project-card { grid-template-columns: 72px minmax(0, 5fr) minmax(0, 7fr); column-gap: 32px; }
-  .project-index { grid-row: 1; }
-  .project-head { grid-column: 2; }
-  .project-body { grid-column: 3; margin-top: 0; }
-}
 
 .additional-projects { margin-top: 56px; }
 .additional-projects > h3 { font-size: 1.25rem; }
@@ -406,22 +422,6 @@ html:has(.note) { overflow-anchor: none; }
 .note a.article-diagram { cursor: pointer; }
 
 
-/* Reveal: a short fade only, content readable without JavaScript. */
-.reveal { opacity: 0; transform: translateY(10px); transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease); }
-.reveal.is-revealed { opacity: 1; transform: none; }
-
-/* ------------------------------------------------------------------
-   Responsive
-   ------------------------------------------------------------------ */
-@media (max-width: 1023px) {
-  /* The copy spans the whole width here, so the wave stays a faint texture throughout. */
-  .circuit-field { mask-image: linear-gradient(90deg, rgb(0 0 0 / .12), rgb(0 0 0 / .22)); }
-}
-@media (max-width: 900px) {
-  .section-layout, .about-introduction, .about-subsection, .case-header, .reading-layout { grid-template-columns: minmax(0, 1fr); }
-  .section-layout { gap: 40px; }
-  .section-layout > .chapter-heading, .professional-about > .chapter-heading { margin-bottom: 0; }
-  .professional-about > .chapter-heading { margin-bottom: 32px; }
 /* "Camera roll" (default scroll effect, data-scroll-effect="roll"): an incoming
    chapter grows from 94% while the outgoing one shrinks, and each chapter tilts
    into place as it enters. Driven by scripts/home-motion.ts; off with reduced motion. */
@@ -434,6 +434,23 @@ html:has(.note) { overflow-anchor: none; }
 }
 @keyframes chapter-roll { from { opacity: .75; transform: perspective(1400px) translateY(14px) rotateX(-.6deg); } to { opacity: 1; transform: none; } }
 
+/* Reveal: a short fade only, content readable without JavaScript. */
+.reveal { opacity: 0; transform: translateY(10px); transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease); }
+.reveal.is-revealed { opacity: 1; transform: none; }
+
+/* ------------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------------ */
+@media (max-width: 1023px) {
+  /* The copy spans the whole width here, so the wave stays a faint texture throughout. */
+  .hero-copy { grid-template-columns: minmax(0, 1fr); }
+  .hero .intro { grid-column: 1; margin-top: 24px; }
+}
+@media (max-width: 900px) {
+  .section-layout, .about-introduction, .about-subsection, .case-header, .reading-layout { grid-template-columns: minmax(0, 1fr); }
+  .section-layout { gap: 40px; }
+  .section-layout > .chapter-heading, .professional-about > .chapter-heading { margin-bottom: 0; }
+  .professional-about > .chapter-heading { margin-bottom: 32px; }
   .section-rail:empty { display: none; }
   .specialty-strip > .shell { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .stack-list { justify-content: flex-start; gap: 14px 32px; }
@@ -455,19 +472,21 @@ html:has(.note) { overflow-anchor: none; }
 @media (max-width: 720px) {
   /* Not enough width for the descriptor beside the compact title: show the title only. */
   .chapter-bar-note { display: none; }
-  .hero { padding-block: 56px 48px; gap: 32px; }
+  .hero { padding-block: 40px 48px; }
   .hero-status { min-block-size: 3.2em; margin-bottom: 28px; }
-  .hero h1 { font-size: clamp(2.75rem, 13vw, 4rem); }
-  .hero .role { font-size: 1.5rem; min-block-size: 2.4em; margin-top: 14px; }
+  .hero h1.hero-name { font-size: clamp(3.5rem, 17vw, 5.5rem); margin-bottom: 24px; }
+  .hero-name span:last-child { margin-left: 0; }
+  .hero .role { font-size: 1.5rem; min-block-size: 2.4em; }
   .hero .intro { font-size: 16px; min-block-size: 5.1em; }
   .hero .actions { flex-direction: column; align-items: flex-start; align-self: stretch; gap: 16px; }
   .hero .actions .button.primary { width: 100%; }
   .specialty-strip > .shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .stack-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
   .expertise-grid { grid-template-columns: minmax(0, 1fr); }
-  .project-card { grid-template-columns: 36px minmax(0, 1fr); padding-block: 28px 24px; }
-  .project-card .card-description { font-size: 16px; }
-  .project-problem { grid-template-columns: minmax(0, 1fr); gap: 4px; font-size: 14px; }
+  .project-card { grid-template-columns: 48px minmax(0, 1fr); column-gap: 14px; padding-block: 32px 24px; }
+  .project-index { font-size: 2.125rem; }
+  .project-time { grid-column: 2; grid-row: auto; padding-top: 8px; }
+  .project-problem > span:last-child::before { margin-left: 0; }
   .about-copy > p { font-size: 17px; }
   .about-subsection { margin-top: 48px; }
   .contact-links a { grid-template-columns: minmax(0, 1fr) 20px; gap: 4px 12px; min-height: 64px; }
@@ -487,9 +506,9 @@ html:has(.note) { overflow-anchor: none; }
   .hero-status { min-block-size: 4.8em; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .has-scroll-chapters .home-band > .shell, .has-scroll-chapters .hero-copy, .has-scroll-chapters .circuit-field { scale: none; }
   .reveal { opacity: 1; transform: none; }
   .circuit-signals { display: none; }
   .circuit-wave path { animation: none; transform: none; }
   .circuit-wave { transform: none; transition: none; }
 }
-  .has-scroll-chapters .home-band > .shell, .has-scroll-chapters .hero-copy, .has-scroll-chapters .circuit-field { scale: none; }

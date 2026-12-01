@@ -52,8 +52,9 @@ const cards = pt
 
 <div class="expertise">
   <div class="expertise-grid">
-    {cards.map((card) => (
+    {cards.map((card, index) => (
       <article class="expertise-card">
+        <span class="expertise-no" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
         <h3>{card.title}</h3>
         <p>{card.text}</p>
         <p class="expertise-label">{card.label}</p>

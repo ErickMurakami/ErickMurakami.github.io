@@ -44,19 +44,17 @@ const projectsLede = pt
               <strong>{current.company}</strong>
             </span>
           </p>
-          <h1>
-            Erick Murakami
-            {pt ? (
-              <span class="role">
-                Engenheiro de Software{" "}
-                <span class="nowrap">Back-end<span class="blue">.</span></span>
-              </span>
-            ) : (
-              <span class="role">
-                Backend Software Engineer<span class="blue">.</span>
-              </span>
-            )}
-          </h1>
+          <h1 class="hero-name"><span>Erick</span> <span>Murakami</span></h1>
+          {pt ? (
+            <p class="role">
+              Engenheiro de Software{" "}
+              <span class="nowrap">Back-end<span class="blue">.</span></span>
+            </p>
+          ) : (
+            <p class="role">
+              Backend Software Engineer<span class="blue">.</span>
+            </p>
+          )}
           <p class="intro">
             {pt
               ? "Desenvolvo sistemas backend em Java com foco em confiabilidade, arquitetura, desempenho e manutenção."

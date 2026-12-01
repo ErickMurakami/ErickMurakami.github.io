@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import TechLabel from "./TechLabel.astro";
 import Icon from "./Icon.astro";
 import { inlineCode, problemStatement } from "../lib/case-study";
+import { readingTime } from "../lib/reading-time.mjs";
 interface Props {
   project: CollectionEntry<"projects"> | CollectionEntry<"projectsPt">;
   locale?: "en" | "pt";
@@ -13,6 +14,7 @@ const {
 const pt = Astro.props.locale === "pt";
 const projectPath = `${pt ? "/pt" : ""}/projects/${id}/`;
 const problem = problemStatement(body);
+const minutes = readingTime(body).minutes;
 ---
 
 <article class="project-card" data-project={p.repo}>
@@ -21,9 +23,10 @@ const problem = problemStatement(body);
     <h3>
       <a class="project-title-link" href={projectPath}>{p.title}</a>
     </h3>
+    <p class="project-focus">{p.focus}</p>
   </div>
+  <p class="project-time">{minutes} {pt ? "min de leitura" : "min read"}</p>
   <div class="project-body">
-    <p class="card-description">{p.description}</p>
     {problem && (
       <p class="project-problem">
         <span class="meta-label">{pt ? "Problema" : "Problem"}</span>
