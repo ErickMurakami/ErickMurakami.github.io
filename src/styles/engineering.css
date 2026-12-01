@@ -241,7 +241,7 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 /* Titles carry the lava lamp while their row is hovered or focused. */
 .contact-links a:is(:hover, :focus-visible) .contact-arrow { animation: lava-ink 1.8s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: no-preference) {
-  .project-card h3 a, .post-item :is(h2, h3) a, .contact-links .contact-name {
+  .project-card h3 a, .post-item :is(h2, h3) a, :is(.contact-links, .contact-tiles) .contact-name {
     background:
       radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--lava-2) 0 24%, transparent 52%),
       radial-gradient(circle at var(--lava-x2) var(--lava-y2), var(--lava-1) 0 22%, transparent 50%),
@@ -255,7 +255,7 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
   }
   .project-card:is(:hover, :focus-within) h3 a,
   .post-item:is(:hover, :focus-within) :is(h2, h3) a,
-  .contact-links li > a:is(:hover, :focus-visible) .contact-name { color: transparent; animation-play-state: running; }
+  :is(.contact-links, .contact-tiles) li > a:is(:hover, :focus-visible) .contact-name { color: transparent; animation-play-state: running; }
 }
 .project-body { grid-column: 2 / -1; display: grid; gap: 20px; min-width: 0; margin-top: 22px; }
 .project-problem { display: grid; gap: 8px; max-width: 52ch; }
@@ -389,6 +389,42 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 .contact-links a:hover .contact-arrow { color: var(--link); transform: translate(2px, -2px); }
 
 /* ------------------------------------------------------------------
+   Contact page: the cobalt chapter as a composed page. Email leads as the
+   most direct channel; the other channels sit in a tile row; the waveform
+   strip closes it in pale blue and white.
+   ------------------------------------------------------------------ */
+.contact-page { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 88px) 64px; align-items: end; padding-block: clamp(48px, 7vw, 104px) clamp(40px, 5vw, 72px); }
+.contact-page-intro { display: grid; gap: 18px; }
+.contact-page .chapter-heading { margin-bottom: 8px; }
+.contact-lede { max-width: 34ch; font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.5; letter-spacing: -.01em; color: var(--foreground); }
+.contact-now { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); }
+.contact-email { display: grid; gap: 14px; justify-items: start; padding: clamp(24px, 3vw, 36px); border: 1px solid var(--border-strong); background: rgb(255 255 255 / .05); }
+.contact-email-address { max-width: 100%; font-size: clamp(1.25rem, 2.2vw, 1.875rem); font-weight: 500; letter-spacing: -.03em; line-height: 1.2; overflow-wrap: break-word; color: var(--foreground); text-decoration: underline; text-decoration-color: rgb(255 255 255 / .35); text-underline-offset: 7px; text-decoration-thickness: 1px; }
+.contact-copy { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--border-strong); background: transparent; color: var(--foreground); font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.contact-copy:hover { background: rgb(255 255 255 / .12); }
+.contact-copy[hidden] { display: none; }
+.contact-tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; list-style: none; background: var(--border); border-block: 1px solid var(--border); }
+.contact-tiles li { background: var(--chapter-surface); }
+.contact-tiles a { position: relative; display: grid; align-content: space-between; gap: 18px; min-height: 148px; padding: 24px 22px; transition: background-color var(--dur-fast) var(--ease); }
+.contact-tiles a:hover { background: rgb(255 255 255 / .06); }
+.contact-tiles .contact-name { font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 500; letter-spacing: -.03em; }
+.contact-tiles .contact-detail { text-align: left; }
+.contact-tiles .contact-arrow { position: absolute; top: 22px; right: 20px; }
+.contact-email-label { display: inline-flex; align-items: center; gap: 10px; color: var(--muted-foreground); }
+.contact-tile-mark { display: inline-grid; place-items: center; width: 32px; height: 32px; color: var(--foreground); }
+/* Brand marks in white so they sit on the cobalt surface like the type. */
+.contact-tile-mark img { width: 28px; height: 28px; filter: brightness(0) invert(1); }
+.contact-signal { grid-column: 1 / -1; --wave-rest: #9fb2ff; --cobalt: #ffffff; color: #9fb2ff; }
+@media (max-width: 900px) {
+  .contact-page { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .contact-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .contact-tiles { grid-template-columns: minmax(0, 1fr); }
+  .contact-tiles a { min-height: 0; }
+}
+
+/* ------------------------------------------------------------------
    Inner pages
    ------------------------------------------------------------------ */
 .page-intro { display: grid; gap: 16px; max-width: 820px; margin-bottom: 56px; }
@@ -501,7 +537,7 @@ html:has(.note) { overflow-anchor: none; }
    Long-form prose is left still so reading is never animated. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .portfolio-page :is(.project-card, .post-index .post-item, .experience-list > li, .education-entry, .contact-links li) {
+    .portfolio-page :is(.project-card, .post-index .post-item, .experience-list > li, .education-entry, .contact-links li, .contact-tiles li) {
       animation: reveal-curtain linear both; animation-timeline: view(); animation-range: entry 0% entry 70%;
     }
   }

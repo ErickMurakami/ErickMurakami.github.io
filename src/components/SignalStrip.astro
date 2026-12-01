@@ -1,0 +1,34 @@
+---
+// A thin echo of the hero waveform. Pulses only while visible (class
+// .is-visible, set below) and holds still with reduced motion.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const bars = Array.from({ length: 96 }, (_, i) => {
+  const envelope = 0.25 + 0.75 * Math.exp(-Math.pow((i / 95 - 0.62) / 0.26, 2));
+  const rhythm = 0.45 + 0.55 * Math.pow(Math.sin(i * 0.71 + 0.3), 2);
+  return { x: i * 10 + 3.5, h: Math.max(3, 26 * envelope * rhythm), i };
+});
+---
+
+<div class:list={["signal-strip", className]} aria-hidden="true" data-signal-strip>
+  <svg viewBox="0 0 960 28" preserveAspectRatio="none">
+    {bars.map(({ x, h, i }) => <rect x={x} y={14 - h / 2} width="3" height={h} rx="1" style={`--i:${i}`} />)}
+  </svg>
+</div>
+
+<script>
+  let observer: IntersectionObserver | undefined;
+  function watchStrips() {
+    observer?.disconnect();
+    const strips = document.querySelectorAll<HTMLElement>("[data-signal-strip]");
+    if (!strips.length) return;
+    observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.target.classList.toggle("is-visible", entry.isIntersecting);
+    });
+    strips.forEach((strip) => observer!.observe(strip));
+  }
+  document.addEventListener("astro:before-swap", () => observer?.disconnect());
+  document.addEventListener("astro:page-load", watchStrips);
+</script>

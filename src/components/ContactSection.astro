@@ -1,4 +1,7 @@
 ---
+import SignalStrip from "./SignalStrip.astro";
+import Icon from "./Icon.astro";
+import { experience } from "../data/experience";
 interface Props {
   locale: "en" | "pt";
   standalone?: boolean;
@@ -7,6 +10,8 @@ interface Props {
 const { locale, standalone = false, number } = Astro.props;
 const pt = locale === "pt";
 const Heading = standalone ? "h1" : "h2";
+const email = "erickmurakami.ehm@gmail.com";
+const current = experience[0];
 const channels = [
   {
     name: "Email",
@@ -17,11 +22,13 @@ const channels = [
     name: "LinkedIn",
     detail: "linkedin.com/in/erick-murakami",
     href: "https://www.linkedin.com/in/erick-murakami",
+    logo: "/technologies/linkedin.svg",
   },
   {
     name: "GitHub",
     detail: "github.com/ErickMurakami",
     href: "https://github.com/ErickMurakami",
+    logo: "/technologies/github.svg",
   },
   {
     name: pt ? "Resume · English" : "CV · English",
@@ -36,25 +43,86 @@ const channels = [
 ];
 ---
 
-<section id="contact" class="shell contact-banner section-layout">
-  <Heading class="chapter-heading" data-chapter-heading={standalone ? undefined : ""}>
-    {number && <span class="chapter-no" aria-hidden="true">{number}</span>}
-    {pt ? "Entre em contato" : "Get in touch"}
-  </Heading>
-  <div class="section-rail home-section-intro"></div>
-  <ul class="contact-links resume-links">
-    {channels.map((channel) => (
-      <li>
-        <a
-          href={channel.href}
-          target={channel.href.startsWith("mailto:") ? undefined : "_blank"}
-          rel={channel.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-        >
-          <span class="contact-name">{channel.name}</span>
-          <span class="contact-detail">{channel.detail}</span>
-          <svg class="contact-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
-        </a>
-      </li>
-    ))}
-  </ul>
-</section>
+{standalone ? (
+  <section id="contact" class="shell contact-page">
+    <div class="contact-page-intro">
+      <h1 class="chapter-heading">{pt ? "Entre em contato" : "Get in touch"}</h1>
+      <p class="contact-lede">
+        {pt
+          ? "E-mail é o caminho mais direto. Trabalho em inglês e português, a partir de São José do Rio Preto, Brasil."
+          : "Email is the most direct way to reach me. I work in English and Portuguese from São José do Rio Preto, Brazil."}
+      </p>
+      <p class="contact-now">
+        {pt ? "Atualmente" : "Currently"} {current.role[locale]}, {current.company}
+      </p>
+    </div>
+    <div class="contact-email">
+      <span class="contact-email-label"><Icon name="mail" /><span class="meta-label">{pt ? "E-mail" : "Email"}</span></span>
+      <a class="contact-email-address" href={`mailto:${email}`}>{email.split("@")[0]}<wbr />@{email.split("@")[1]}</a>
+      <button type="button" class="contact-copy" data-copy-email={email} hidden>
+        <span data-copy-label>{pt ? "Copiar endereço" : "Copy address"}</span>
+      </button>
+    </div>
+    <ul class="contact-tiles">
+      {channels.filter((c) => !c.href.startsWith("mailto:")).map((channel) => (
+        <li>
+          <a href={channel.href} target="_blank" rel="noopener noreferrer">
+            <span class="contact-tile-mark" aria-hidden="true">
+              {channel.logo ? <img src={channel.logo} alt="" width="28" height="28" draggable="false" /> : <Icon name="file" />}
+            </span>
+            <span class="contact-name">{channel.name}</span>
+            <span class="contact-detail">{channel.detail}</span>
+            <svg class="contact-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <SignalStrip class="contact-signal" />
+  </section>
+) : (
+  <section id="contact" class="shell contact-banner section-layout">
+    <Heading class="chapter-heading" data-chapter-heading={standalone ? undefined : ""}>
+      {number && <span class="chapter-no" aria-hidden="true">{number}</span>}
+      {pt ? "Entre em contato" : "Get in touch"}
+    </Heading>
+    <div class="section-rail home-section-intro"></div>
+    <ul class="contact-links resume-links">
+      {channels.map((channel) => (
+        <li>
+          <a
+            href={channel.href}
+            target={channel.href.startsWith("mailto:") ? undefined : "_blank"}
+            rel={channel.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+          >
+            <span class="contact-name">{channel.name}</span>
+            <span class="contact-detail">{channel.detail}</span>
+            <svg class="contact-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<script>
+  // Copy-to-clipboard for the contact page; the button only appears when it can work.
+  function initializeCopy() {
+    const button = document.querySelector<HTMLButtonElement>("[data-copy-email]");
+    if (!button || !navigator.clipboard) return;
+    const label = button.querySelector<HTMLElement>("[data-copy-label]")!;
+    const original = label.textContent;
+    const done = document.documentElement.lang === "pt-BR" ? "Endereço copiado" : "Address copied";
+    button.hidden = false;
+    button.setAttribute("aria-live", "polite");
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyEmail!);
+        label.textContent = done;
+        clearTimeout(timer);
+        timer = setTimeout(() => { label.textContent = original; }, 1800);
+      } catch {}
+    };
+  }
+  document.addEventListener("astro:page-load", initializeCopy);
+</script>

@@ -174,7 +174,7 @@ code, kbd, pre, samp { font-family: var(--font-mono); }
   /* Keep the resting fill so the label never sits on a changing colour. */
   .button.primary:is(:hover, :focus-visible) { background-color: var(--primary); }
 
-  :is(.primary-nav a, .footer-inline a, .case-back, .reading-layout > aside a, .toc-mobile a, .text-link,
+  :is(.primary-nav a, .footer-inline a, .contact-email-address, .case-back, .reading-layout > aside a, .toc-mobile a, .text-link,
       .card-links > a:first-child, .chapter-bar-link, .code-copy, .prose a:not(.button, .article-diagram)) {
     background:
       radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--lava-2) 0 24%, transparent 52%),
@@ -187,7 +187,7 @@ code, kbd, pre, samp { font-family: var(--font-mono); }
     animation: lava-a 3.2s ease-in-out infinite alternate, lava-b 3.8s ease-in-out infinite alternate, lava-c 4.6s ease-in-out infinite alternate;
     animation-play-state: paused;
   }
-  :is(.primary-nav a, .footer-inline a, .case-back, .reading-layout > aside a, .toc-mobile a, .text-link,
+  :is(.primary-nav a, .footer-inline a, .contact-email-address, .case-back, .reading-layout > aside a, .toc-mobile a, .text-link,
       .card-links > a:first-child, .chapter-bar-link, .code-copy, .prose a:not(.button, .article-diagram)):is(:hover, :focus-visible) {
     color: transparent; text-decoration-color: var(--lava-2); animation-play-state: running;
   }
@@ -310,18 +310,18 @@ html:has(.listing-bar) { overflow-anchor: none; }
    Near-black like the header, so the page is bookended. Compact by design. */
 .footer { background: var(--background); border-top: 1px solid var(--border); }
 .footer-wave { padding-top: 36px; color: var(--wave-rest); }
-.footer-wave svg { display: block; width: 100%; height: 33px; overflow: visible; }
-.footer-wave rect {
+.signal-strip svg { display: block; width: 100%; height: 33px; overflow: visible; }
+.signal-strip rect {
   fill: currentColor; opacity: .5; transform-box: fill-box; transform-origin: center;
   animation: footer-signal 2.8s ease-in-out infinite; animation-delay: calc(var(--i) * -70ms); animation-play-state: paused;
 }
-.footer-wave.is-visible rect { animation-play-state: running; }
+.signal-strip.is-visible rect { animation-play-state: running; }
 @keyframes footer-signal {
   0%, 100% { transform: scaleY(.45); opacity: .4; fill: var(--wave-rest); }
   45% { transform: scaleY(1); opacity: .85; fill: var(--cobalt); }
   70% { transform: scaleY(.65); opacity: .55; fill: color-mix(in srgb, var(--wave-rest) 60%, var(--cobalt)); }
 }
-.footer-ledger { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding-block: 18px 30px; }
+.footer-ledger { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding-block: 18px 30px; }
 .footer .brand-symbol { font-size: 26px; }
 /* The footer mark carries the same lava flow as the header mark. */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
@@ -336,10 +336,10 @@ html:has(.listing-bar) { overflow-anchor: none; }
 }
 @media (forced-colors: active) { .footer .brand-symbol { background: none; color: CanvasText; } }
 .footer-sign { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted-foreground); }
-.footer-inline { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+.footer-inline { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0 0 0 auto; padding: 0; list-style: none; }
 .footer-inline a { display: inline-flex; align-items: center; min-height: 48px; font-size: 15px; color: var(--muted-foreground); }
 .footer-inline a:hover { color: var(--foreground); }
-.footer-split { margin-left: 10px; padding-left: 22px; border-left: 1px solid var(--border); }
+.footer-split { margin-left: 6px; padding-left: 18px; border-left: 1px solid var(--border); }
 .footer-top { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-family: var(--font-mono); font-size: 12.5px; color: var(--muted-foreground); }
 .footer-top:hover { color: var(--foreground); }
 
