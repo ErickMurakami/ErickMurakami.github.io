@@ -23,10 +23,6 @@
   --wave-rest: #59667d;
   --code-bg: #ffffff;
   --selection: #c9d3ec;
-  /* Waveform palette reused by hover states: grey, an in-between blue, cobalt. */
-  --wave-grey: #59667d;
-  --wave-cobalt: #2c55d8;
-  --wave-mid: color-mix(in srgb, var(--wave-grey) 50%, var(--wave-cobalt));
   --chapter-index: #3553bd;
   /* Chapter surfaces: each section keeps its own tone. */
   --chapter-expertise: #ece8e0;
@@ -64,8 +60,6 @@
   --wave-rest: #68748b;
   --code-bg: #0d0f14;
   --selection: #30374f;
-  --wave-grey: #9aa9c6;
-  --wave-cobalt: #5b80f0;
   --chapter-index: #6380df;
   --chapter-expertise: #14161b;
   --chapter-projects: #181a20;
@@ -152,34 +146,54 @@ code, kbd, pre, samp { font-family: var(--font-mono); }
 .button .arrow, .text-link .arrow, .card-links .arrow { display: inline-block; transition: transform var(--dur-base) var(--ease); }
 .button:hover .arrow, .text-link:hover .arrow { transform: translateX(3px); }
 
-/* Hover wave: the hero waveform's colours (grey → blue → cobalt) travelling
-   across the element at the waveform's 2.8s period, never a flat fade.
-   Text takes the wave through its glyphs; filled buttons through their fill;
-   icon-only controls, whose SVG strokes cannot be gradient-clipped, cycle
-   through the same colours. */
-:root {
-  --wave-text: linear-gradient(90deg, var(--wave-grey), var(--wave-mid), var(--wave-cobalt), var(--wave-mid), var(--wave-grey));
-  --wave-fill: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 50%, #315fe9), #315fe9, color-mix(in srgb, var(--primary) 50%, #315fe9), var(--primary));
-}
-@keyframes wave-sweep { from { background-position: 0% 50%; } to { background-position: -200% 50%; } }
-@keyframes wave-ink { 0%, 100% { color: var(--wave-grey); } 45% { color: var(--wave-cobalt); } 70% { color: var(--wave-mid); } }
+/* Hover lava: the hero name's lava lamp carried to every interactive element,
+   fading in and out rather than switching. Blob positions are the registered
+   --lava-* properties; animations pause (freezing the blobs) when not hovered,
+   so leaving a hover fades the current state out instead of jumping.
+   - Buttons: the lava fill is a layer behind the label that fades by opacity.
+   - Text: the lava is always clipped to the glyphs, hidden under the normal
+     text colour; hovering fades that colour to transparent to reveal it.
+   - Icon controls (SVG strokes cannot be gradient-clipped) drift through the
+     same palette. */
+@keyframes lava-ink { 0% { color: var(--lava-base); } 50% { color: var(--lava-2); } 100% { color: var(--lava-1); } }
 @media (prefers-reduced-motion: no-preference) {
-  /* Specific enough to replace the solid .button.primary:hover fill. */
-  .button:is(.primary, :not(.primary)):is(:hover, :focus-visible) {
-    background: var(--wave-fill) 0% 50% / 200% 100% repeat-x; border-color: transparent; color: var(--on-primary);
-    animation: wave-sweep 2.8s linear infinite;
+  .button { position: relative; isolation: isolate; overflow: hidden; }
+  .button::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at var(--lava-x1) var(--lava-y1), #315fe9 0 24%, transparent 54%),
+      radial-gradient(circle at var(--lava-x2) var(--lava-y2), color-mix(in srgb, var(--primary) 45%, #315fe9) 0 22%, transparent 52%),
+      radial-gradient(circle at var(--lava-x3) var(--lava-y3), #2346d6 0 18%, transparent 46%),
+      linear-gradient(var(--primary), var(--primary));
+    opacity: 0; transition: opacity var(--dur-base) var(--ease);
+    animation: lava-a 3.2s ease-in-out infinite alternate, lava-b 3.8s ease-in-out infinite alternate, lava-c 4.6s ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
+  .button:is(:hover, :focus-visible)::before { opacity: 1; animation-play-state: running; }
+  .button:is(:hover, :focus-visible) { border-color: transparent; color: var(--on-primary); }
+  /* Keep the resting fill so the label never sits on a changing colour. */
+  .button.primary:is(:hover, :focus-visible) { background-color: var(--primary); }
+
+  :is(.primary-nav a, .footer-links a, .case-back, .reading-layout > aside a, .toc-mobile a, .text-link,
+      .card-links > a:first-child, .chapter-bar-link, .code-copy, .prose a:not(.button, .article-diagram)) {
+    background:
+      radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--lava-2) 0 24%, transparent 52%),
+      radial-gradient(circle at var(--lava-x2) var(--lava-y2), var(--lava-1) 0 22%, transparent 50%),
+      radial-gradient(circle at var(--lava-x3) var(--lava-y3), var(--lava-3) 0 18%, transparent 46%),
+      linear-gradient(var(--lava-base), var(--lava-base));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    transition: color var(--dur-base) var(--ease), text-decoration-color var(--dur-base) var(--ease);
+    animation: lava-a 3.2s ease-in-out infinite alternate, lava-b 3.8s ease-in-out infinite alternate, lava-c 4.6s ease-in-out infinite alternate;
+    animation-play-state: paused;
   }
   :is(.primary-nav a, .footer-links a, .case-back, .reading-layout > aside a, .toc-mobile a, .text-link,
       .card-links > a:first-child, .chapter-bar-link, .code-copy, .prose a:not(.button, .article-diagram)):is(:hover, :focus-visible) {
-    background: var(--wave-text) 0% 50% / 200% 100% repeat-x;
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    -webkit-box-decoration-break: clone; box-decoration-break: clone;
-    text-decoration-color: var(--wave-mid);
-    animation: wave-sweep 2.8s linear infinite;
+    color: transparent; text-decoration-color: var(--lava-2); animation-play-state: running;
   }
   :is(.theme, .language-toggle, .card-links > a:last-child, .experience-more summary, .education-more summary svg,
       .toc-mobile summary, .footer .brand-symbol, .brand-symbol span):is(:hover, :focus-visible) {
-    animation: wave-ink 2.8s ease-in-out infinite;
+    animation: lava-ink 1.8s ease-in-out infinite alternate;
   }
 }
 .text-link {

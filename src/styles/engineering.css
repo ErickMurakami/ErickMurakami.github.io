@@ -17,9 +17,9 @@
 .home-band-contact, .portfolio-page[data-page-section="contact"] {
   --chapter-surface: #2346d6; --chapter-index: #dbe3ff;
   --foreground: #ffffff; --muted-foreground: #dbe3ff; --border: rgb(255 255 255 / .28); --border-strong: rgb(255 255 255 / .6);
-  --wave-grey: #b9c7ff; --wave-cobalt: #ffffff; --link: #ffffff;
-  --wave-mid: color-mix(in srgb, var(--wave-grey) 50%, var(--wave-cobalt));
-  --wave-text: linear-gradient(90deg, var(--wave-grey), var(--wave-mid), var(--wave-cobalt), var(--wave-mid), var(--wave-grey));
+  --link: #ffffff;
+  /* Lava on cobalt: white with pale blue blobs, so hovers stay visible. */
+  --lava-base: #ffffff; --lava-1: #c9d5ff; --lava-2: #e6ecff; --lava-3: #b4c4ff;
   color: var(--foreground);
 }
 :root.dark :is(.home-band-contact, .portfolio-page[data-page-section="contact"]) { --chapter-surface: #2346d6; }
@@ -144,7 +144,7 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
       radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--lava-1) 0 22%, transparent 44%),
       radial-gradient(circle at var(--lava-x2) var(--lava-y2), var(--lava-2) 0 20%, transparent 40%),
       radial-gradient(circle at var(--lava-x3) var(--lava-y3), var(--lava-3) 0 18%, transparent 40%),
-      var(--lava-base);
+      linear-gradient(var(--lava-base), var(--lava-base));
     -webkit-background-clip: text; background-clip: text; color: transparent;
     animation: lava-a 11s ease-in-out infinite alternate, lava-b 13s ease-in-out infinite alternate, lava-c 17s ease-in-out infinite alternate;
   }
@@ -238,18 +238,24 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 .project-card h3 a { transition: color var(--dur-fast) var(--ease); }
 .project-card:is(:hover, :focus-within) h3 a, .post-item:is(:hover, :focus-within) :is(h2, h3) a { color: var(--link); }
 
-/* Titles carry the same wave as text: a seamless gradient drifting through the
-   waveform's colours at its 2.8s period while the row is hovered or focused. */
-.contact-links a:is(:hover, :focus-visible) .contact-arrow { animation: wave-ink 2.8s ease-in-out infinite; }
+/* Titles carry the lava lamp while their row is hovered or focused. */
+.contact-links a:is(:hover, :focus-visible) .contact-arrow { animation: lava-ink 1.8s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: no-preference) {
+  .project-card h3 a, .post-item :is(h2, h3) a, .contact-links .contact-name {
+    background:
+      radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--lava-2) 0 24%, transparent 52%),
+      radial-gradient(circle at var(--lava-x2) var(--lava-y2), var(--lava-1) 0 22%, transparent 50%),
+      radial-gradient(circle at var(--lava-x3) var(--lava-y3), var(--lava-3) 0 18%, transparent 46%),
+      linear-gradient(var(--lava-base), var(--lava-base));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    transition: color var(--dur-base) var(--ease);
+    animation: lava-a 3.2s ease-in-out infinite alternate, lava-b 3.8s ease-in-out infinite alternate, lava-c 4.6s ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
   .project-card:is(:hover, :focus-within) h3 a,
   .post-item:is(:hover, :focus-within) :is(h2, h3) a,
-  .contact-links a:is(:hover, :focus-visible) .contact-name {
-    background: var(--wave-text) 0% 50% / 200% 100% repeat-x;
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    -webkit-box-decoration-break: clone; box-decoration-break: clone;
-    animation: wave-sweep 2.8s linear infinite;
-  }
+  .contact-links li > a:is(:hover, :focus-visible) .contact-name { color: transparent; animation-play-state: running; }
 }
 .project-body { grid-column: 2 / -1; display: grid; gap: 20px; min-width: 0; margin-top: 22px; }
 .project-problem { display: grid; gap: 8px; max-width: 52ch; }
