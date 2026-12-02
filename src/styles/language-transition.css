@@ -1,51 +1,70 @@
 /* ------------------------------------------------------------------
-   Language switch: the page rewrites itself in place. Only text blocks
-   named by scripts/language-transition.ts take part (classes lang-reveal,
-   lang-fade; lang-same = identical text, shown as is). Everything else
-   (header, backgrounds, the animated circuit) sits in the page-content
-   snapshot and cross-dissolves by a hair, so box edges that move because
-   a translation wraps differently never jump. Total motion: 220-480 ms.
+   Language switch: erase, then rewrite. The text already on screen is wiped away from right to left
+   (a soft-edged mask sweeping leftwards over its snapshot), then the translation is written in from
+   left to right, immediately after, in the same place. All visible text blocks run at once.
+   The real text is never touched: only the page-transition snapshots are masked, so layout cannot move
+   and assistive technology always sees the complete translated text.
+
+     lang-reveal  headings and short descriptions   erase 200 ms + write 320 ms = 520 ms
+     lang-short   navigation labels, button labels   erase 100 ms + write 180 ms = 280 ms
+     lang-flow    paragraphs and list text           erase 200 ms + write 340 ms = 540 ms
+                  (a mask whose front runs down-and-right, so the lines are uncovered one after
+                   another instead of animating each character)
+     lang-same    identical in both languages        not animated at all
+
+   scripts/language-transition.ts names the elements and supplies --lang-w (the real width of the
+   text on each side). Everything outside the named text (header, backgrounds, circuit) is the
+   page-content snapshot and swaps at the moment the old text has been erased.
    ------------------------------------------------------------------ */
-@property --lang-p { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --lang-p { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --lang-q { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 
-@keyframes lang-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes lang-reveal {
-  from { --lang-p: 0%; opacity: 0; }
-  20% { opacity: 1; }
-  to { --lang-p: 135%; opacity: 1; }
+:root {
+  --lang-erase: 200ms;
+  --lang-erase-short: 100ms;
+  --lang-feather: 28px;
+  --ease-erase: cubic-bezier(0.4, 0, 0.7, 1);
 }
-@keyframes lang-dissolve-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes lang-dissolve-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* No page-navigation motion for a language switch: same page, new words. The remaining layers
-   (boxes, rules) dissolve; named text does its own thing. */
-html[data-lang-switch]::view-transition-old(page-content) { animation: 260ms var(--ease-in-out) both lang-dissolve-out; mix-blend-mode: plus-lighter; }
-html[data-lang-switch]::view-transition-new(page-content) { animation: 260ms var(--ease-in-out) both lang-dissolve-in; mix-blend-mode: plus-lighter; }
+/* Single-line text: the mask edge is measured in px along the text's real width (--lang-w). */
+@keyframes lang-erase-x { from { --lang-p: calc(var(--lang-w, 100%) + var(--lang-feather)); } to { --lang-p: 0px; } }
+@keyframes lang-write-x { from { --lang-p: 0px; } to { --lang-p: calc(var(--lang-w, 100%) + var(--lang-feather)); } }
+/* Multi-line text: a diagonal front (mostly top to bottom, slightly left to right). */
+@keyframes lang-erase-y { from { --lang-q: 130%; } to { --lang-q: 0%; } }
+@keyframes lang-write-y { from { --lang-q: 0%; } to { --lang-q: 130%; } }
 
-/* Named text keeps its natural size and glides to its new position if a translation wraps
-   differently, instead of being stretched or jumping. */
-::view-transition-group(*.lang-reveal), ::view-transition-group(*.lang-fade) { animation-duration: 380ms; animation-timing-function: var(--ease-out); }
+/* Named text keeps its natural size; its box jumps to the new position exactly when the old text is
+   fully erased (nothing is visible at that moment), so a translation that wraps differently never
+   slides or stretches. */
+::view-transition-group(*.lang-reveal), ::view-transition-group(*.lang-flow) { animation-duration: var(--lang-erase); animation-timing-function: steps(1, jump-end); }
+::view-transition-group(*.lang-short) { animation-duration: var(--lang-erase-short); animation-timing-function: steps(1, jump-end); }
 ::view-transition-old(*.lang-reveal), ::view-transition-new(*.lang-reveal),
-::view-transition-old(*.lang-fade), ::view-transition-new(*.lang-fade) { inline-size: auto; block-size: auto; mix-blend-mode: normal; }
+::view-transition-old(*.lang-short), ::view-transition-new(*.lang-short),
+::view-transition-old(*.lang-flow), ::view-transition-new(*.lang-flow) { inline-size: auto; block-size: auto; mix-blend-mode: normal; }
 
-/* Headings and short labels: the old line steps back while the new one is swept in left to right. */
-::view-transition-old(*.lang-reveal) { animation: 140ms var(--ease-in-out) both lang-out; }
-::view-transition-new(*.lang-reveal) {
-  animation: 400ms var(--ease-out) both lang-reveal;
-  mask-image: linear-gradient(90deg, #000 calc(var(--lang-p) - 28%), transparent var(--lang-p));
-}
+/* Headings and short descriptions. */
+::view-transition-old(*.lang-reveal) { animation: var(--lang-erase) var(--ease-erase) both lang-erase-x; mask-image: linear-gradient(90deg, #000 calc(var(--lang-p) - var(--lang-feather)), transparent var(--lang-p)); }
+::view-transition-new(*.lang-reveal) { animation: 320ms var(--ease-out) var(--lang-erase) both lang-write-x; mask-image: linear-gradient(90deg, #000 calc(var(--lang-p) - var(--lang-feather)), transparent var(--lang-p)); }
 
-/* Paragraphs, list text, buttons, navigation: a smooth cross-fade. The old copy stays solid until
-   the new one is mostly in, so a button keeps its background while its label changes. */
-@keyframes lang-hold-out { 0%, 35% { opacity: 1; } to { opacity: 0; } }
-@keyframes lang-fade-in { from { opacity: 0; } 70%, to { opacity: 1; } }
-::view-transition-old(*.lang-fade) { animation: 340ms var(--ease-in-out) both lang-hold-out; }
-::view-transition-new(*.lang-fade) { animation: 340ms var(--ease-out) both lang-fade-in; }
+/* Navigation and button labels: the same effect, shorter. */
+::view-transition-old(*.lang-short) { animation: var(--lang-erase-short) var(--ease-erase) both lang-erase-x; mask-image: linear-gradient(90deg, #000 calc(var(--lang-p) - 14px), transparent var(--lang-p)); }
+::view-transition-new(*.lang-short) { animation: 180ms var(--ease-out) var(--lang-erase-short) both lang-write-x; mask-image: linear-gradient(90deg, #000 calc(var(--lang-p) - 14px), transparent var(--lang-p)); }
+
+/* Paragraphs and lists: coordinated line-level erase and rewrite. */
+::view-transition-old(*.lang-flow) { animation: var(--lang-erase) var(--ease-erase) both lang-erase-y; mask-image: linear-gradient(165deg, #000 calc(var(--lang-q) - 30%), transparent var(--lang-q)); }
+::view-transition-new(*.lang-flow) { animation: 340ms var(--ease-out) var(--lang-erase) both lang-write-y; mask-image: linear-gradient(165deg, #000 calc(var(--lang-q) - 30%), transparent var(--lang-q)); }
 
 /* Text that does not change: no animation at all. */
 ::view-transition-group(*.lang-same) { animation: none; }
 ::view-transition-old(*.lang-same) { display: none; }
 ::view-transition-new(*.lang-same) { animation: none; }
+
+/* A language switch is not a page navigation: no entrance motion. The unnamed layer (box edges, rules,
+   backgrounds) holds the old layout until the text is erased, then changes over a brief overlap. */
+@keyframes lang-layer-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes lang-layer-in { from { opacity: 0; } to { opacity: 1; } }
+html[data-lang-switch]::view-transition-old(page-content) { animation: 120ms linear calc(var(--lang-erase) - 60ms) both lang-layer-out; display: block; mix-blend-mode: plus-lighter; }
+html[data-lang-switch]::view-transition-new(page-content) { animation: 120ms linear calc(var(--lang-erase) - 60ms) both lang-layer-in; mix-blend-mode: plus-lighter; }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }

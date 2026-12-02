@@ -1,38 +1,31 @@
 /**
- * Language switch as a text rewrite, not a page refresh.
+ * Language switch as an erase-and-rewrite, not a page refresh.
  *
- * On a plain click of the language toggle, the text blocks on screen get a view-transition name
- * on both sides of the page swap. Only blocks whose text really changes animate:
- *   - headings and short labels are revealed left to right (a soft mask sweeping across),
- *   - paragraphs, list text, buttons and navigation labels cross-fade,
- * each with a small top-to-bottom stagger, so the page reads as being rewritten in place.
- * Text that is identical in both languages (the name, technology logos, code) is left alone, and
- * the header, backgrounds and the animated circuit do not take part at all.
+ * On a plain click of the language toggle, every visible text block gets a view-transition name on
+ * both sides of the page swap. The text on screen is erased from right to left (a soft-edged mask
+ * over its snapshot), then the translation is written in from left to right. All blocks run at the
+ * same time; nothing is staggered across the page. See styles/language-transition.css for timing.
  *
- * - View Transition API + view-transition-class only; no dependencies, no per-character work.
- * - Skipped for reduced motion and in browsers without those features: the page then uses the
- *   ordinary page transition, or an instant swap.
- * - Switching again mid-transition cancels the running one first (the browser never runs two view
- *   transitions at once), so animations cannot overlap.
- * - Scroll position is restored by the existing navigation logic.
- *
- * The only coupling to the router is the `astro:before-swap` event, used to tag the incoming
- * document before it replaces the current one.
+ * - The real DOM text is never edited, only masked snapshots are animated, so layout cannot move
+ *   and screen readers always get the complete translated text.
+ * - Text identical in both languages (name, technology logos, code) is not animated.
+ * - Button labels are wrapped in a span so the button's own border and fill stay put.
+ * - Skipped for reduced motion and in browsers without view-transition-class.
+ * - Switching again mid-transition cancels the running one first, so animations never overlap.
+ * - Only coupling to the router: `astro:before-swap` / `astro:after-swap`.
  */
 const NAME = "lang-";
 const MAX_NAMED = 90;
-const STAGGER_MS = 16;
-const STAGGER_CAP_MS = 96;
-const CLEANUP_MS = 700; // longest animation is ~480 ms (incl. stagger); cleanup waits a little longer.
+const CLEANUP_MS = 900; // longest sequence is ~540 ms; cleanup waits a little longer.
 
-type Kind = "reveal" | "fade";
+type Kind = "reveal" | "short" | "flow";
 type Entry = { element: HTMLElement; kind: Kind };
-type Tagged = { index: number; text: string };
+type Tagged = { index: number; text: string; width: number };
 
 let active = false;
 let tagged: Tagged[] = [];
 let timer: number | undefined;
-let delayStyle: HTMLStyleElement | undefined;
+let widthStyle: HTMLStyleElement | undefined;
 
 const supported = () =>
   typeof document.startViewTransition === "function" &&
@@ -40,27 +33,47 @@ const supported = () =>
   CSS.supports("view-transition-class", "a");
 
 const REVEAL = "main :is(h1, h2, h3, h4), .header .case-title, .hero-status, .role";
-const FADE = [
-  ".primary-nav a",
-  ".footer-inline a",
-  ".button",
-  ".hero-links a",
-  ".text-link",
-  "main :is(p, dt, dd, summary, figcaption, blockquote, li:not(:has(p, ul, ol, article, div)))",
-].join(", ");
+const SHORT = ".primary-nav a, .footer-inline a, .button, .hero-links a, .text-link";
+const FLOW = "main :is(p, dt, dd, summary, figcaption, blockquote, li:not(:has(p, ul, ol, article, div)))";
 
 const normalise = (element: Element) => (element.textContent ?? "").replace(/\s+/g, " ").trim();
 
+/** The element that carries the name: a button's label span (so its box is never erased), else itself. */
+function target(element: HTMLElement): HTMLElement {
+  if (!element.matches(".button")) return element;
+  const existing = element.querySelector<HTMLElement>(":scope > [data-lang-label]");
+  if (existing) return existing;
+  const span = document.createElement("span");
+  span.setAttribute("data-lang-label", "");
+  const nodes = Array.from(element.childNodes).filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+  if (!nodes.length) return element;
+  nodes[0].before(span);
+  nodes.forEach((n) => span.append(n));
+  return span;
+}
+
 /** Rewritable text blocks in document order (the same order in both languages). */
-function candidates(root: ParentNode): Entry[] {
-  const all = Array.from(root.querySelectorAll<HTMLElement>(`${REVEAL}, ${FADE}`));
+function candidates(root: Document | ParentNode): Entry[] {
+  const all = Array.from(root.querySelectorAll<HTMLElement>(`${REVEAL}, ${SHORT}, ${FLOW}`));
   const set = new Set(all);
   return all
     .filter((element) => {
       for (let parent = element.parentElement; parent; parent = parent.parentElement) if (set.has(parent)) return false;
       return true;
     })
-    .map((element) => ({ element, kind: element.matches(REVEAL) ? "reveal" : "fade" }));
+    .map((element) => ({
+      element,
+      kind: element.matches(REVEAL) ? "reveal" : element.matches(SHORT) ? "short" : "flow",
+    }));
+}
+
+/** Distance from the element's left edge to the right end of its text, in px. */
+function textWidth(element: HTMLElement) {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const text = range.getBoundingClientRect();
+  const box = element.getBoundingClientRect();
+  return Math.ceil(Math.max(text.right - box.left, 0));
 }
 
 function tag(element: HTMLElement, kind: Kind, index: number) {
@@ -80,8 +93,8 @@ function untag(root: ParentNode) {
 function finish() {
   window.clearTimeout(timer);
   untag(document);
-  delayStyle?.remove();
-  delayStyle = undefined;
+  widthStyle?.remove();
+  widthStyle = undefined;
   document.documentElement.removeAttribute("data-lang-switch");
   tagged = [];
   active = false;
@@ -110,8 +123,9 @@ document.addEventListener(
     tagged = [];
     candidates(document).forEach(({ element, kind }, index) => {
       if (tagged.length >= MAX_NAMED || !visible(element)) return;
-      tag(element, kind, index);
-      tagged.push({ index, text: normalise(element) });
+      const named = target(element);
+      tag(named, kind, index);
+      tagged.push({ index, text: normalise(named), width: textWidth(named) });
     });
     document.documentElement.setAttribute("data-lang-switch", "");
     // Safety net: never leave the page tagged if navigation is cancelled or fails.
@@ -124,26 +138,45 @@ document.addEventListener("astro:before-swap", (event) => {
   if (!active) return;
   const incoming = event.newDocument;
   const entries = candidates(incoming);
-  const rules: string[] = [];
-  let rank = 0;
   for (const { index, text } of tagged) {
     const next = entries[index];
     if (!next) continue;
-    tag(next.element, next.kind, index);
-    if (normalise(next.element) === text) {
-      // Same text in both languages: shown as is, no animation.
-      next.element.style.setProperty("view-transition-class", "lang-same");
-      continue;
+    // Same wrapper in the incoming document (it has no script-made span yet).
+    let element = next.element;
+    if (element.matches(".button")) {
+      const span = incoming.createElement("span");
+      span.setAttribute("data-lang-label", "");
+      const nodes = Array.from(element.childNodes).filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+      if (nodes.length) {
+        nodes[0].before(span);
+        nodes.forEach((n) => span.append(n));
+        element = span;
+      }
     }
-    const delay = Math.min(rank++ * STAGGER_MS, STAGGER_CAP_MS);
-    if (delay) rules.push(`::view-transition-new(${NAME}${index}){animation-delay:${delay}ms}`);
-  }
-  if (rules.length) {
-    delayStyle = document.createElement("style");
-    delayStyle.textContent = rules.join("");
-    document.head.append(delayStyle);
+    tag(element, next.kind, index);
+    // Same text in both languages: shown as is, no animation.
+    if (normalise(element) === text) element.style.setProperty("view-transition-class", "lang-same");
   }
   incoming.documentElement.setAttribute("data-lang-switch", "");
   window.clearTimeout(timer);
   timer = window.setTimeout(finish, CLEANUP_MS);
+});
+
+document.addEventListener("astro:after-swap", () => {
+  if (!active) return;
+  // The mask edge travels along the real text width: the wider of old and new, per element.
+  const rules: string[] = [];
+  const byName = new Map(tagged.map((t) => [`${NAME}${t.index}`, t]));
+  document.querySelectorAll<HTMLElement>("[style*='view-transition-name']").forEach((element) => {
+    const name = element.style.getPropertyValue("view-transition-name");
+    const old = byName.get(name);
+    if (!old) return;
+    const width = Math.max(old.width, textWidth(element));
+    rules.push(`::view-transition-old(${name}),::view-transition-new(${name}){--lang-w:${width}px}`);
+  });
+  widthStyle?.remove();
+  widthStyle = document.createElement("style");
+  widthStyle.setAttribute("data-astro-transition-persist", "lang-w");
+  widthStyle.textContent = rules.join("");
+  document.head.append(widthStyle);
 });
