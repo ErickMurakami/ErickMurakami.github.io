@@ -17,6 +17,7 @@ async function expectSameDocument(page: import("@playwright/test").Page) {
 async function clickLanguage(page: import("@playwright/test").Page) {
   // View transitions overlay the page while they run; wait them out like a visitor would.
   await expect(page.locator("html")).not.toHaveClass(/theme-switching/);
+  await expect(page.locator("html")).not.toHaveAttribute("data-lang-switch", /.*/);
   await expect(page.locator("html")).not.toHaveAttribute(
     "data-astro-transition",
     /.+/,
