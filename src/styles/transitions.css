@@ -1,0 +1,22 @@
+/* ------------------------------------------------------------------
+   Refined transitions. Framework-independent: plain CSS over the View
+   Transition API. Respect prefers-reduced-motion.
+   ------------------------------------------------------------------ */
+
+/* The transition overlay never captures the pointer: links and buttons stay clickable mid-transition. */
+::view-transition { pointer-events: none; }
+
+/* 1. Radial theme reveal (driven by scripts/theme-transition.ts). While it runs, the page is
+   captured as one root image; the header and main content stop being separate groups and no
+   element animates its own colour mid-reveal. */
+html.theme-switching { view-transition-name: root !important; }
+html.theme-switching * { view-transition-name: none !important; transition: none !important; }
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theme-switching::view-transition-group(root) { animation: none; }
+html[data-theme-direction="on"]::view-transition-new(root) { z-index: 2; }
+html[data-theme-direction="off"]::view-transition-old(root) { z-index: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

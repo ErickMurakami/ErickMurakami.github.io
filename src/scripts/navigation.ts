@@ -1,4 +1,5 @@
 import { synchronizeShowcase } from "./expertise";
+import { withThemeTransition } from "./theme-transition";
 
 let cleanup = () => {};
 let readingPosition: ReadingPosition | undefined;
@@ -135,7 +136,7 @@ function initializeHeader() {
   updateTheme();
   button?.addEventListener(
     "click",
-    () => {
+    () => withThemeTransition(button ?? null, () => {
       applyTheme(!document.documentElement.classList.contains("dark"));
       try {
         localStorage.setItem(
@@ -146,7 +147,7 @@ function initializeHeader() {
         );
       } catch {}
       updateTheme();
-    },
+    }),
     { signal },
   );
   cleanup = () => {
