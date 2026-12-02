@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 const idle = async (page: Page) => {
   await expect(page.locator("html")).not.toHaveClass(/theme-switching/);
+  await expect(page.locator("html")).not.toHaveAttribute("data-lang-switch", /.*/);
 };
 const errors = (page: Page) => {
   const list: string[] = [];
@@ -76,3 +77,50 @@ test("page navigation: header persists, content transitions, history works", asy
   expect(errs).toEqual([]);
 });
 
+test("language switch tags text, keeps scroll and cleans up", async ({ page }) => {
+  const errs = errors(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.evaluate(() => scrollTo({ top: 160, behavior: "instant" }));
+  const y = await page.evaluate(() => scrollY);
+  // Mouse click: locator.click() would scroll the sticky control into view first.
+  const box = (await page.locator(".language-toggle").boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator("html")).toHaveAttribute("data-lang-switch", "");
+  await expect(page).toHaveURL(/\/pt\/$/);
+  await idle(page);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, 0);
+  expect(await page.locator("[style*='view-transition-name']").count()).toBe(0);
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/pt\/$/);
+  expect(errs).toEqual([]);
+});
+
+test("language switch is skipped under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.locator(".language-toggle").click();
+  await expect(page).toHaveURL(/\/pt\/$/);
+  await expect(page.locator("html")).not.toHaveAttribute("data-lang-switch", /.*/);
+});
+
+test("theme, language and page transitions coexist; animations survive", async ({ page }) => {
+  const errs = errors(page);
+  await page.goto("/");
+  await page.locator(".theme").click();
+  await idle(page);
+  await page.locator(".language-toggle").click();
+  await expect(page).toHaveURL(/\/pt\/$/);
+  await idle(page);
+  await page.locator('.primary-nav a[href="/pt/about/"]').first().click();
+  await expect(page).toHaveURL(/\/pt\/about\/$/);
+  await page.locator(".language-toggle").click();
+  await expect(page).toHaveURL(/\/about\/$/);
+  await idle(page);
+  await page.locator(".language-toggle").click();
+  await page.locator(".language-toggle").click({ force: true }).catch(() => {});
+  await idle(page);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", /dark|light/);
+  expect(await page.locator("[style*='view-transition-name']").count()).toBe(0);
+  expect(errs).toEqual([]);
+});
