@@ -1,42 +1,51 @@
 /* ------------------------------------------------------------------
-   Language switch: a text rewrite. Only text blocks named by
-   scripts/language-transition.ts take part; everything else (header,
-   backgrounds, the animated circuit) is the page-content snapshot and
-   does not move. Total motion stays between 220 and 360 ms.
+   Language switch: the page rewrites itself in place. Only text blocks
+   named by scripts/language-transition.ts take part (classes lang-reveal,
+   lang-fade; lang-same = identical text, shown as is). Everything else
+   (header, backgrounds, the animated circuit) sits in the page-content
+   snapshot and cross-dissolves by a hair, so box edges that move because
+   a translation wraps differently never jump. Total motion: 220-480 ms.
    ------------------------------------------------------------------ */
-@keyframes lang-out { to { opacity: 0; } }
-@keyframes lang-in { from { opacity: 0; } }
-@keyframes lang-wipe {
-  from { opacity: 0; clip-path: inset(0 100% 0 0); }
-  35% { opacity: 1; }
-  to { opacity: 1; clip-path: inset(0 0 0 0); }
+@property --lang-p { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+
+@keyframes lang-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes lang-reveal {
+  from { --lang-p: 0%; opacity: 0; }
+  20% { opacity: 1; }
+  to { --lang-p: 135%; opacity: 1; }
+}
+@keyframes lang-dissolve-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes lang-dissolve-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* No page-navigation motion for a language switch: same page, new words. The remaining layers
+   (boxes, rules) dissolve; named text does its own thing. */
+html[data-lang-switch]::view-transition-old(page-content) { animation: 260ms var(--ease-in-out) both lang-dissolve-out; mix-blend-mode: plus-lighter; }
+html[data-lang-switch]::view-transition-new(page-content) { animation: 260ms var(--ease-in-out) both lang-dissolve-in; mix-blend-mode: plus-lighter; }
+
+/* Named text keeps its natural size and glides to its new position if a translation wraps
+   differently, instead of being stretched or jumping. */
+::view-transition-group(*.lang-reveal), ::view-transition-group(*.lang-fade) { animation-duration: 380ms; animation-timing-function: var(--ease-out); }
+::view-transition-old(*.lang-reveal), ::view-transition-new(*.lang-reveal),
+::view-transition-old(*.lang-fade), ::view-transition-new(*.lang-fade) { inline-size: auto; block-size: auto; mix-blend-mode: normal; }
+
+/* Headings and short labels: the old line steps back while the new one is swept in left to right. */
+::view-transition-old(*.lang-reveal) { animation: 140ms var(--ease-in-out) both lang-out; }
+::view-transition-new(*.lang-reveal) {
+  animation: 400ms var(--ease-out) both lang-reveal;
+  mask-image: linear-gradient(90deg, #000 calc(var(--lang-p) - 28%), transparent var(--lang-p));
 }
 
-/* No whole-page fade for a language switch: the new page is simply there, text rewrites in place. */
-html[data-lang-switch]::view-transition-old(page-content) { display: none; }
-html[data-lang-switch]::view-transition-new(page-content) { animation: none; opacity: 1; }
+/* Paragraphs, list text, buttons, navigation: a smooth cross-fade. The old copy stays solid until
+   the new one is mostly in, so a button keeps its background while its label changes. */
+@keyframes lang-hold-out { 0%, 35% { opacity: 1; } to { opacity: 0; } }
+@keyframes lang-fade-in { from { opacity: 0; } 70%, to { opacity: 1; } }
+::view-transition-old(*.lang-fade) { animation: 340ms var(--ease-in-out) both lang-hold-out; }
+::view-transition-new(*.lang-fade) { animation: 340ms var(--ease-out) both lang-fade-in; }
 
-/* Named text never morphs between positions; old and new images keep their natural size. */
-::view-transition-group(*.lang-text),
-::view-transition-group(*.lang-heading),
-::view-transition-group(*.lang-nav) { animation: none; }
-::view-transition-old(*.lang-text), ::view-transition-new(*.lang-text),
-::view-transition-old(*.lang-heading), ::view-transition-new(*.lang-heading),
-::view-transition-old(*.lang-nav), ::view-transition-new(*.lang-nav) {
-  inline-size: auto; block-size: auto; mix-blend-mode: plus-lighter;
-}
-
-/* Paragraphs and list text: smooth crossfade. */
-::view-transition-old(*.lang-text) { animation: 300ms ease both lang-out; }
-::view-transition-new(*.lang-text) { animation: 300ms ease both lang-in; }
-
-/* Headings: the old line steps back quickly while the new one is revealed left to right. */
-::view-transition-old(*.lang-heading) { animation: 160ms ease-out both lang-out; }
-::view-transition-new(*.lang-heading) { animation: 360ms cubic-bezier(0.16, 1, 0.3, 1) both lang-wipe; }
-
-/* Navigation labels: quick, subtle replacement. */
-::view-transition-old(*.lang-nav) { animation: 140ms ease-out both lang-out; }
-::view-transition-new(*.lang-nav) { animation: 220ms ease-out both lang-in; }
+/* Text that does not change: no animation at all. */
+::view-transition-group(*.lang-same) { animation: none; }
+::view-transition-old(*.lang-same) { display: none; }
+::view-transition-new(*.lang-same) { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }

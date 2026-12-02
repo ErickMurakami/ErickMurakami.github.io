@@ -160,10 +160,18 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 }
 .hero .role .blue { color: var(--cobalt); }
 .hero .intro { grid-column: 2; max-width: 42ch; min-block-size: 3.4em; margin: 0 0 4px; color: var(--muted-foreground); font-size: 17px; line-height: 1.7; }
+/* Between roughly 1066 and 1156px the Portuguese introduction needs a fourth line at 17px, which pushed the
+   role, the buttons and the technology strip 29px below their English positions. A 16px setting on the same
+   measure and line pitch keeps it to three lines, so English remains the reference layout. */
+@media (min-width: 1066px) and (max-width: 1156px) {
+  html:lang(pt-BR) .hero .intro { font-size: 16px; line-height: 28.9px; max-width: calc(42ch * 17 / 16); block-size: 86.671875px; /* = the English three lines, to the sub-pixel */ }
+}
 .hero .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 40px; }
 .hero .actions .button.primary { min-width: 200px; justify-content: space-between; }
 .hero-links { display: flex; flex-wrap: wrap; gap: 0 22px; list-style: none; margin: 0; padding: 0; }
 .hero-links a { font-size: 14px; }
+/* The CV link keeps the English box in every language ("View CV" is narrower than "Ver currículo"), so the links row and the buttons never reflow; the longer label simply extends to the right. The width sits on the list item, so the link itself stays aligned with GitHub and LinkedIn. */
+.hero-links li:has(.hero-resume) { inline-size: calc(5.22 * 14px); white-space: nowrap; }
 
 /* Production waveform behind the hero, held back to a texture. */
 .circuit-field {
