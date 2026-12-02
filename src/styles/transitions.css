@@ -9,9 +9,8 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
   --dur-theme: 540ms;
-  --dur-exit: 150ms;
-  --dur-enter: 320ms;
-  --enter-shift: 10px;
+  --dur-enter: 300ms;
+  --enter-shift: 6px;
 }
 
 /* The transition overlay never captures the pointer where the browser allows it. */
@@ -26,7 +25,7 @@ html.theme-switching { view-transition-name: root !important; }
 html.theme-switching * { view-transition-name: none !important; transition: none !important; }
 html.theme-switching::view-transition-group(root) { animation: none; }
 html.theme-switching::view-transition-old(root),
-html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; display: block; }
 html.theme-switching::view-transition-new(root),
 html.theme-switching::view-transition-old(root) {
   mask-image: radial-gradient(circle at var(--reveal-x) var(--reveal-y), #000 calc(var(--reveal-r) - var(--reveal-feather)), transparent var(--reveal-r));
@@ -40,14 +39,23 @@ html[data-theme-direction="off"]::view-transition-old(root) { z-index: 2; --reve
 html[data-theme-direction="off"]::view-transition-new(root) { mask-image: none; }
 
 /* 2. Page transitions ---------------------------------------------------------------------------
-   The header keeps its own group (no animation). Outgoing content fades out quickly, incoming
-   content starts while the old is still leaving and settles upwards, decelerating. */
-/* Start values are explicit: Astro's own layer sets opacity: 0 on the old snapshot, which an implicit "from" would inherit. */
-@keyframes page-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: none; } }
-@keyframes page-in { from { opacity: 0; transform: translateY(var(--enter-shift)); } to { opacity: 1; transform: none; } }
+   Content-only entrance. Astro keeps the outgoing page on screen until the incoming one is fetched
+   and swapped. The document root (background and anything outside the named groups) is replaced
+   without a cross-fade, and the outgoing page-content snapshot is removed rather than faded, so
+   there is never overlapping text and never a blank frame. Only the incoming main content eases
+   in: 6 px upward, from 70% to full opacity. The header, navigation and the persisted circuit are
+   separate groups with no animation. (The <html> element must not carry transition:animate="none":
+   that turns the whole document into one named snapshot, which paints blank during the animation.) */
+@keyframes page-in {
+  from { opacity: 0.7; transform: translateY(var(--enter-shift)); }
+  to { opacity: 1; transform: none; }
+}
+::view-transition-group(root) { animation: none; }
+::view-transition-old(root) { animation: none; display: none; }
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-group(page-content) { animation: none; }
-::view-transition-old(page-content) { animation: var(--dur-exit) var(--ease-in-out) both page-out; }
-::view-transition-new(page-content) { animation: var(--dur-enter) var(--ease-out) 70ms both page-in; }
+::view-transition-old(page-content) { animation: none; display: none; }
+::view-transition-new(page-content) { animation: var(--dur-enter) var(--ease-out) both page-in; }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
