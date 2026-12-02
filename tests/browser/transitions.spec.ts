@@ -146,17 +146,21 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
 
 // English is the reference layout: the role, the buttons, the links and the technology strip must sit at
 // exactly the same coordinates in Portuguese. 1100px used to push them 29px down (a 4-line Portuguese intro).
-for (const width of [390, 820, 1066, 1100, 1156, 1440]) {
-  test(`hero buttons and links sit at identical coordinates in English and Portuguese at ${width}px`, async ({ browser }) => {
+for (const [width, hyphens] of [[390, "auto"], [820, "auto"], [1066, "auto"], [1100, "auto"], [1156, "auto"], [1440, "auto"], [1914, "manual"], [1100, "manual"], [390, "manual"]] as const) {
+  test(`hero buttons and links sit at identical coordinates in English and Portuguese at ${width}px (hyphens: ${hyphens})`, async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width, height: 800 } });
     const page = await context.newPage();
     const read = () => page.evaluate(() => Object.fromEntries([".role", ".button.primary", ".hero-links li:nth-child(1) a", ".hero-links li:nth-child(2) a", ".hero-resume", ".specialty-strip"].map((q) => {
       const r = document.querySelector(q)!.getBoundingClientRect();
       return [q, q === ".hero-resume" ? [r.x, r.y] : [r.x, r.y, r.width, r.height]];
     })));
+    // Browsers differ in Portuguese hyphenation support; "manual" reproduces one without it.
+    const css = `*{hyphens:${hyphens}!important}`;
     await page.goto("/");
+    await page.addStyleTag({ content: css });
     const en = await read();
     await page.goto("/pt/");
+    await page.addStyleTag({ content: css });
     expect(await read()).toEqual(en);
     await context.close();
   });
