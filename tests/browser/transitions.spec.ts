@@ -55,7 +55,7 @@ test("rapid theme toggling ends consistent with no leftovers", async ({ page }) 
   expect(errs).toEqual([]);
 });
 
-test("page navigation fades the old content out and settles the new content upwards", async ({ page }) => {
+test("page navigation animates only the incoming content, from 70% opacity, rising 6px", async ({ page }) => {
   await page.goto("/projects/");
   await page.evaluate(() => {
     const w = window as any; w.__s = [];
@@ -63,7 +63,8 @@ test("page navigation fades the old content out and settles the new content upwa
     const tick = () => {
       if (document.documentElement.hasAttribute("data-astro-transition")) {
         const o = pe("old"), n = pe("new");
-        w.__s.push({ old: +o.opacity, nu: +n.opacity, ty: new DOMMatrixReadOnly(n.transform === "none" ? undefined : n.transform).m42 });
+        const hidden = [...document.querySelectorAll(".reveal:not(.is-revealed)")].filter((e) => { const b = e.getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; }).length;
+        w.__s.push({ oldShown: o.display !== "none", nu: +n.opacity, ty: new DOMMatrixReadOnly(n.transform === "none" ? undefined : n.transform).m42, hidden });
       }
       requestAnimationFrame(tick);
     };
@@ -72,14 +73,40 @@ test("page navigation fades the old content out and settles the new content upwa
   await page.locator('a[href^="/projects/"]:not([href="/projects/"])').first().click();
   await expect(page).toHaveURL(/\/projects\/[^/]+\/$/);
   await page.waitForTimeout(700);
-  const s: { old: number; nu: number; ty: number }[] = await page.evaluate(() => (window as any).__s);
+  const s: { oldShown: boolean; nu: number; ty: number; hidden: number }[] = await page.evaluate(() => (window as any).__s);
   expect(s.length).toBeGreaterThan(8);
-  expect(Math.max(...s.map((x) => x.old))).toBeGreaterThan(0.95); // old content really starts visible...
-  expect(s.at(-1)!.old).toBeLessThan(0.02); // ...and leaves
-  expect(Math.max(...s.map((x) => x.ty))).toBeGreaterThanOrEqual(8); // rises 8-12 px
-  expect(Math.max(...s.map((x) => x.ty))).toBeLessThanOrEqual(12);
+  expect(s.some((x) => x.oldShown)).toBe(false); // the outgoing snapshot is never shown: no overlap, no ghosting
+  expect(Math.min(...s.map((x) => x.nu))).toBeGreaterThanOrEqual(0.69); // never starts from invisible: no blank frame
+  expect(Math.max(...s.map((x) => x.ty))).toBeCloseTo(6, 0);
   expect(s.at(-1)!.nu).toBeGreaterThan(0.98);
-  expect(s.some((x) => x.old > 0.2 && x.nu > 0.05)).toBe(true); // outgoing and incoming overlap: no blank gap
+  expect(Math.max(...s.map((x) => x.hidden))).toBe(0); // scroll reveals do not hide what is already on screen
+});
+
+// Regression: <html transition:animate="none"> turned the whole document into one named snapshot that painted
+// blank for the length of the animation on Home <-> About / case study / article.
+test("cross-route navigation never paints a blank frame and never reloads the document", async ({ page, browser }) => {
+  const routes = ["/", "/about/", "/projects/", "/projects/econolyze/", "/blog/", "/blog/growth-through-java-communities/"];
+  const context = page.context();
+  for (const from of ["/", "/about/", "/projects/econolyze/"]) {
+    for (const to of routes.filter((r) => r !== from)) {
+      await page.goto(from);
+      await page.waitForTimeout(700);
+      await page.evaluate(() => ((window as any).__doc = "same"));
+      const cdp = await context.newCDPSession(page);
+      const sizes: number[] = [];
+      cdp.on("Page.screencastFrame", async (f: any) => { sizes.push(f.data.length); await cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {}); });
+      await cdp.send("Page.startScreencast", { format: "jpeg", quality: 40, everyNthFrame: 1 });
+      await page.waitForTimeout(200);
+      await page.evaluate((href) => { const a = document.createElement("a"); a.href = href; a.style.display = "none"; document.body.append(a); a.click(); }, to);
+      await expect(page).toHaveURL(new RegExp(to.replace(/\//g, "\\/") + "$"));
+      await page.waitForTimeout(600);
+      await cdp.send("Page.stopScreencast");
+      await cdp.detach();
+      expect(await page.evaluate(() => (window as any).__doc), `${from} -> ${to} reloaded the document`).toBe("same");
+      const max = Math.max(...sizes);
+      expect(sizes.filter((x) => x < max * 0.3).length, `${from} -> ${to} painted blank frames`).toBe(0);
+    }
+  }
 });
 
 test("page navigation: header persists, content transitions, history works", async ({ page }) => {
