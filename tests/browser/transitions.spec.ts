@@ -222,6 +222,51 @@ test("language switch leaves identical text and logos untouched", async ({ page 
   await expect(page.locator(".hero-name")).toBeVisible();
 });
 
+for (const [from, to] of [["/", /\/pt\/$/], ["/pt/", /\/$/]] as const) {
+  test(`language switch erases then rewrites text (${from})`, async ({ page }) => {
+    await page.goto(from);
+    await page.waitForTimeout(500);
+    await page.evaluate(() => {
+      const w = window as any; w.__seen = { old: new Set<string>(), neu: new Set<string>(), t0: 0, t1: 0 };
+      const tick = () => {
+        if (document.documentElement.hasAttribute("data-lang-switch")) {
+          w.__seen.t0 ||= performance.now(); w.__seen.t1 = performance.now();
+          document.documentElement.getAnimations({ subtree: true }).forEach((a) => {
+            const pe = (a.effect as any)?.pseudoElement as string | undefined;
+            const name = (a as any).animationName as string | undefined;
+            if (pe?.includes("-old(lang-") && name) w.__seen.old.add(name);
+            if (pe?.includes("-new(lang-") && name) w.__seen.neu.add(name);
+          });
+        }
+        requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    const box = (await page.locator(".language-toggle").boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page).toHaveURL(to);
+    await idle(page);
+    const seen = await page.evaluate(() => { const s = (window as any).__seen; return { old: [...s.old], neu: [...s.neu], ms: s.t1 - s.t0 }; });
+    expect(seen.old.some((n: string) => n.startsWith("lang-erase"))).toBe(true);
+    expect(seen.neu.some((n: string) => n.startsWith("lang-write"))).toBe(true);
+    expect(await page.locator("[style*='view-transition-name']").count()).toBe(0);
+  });
+}
+
+test("rapid language switching never overlaps or leaves the page tagged", async ({ page }) => {
+  const errs = errors(page);
+  await page.goto("/");
+  await page.waitForTimeout(500);
+  for (let i = 0; i < 4; i++) {
+    const box = (await page.locator(".language-toggle").boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForTimeout(90);
+  }
+  await idle(page);
+  expect(await page.locator("[style*='view-transition-name']").count()).toBe(0);
+  expect(errs).toEqual([]);
+});
+
 test("language switch is skipped under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
