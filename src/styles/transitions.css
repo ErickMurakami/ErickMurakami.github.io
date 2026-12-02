@@ -17,6 +17,15 @@ html.theme-switching::view-transition-group(root) { animation: none; }
 html[data-theme-direction="on"]::view-transition-new(root) { z-index: 2; }
 html[data-theme-direction="off"]::view-transition-old(root) { z-index: 2; }
 
+/* 2. Page transitions. The header stays put (its own group, no animation); the page content
+   fades out quickly and the incoming content fades in with a small upward settle. */
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(7px); } }
+/* The group itself never morphs: only the content fades and settles. */
+::view-transition-group(page-content) { animation: none; }
+::view-transition-old(page-content) { animation: 140ms cubic-bezier(0.4, 0, 1, 1) both page-out; }
+::view-transition-new(page-content) { animation: 220ms cubic-bezier(0.16, 1, 0.3, 1) both page-in; }
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
