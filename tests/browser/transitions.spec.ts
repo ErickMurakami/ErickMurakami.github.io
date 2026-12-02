@@ -54,3 +54,25 @@ test("rapid theme toggling ends consistent with no leftovers", async ({ page }) 
   expect(errs).toEqual([]);
 });
 
+test("page navigation: header persists, content transitions, history works", async ({ page }) => {
+  const errs = errors(page);
+  await page.goto("/");
+  await page.evaluate(() => ((window as any).__same = true));
+  const header = await page.locator(".header").evaluate((el) => getComputedStyle(el).viewTransitionName);
+  expect(header).toBe("site-header");
+  await page.locator('.primary-nav a[href="/about/"]').first().click();
+  await expect(page).toHaveURL(/\/about\/$/);
+  expect(await page.evaluate(() => (window as any).__same)).toBe(true); // same document: client routed
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/about\/$/);
+  const [out, inn] = await page.evaluate(() => {
+    const rule = (sel: string) => [...document.styleSheets].flatMap((s) => [...s.cssRules]).map((r) => r.cssText).find((t) => t.startsWith(sel)) ?? "";
+    return [rule("::view-transition-old(page-content)"), rule("::view-transition-new(page-content)")];
+  });
+  expect(out).toMatch(/0\.14s/);
+  expect(inn).toMatch(/0\.22s/);
+  expect(errs).toEqual([]);
+});
+
