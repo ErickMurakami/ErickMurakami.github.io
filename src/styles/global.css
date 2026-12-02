@@ -39,7 +39,7 @@
   --rail: 248px;
   --space-section: clamp(64px, 7.5vw, 112px);
   /* One motion vocabulary: a single easing and three durations. */
-  --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); /* shared motion curve; see styles/transitions.css */
   --motion-ease: var(--ease);
   --dur-fast: 180ms;
   --dur-base: 320ms;
