@@ -22,6 +22,8 @@ const projects = (await getCollection(pt ? "projectsPt" : "projects")).sort(
 );
 const posts = await getPublishedPosts(locale);
 const current = experience[0];
+const introEn =
+  "Java backend engineer building multi-tenant platforms. At Genesys Software I led the move from a single shared schema to schema-per-tenant isolation.";
 const stack = ["Java", "Quarkus", "Spring Boot", "PostgreSQL", "Docker", "LangChain4j"];
 // Chapter numbers follow the sections actually rendered (Writing is conditional).
 const chapterNumbers = ["focus", "projects", ...(posts.length ? ["writing"] : []), "about", "contact"];
@@ -55,11 +57,15 @@ const projectsLede = pt
               Backend Software Engineer<span class="blue">.</span>
             </p>
           )}
-          <p class="intro">
-            {pt
-              ? "Engenheiro backend Java construindo plataformas multi-tenant. Na Genesys Software, liderei a migração de um schema único para isolamento com schema por tenant."
-              : "Java backend engineer building multi-tenant platforms. At Genesys Software I led the move from a single shared schema to schema-per-tenant isolation."}
-          </p>
+          {pt ? (
+            // The box takes its height from the English text (data-ref, drawn invisibly by CSS), so a
+            // longer Portuguese wording can never push the role, buttons or strip below English positions.
+            <p class="intro intro-sized" data-ref={introEn}>
+              <span>Engenheiro backend Java construindo plataformas multi-tenant. Na Genesys Software, liderei a migração de um schema único para isolamento com schema por tenant.</span>
+            </p>
+          ) : (
+            <p class="intro">{introEn}</p>
+          )}
           <div class="actions">
             <a class="button primary" href={`${home}#projects`}>
               {pt ? "Ver projetos" : "View projects"} <span class="arrow" aria-hidden="true">→</span>

@@ -160,12 +160,13 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 }
 .hero .role .blue { color: var(--cobalt); }
 .hero .intro { grid-column: 2; max-width: 42ch; min-block-size: 3.4em; margin: 0 0 4px; color: var(--muted-foreground); font-size: 17px; line-height: 1.7; }
-/* Between roughly 1066 and 1156px the Portuguese introduction needs a fourth line at 17px, which pushed the
-   role, the buttons and the technology strip 29px below their English positions. A 16px setting on the same
-   measure and line pitch keeps it to three lines, so English remains the reference layout. */
-@media (min-width: 1066px) and (max-width: 1156px) {
-  html:lang(pt-BR) .hero .intro { font-size: 16px; line-height: 28.9px; max-width: calc(42ch * 17 / 16); block-size: 86.671875px; /* = the English three lines, to the sub-pixel */ }
-}
+/* Portuguese introduction: the paragraph's box is exactly as tall as the English one (the invisible ::after
+   draws the English text from data-ref), and the Portuguese text is laid over it. Whatever the Portuguese
+   wrapping or hyphenation in a given browser, the role, the buttons and the technology strip stay where English puts them;
+   a longer Portuguese text hangs into the free space above the buttons. */
+.hero .intro-sized { position: relative; }
+.hero .intro-sized::after { content: attr(data-ref); display: block; visibility: hidden; hyphens: manual; }
+.hero .intro-sized > span { position: absolute; inset: 0 0 auto 0; }
 .hero .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 40px; }
 .hero .actions .button.primary { min-width: 200px; justify-content: space-between; }
 .hero-links { display: flex; flex-wrap: wrap; gap: 0 22px; list-style: none; margin: 0; padding: 0; }
