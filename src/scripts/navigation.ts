@@ -228,6 +228,10 @@ document.addEventListener("astro:before-swap", (event) => {
     !sourceElement?.closest(".language-toggle");
   // Apply the selected theme before the new root is swapped into the document.
   applyTheme(document.documentElement.classList.contains("dark"), newDocument.documentElement);
+  // The swap replaces the root's style attribute; carry the measured header height across so the
+  // hero's top padding does not fall back to its default (a visible jump) until the header is re-measured.
+  const headerHeight = document.documentElement.style.getPropertyValue("--header-height");
+  if (headerHeight) newDocument.documentElement.style.setProperty("--header-height", headerHeight);
   readingPosition = undefined;
   if (
     !sourceElement?.closest(".language-toggle") ||

@@ -93,7 +93,7 @@ const projectsLede = pt
       <div class="specialty-strip">
         <div class="shell">
           <span>{pt ? "Tecnologias" : "Technologies"}</span>
-          <div class="stack-list">
+          <div class="stack-list" transition:persist="home-stack" transition:animate="none">
             {stack.map((name) => (
               <strong>
                 <TechLabel name={name} />

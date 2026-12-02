@@ -55,6 +55,33 @@ test("rapid theme toggling ends consistent with no leftovers", async ({ page }) 
   expect(errs).toEqual([]);
 });
 
+test("page navigation fades the old content out and settles the new content upwards", async ({ page }) => {
+  await page.goto("/projects/");
+  await page.evaluate(() => {
+    const w = window as any; w.__s = [];
+    const pe = (n: string) => getComputedStyle(document.documentElement, `::view-transition-${n}(page-content)`);
+    const tick = () => {
+      if (document.documentElement.hasAttribute("data-astro-transition")) {
+        const o = pe("old"), n = pe("new");
+        w.__s.push({ old: +o.opacity, nu: +n.opacity, ty: new DOMMatrixReadOnly(n.transform === "none" ? undefined : n.transform).m42 });
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  await page.locator('a[href^="/projects/"]:not([href="/projects/"])').first().click();
+  await expect(page).toHaveURL(/\/projects\/[^/]+\/$/);
+  await page.waitForTimeout(700);
+  const s: { old: number; nu: number; ty: number }[] = await page.evaluate(() => (window as any).__s);
+  expect(s.length).toBeGreaterThan(8);
+  expect(Math.max(...s.map((x) => x.old))).toBeGreaterThan(0.95); // old content really starts visible...
+  expect(s.at(-1)!.old).toBeLessThan(0.02); // ...and leaves
+  expect(Math.max(...s.map((x) => x.ty))).toBeGreaterThanOrEqual(8); // rises 8-12 px
+  expect(Math.max(...s.map((x) => x.ty))).toBeLessThanOrEqual(12);
+  expect(s.at(-1)!.nu).toBeGreaterThan(0.98);
+  expect(s.some((x) => x.old > 0.2 && x.nu > 0.05)).toBe(true); // outgoing and incoming overlap: no blank gap
+});
+
 test("page navigation: header persists, content transitions, history works", async ({ page }) => {
   const errs = errors(page);
   await page.goto("/");
@@ -68,12 +95,6 @@ test("page navigation: header persists, content transitions, history works", asy
   await expect(page).toHaveURL(/\/$/);
   await page.goForward();
   await expect(page).toHaveURL(/\/about\/$/);
-  const [out, inn] = await page.evaluate(() => {
-    const rule = (sel: string) => [...document.styleSheets].flatMap((s) => [...s.cssRules]).map((r) => r.cssText).find((t) => t.startsWith(sel)) ?? "";
-    return [rule("::view-transition-old(page-content)"), rule("::view-transition-new(page-content)")];
-  });
-  expect(out).toMatch(/0\.14s/);
-  expect(inn).toMatch(/0\.22s/);
   expect(errs).toEqual([]);
 });
 
@@ -94,6 +115,80 @@ test("language switch tags text, keeps scroll and cleans up", async ({ page }) =
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/pt\/$/);
   expect(errs).toEqual([]);
+});
+
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`language switch keeps the hero, buttons and links row in place at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const [from, to] of [["/", /\/pt\/$/], ["/pt/", /\/$/]] as const) {
+      await page.goto(from);
+      await page.waitForTimeout(500);
+      await page.evaluate(() => {
+        const w = window as any; const seen = new Set<string>(); w.__seen = seen; w.__cls = 0;
+        new PerformanceObserver((l) => l.getEntries().forEach((e: any) => { if (!e.hadRecentInput) w.__cls += e.value; })).observe({ type: "layout-shift", buffered: false });
+        const read = () => [".hero", ".actions", ".button.primary", ".hero-links", ".hero-resume", ".specialty-strip", ".stack-list"].map((q) => {
+          const r = document.querySelector(q)!.getBoundingClientRect();
+          return `${q}:${Math.round(r.x)},${Math.round(r.y)},${q === ".hero-resume" ? "" : Math.round(r.width)},${Math.round(r.height)}`;
+        }).join("|");
+        const tick = () => { seen.add(read()); requestAnimationFrame(tick); };
+        tick();
+      });
+      const box = (await page.locator(".language-toggle").boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page).toHaveURL(to);
+      await idle(page);
+      const r = await page.evaluate(() => ({ states: [...(window as any).__seen], cls: (window as any).__cls }));
+      expect(r.states).toHaveLength(1); // every structural box identical before, during and after
+      expect(r.cls).toBeLessThan(0.01);
+    }
+  });
+}
+
+// English is the reference layout: the role, the buttons, the links and the technology strip must sit at
+// exactly the same coordinates in Portuguese. 1100px used to push them 29px down (a 4-line Portuguese intro).
+for (const width of [390, 820, 1066, 1100, 1156, 1440]) {
+  test(`hero buttons and links sit at identical coordinates in English and Portuguese at ${width}px`, async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width, height: 800 } });
+    const page = await context.newPage();
+    const read = () => page.evaluate(() => Object.fromEntries([".role", ".button.primary", ".hero-links li:nth-child(1) a", ".hero-links li:nth-child(2) a", ".hero-resume", ".specialty-strip"].map((q) => {
+      const r = document.querySelector(q)!.getBoundingClientRect();
+      return [q, q === ".hero-resume" ? [r.x, r.y] : [r.x, r.y, r.width, r.height]];
+    })));
+    await page.goto("/");
+    const en = await read();
+    await page.goto("/pt/");
+    expect(await read()).toEqual(en);
+    await context.close();
+  });
+}
+
+test("language switch leaves identical text and logos untouched", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    const w = window as any; w.__anim = { changed: new Set<string>(), name: "" };
+    const tick = () => {
+      if (document.documentElement.hasAttribute("data-lang-switch")) {
+        w.__anim.name ||= getComputedStyle(document.querySelector(".hero-name")!).viewTransitionName;
+        document.documentElement.getAnimations({ subtree: true }).forEach((a) => {
+          const pe = (a.effect as any)?.pseudoElement as string | undefined;
+          if (pe?.includes("view-transition")) w.__anim.changed.add(pe);
+        });
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  const box = (await page.locator(".language-toggle").boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL(/\/pt\/$/);
+  await idle(page);
+  const { changed, name } = await page.evaluate(() => ({ changed: [...(window as any).__anim.changed] as string[], name: (window as any).__anim.name as string }));
+  expect(name).toMatch(/^lang-\d+$/);
+  // Something did animate (the changed text), but nothing is animating the unchanged name (apart from the no-op group).
+  expect(changed.some((pe) => /lang-\d+/.test(pe) && !pe.includes(`(${name})`))).toBe(true);
+  expect(changed.filter((pe) => pe.includes(`(${name})`) && !pe.includes("view-transition-group"))).toEqual([]);
+  await expect(page.locator(".hero-name")).toBeVisible();
 });
 
 test("language switch is skipped under reduced motion", async ({ page }) => {
