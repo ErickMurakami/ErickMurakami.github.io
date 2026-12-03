@@ -8,7 +8,9 @@ const pt = Astro.url.pathname.startsWith('/pt/');
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
     </button>
     <figure>
-      <img data-image-viewer-image alt="" draggable="false" />
+      <div class="image-viewer-stage" data-image-viewer-stage>
+        <img data-image-viewer-image alt="" draggable="false" />
+      </div>
       <figcaption data-image-viewer-caption />
     </figure>
   </div>
