@@ -362,11 +362,11 @@ html:has(.listing-bar) { overflow-anchor: none; }
 .image-viewer figcaption { margin-top: 12px; max-width: 90ch; color: #d9dbe2; font-size: 13px; line-height: 1.6; }
 .image-viewer-close, .article-image-close {
   position: absolute; z-index: 10; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
-  color: #fff; background: rgb(13 15 20 / .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  cursor: pointer; transition: background-color var(--dur-base) var(--ease), transform var(--dur-base) var(--ease);
+  color: #fff; background: rgb(13 15 20 / .55); opacity: .45; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  cursor: pointer; transition: background-color var(--dur-base) var(--ease), transform var(--dur-base) var(--ease), opacity var(--dur-base) var(--ease);
 }
 .image-viewer-close { right: 20px; top: 20px; }
-.image-viewer-close:is(:hover, :focus-visible), .article-image-close:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--primary) 78%, transparent); transform: scale(1.06); }
+.image-viewer-close:is(:hover, :focus-visible), .article-image-close:is(:hover, :focus-visible) { opacity: 1; background: color-mix(in srgb, var(--primary) 78%, transparent); transform: scale(1.06); }
 .image-viewer-close:focus-visible, .article-image-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .image-viewer-close svg, .article-image-close svg { transition: transform var(--dur-base) var(--ease); }
 .image-viewer-close:is(:hover, :focus-visible) svg, .article-image-close:is(:hover, :focus-visible) svg { transform: rotate(90deg); }
