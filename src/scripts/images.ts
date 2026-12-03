@@ -1,3 +1,5 @@
+import { attachImageZoom } from './image-zoom';
+
 let cleanup = () => {};
 const lifecycle = new AbortController();
 
@@ -25,6 +27,8 @@ function initializeImages() {
     if ((event.target as Element | null)?.closest('img, .image-zoom')) event.preventDefault();
   }, { signal });
   if (dialog && enlarged && caption) {
+    const stage = dialog.querySelector<HTMLElement>('[data-image-viewer-stage]');
+    const resetZoom = stage ? attachImageZoom(stage, enlarged, signal) : () => {};
     document.querySelectorAll<HTMLImageElement>('.prose img').forEach(image => {
       if (image.closest('.tech-label, button, a')) return;
       const button = document.createElement('button');
@@ -44,6 +48,7 @@ function initializeImages() {
       event.preventDefault();
       trigger = button;
       savedX = scrollX; savedY = scrollY;
+      resetZoom();
       enlarged.src = image.currentSrc || image.src;
       enlarged.alt = image.alt;
       caption.textContent = image.closest('figure')?.querySelector('figcaption')?.textContent || image.alt;
@@ -59,7 +64,7 @@ function initializeImages() {
     }, { signal });
     dialog.querySelector('[data-image-viewer-close]')?.addEventListener('click', close, { signal });
     dialog.addEventListener('click', event => {
-      if (!(event.target as Element).closest('[data-image-viewer-image], [data-image-viewer-close]')) close();
+      if (!(event.target as Element).closest('[data-image-viewer-stage], [data-image-viewer-close], figcaption')) close();
     }, { signal });
     dialog.addEventListener('close', restore, { signal });
   }

@@ -4,11 +4,16 @@ const { locale } = Astro.props;
 const pt = locale === "pt";
 ---
 <dialog class="article-image-viewer" aria-label={pt ? "Diagrama ampliado" : "Enlarged diagram"}>
-  <button type="button" autofocus>{pt ? "Fechar" : "Close"}</button>
   <p class="article-image-hint">{pt ? "Deslize para os lados para explorar o diagrama." : "Swipe sideways to explore the diagram."}</p>
-  <img alt="" />
+  <div class="article-image-frame" data-article-stage>
+    <button type="button" class="article-image-close" aria-label={pt ? "Fechar imagem" : "Close image"} autofocus>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+    </button>
+    <img alt="" />
+  </div>
 </dialog>
 <script>
+  import { attachImageZoom } from "../scripts/image-zoom";
   let cleanup = () => {};
   function initialiseArticleImages() {
     cleanup();
@@ -16,6 +21,10 @@ const pt = locale === "pt";
     if (!dialog) return;
     const controller = new AbortController();
     const { signal } = controller;
+    const phone = matchMedia("(max-width: 650px)");
+    const stage = dialog.querySelector<HTMLElement>("[data-article-stage]");
+    const frameImage = dialog.querySelector("img");
+    const resetZoom = stage && frameImage && !phone.matches ? attachImageZoom(stage, frameImage, signal) : () => {};
     let trigger: HTMLAnchorElement | undefined;
     let previousOverflow = "";
     let position = { x: 0, y: 0 };
@@ -34,6 +43,7 @@ const pt = locale === "pt";
         if (!source || !image) return;
         event.preventDefault();
         trigger = link;
+        resetZoom();
         image.src = source.src;
         image.alt = source.alt;
         previousOverflow = document.body.style.overflow;
@@ -62,11 +72,15 @@ const pt = locale === "pt";
   .article-image-viewer { max-width: min(96vw, 1200px); max-height: 94dvh; margin: auto; padding: 16px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); overflow: auto; }
   .article-image-viewer::backdrop { background: #000b; }
   .article-image-hint { display: none; }
-  .article-image-viewer button { display: block; margin: 0 0 12px auto; padding: 8px 16px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); cursor: pointer; }
+  .article-image-frame { position: relative; overflow: hidden; touch-action: none; cursor: zoom-in; width: fit-content; max-width: 100%; margin: auto; }
+  .article-image-close { top: 12px; right: 12px; }
+  .article-image-frame[data-zoomed] { cursor: grab; }
+  .article-image-frame img { transform-origin: center; user-select: none; will-change: transform; }
   .article-image-viewer img { display: block; max-width: 100%; height: auto; max-height: 80dvh; margin: auto; }
   @media (max-width: 650px) {
     .article-image-hint { display: block; font-size: 14px; margin-bottom: 12px; }
     .article-image-viewer img { min-width: 720px; max-height: none; }
-    .article-image-viewer button { position: sticky; top: 0; right: 0; }
+    .article-image-frame { overflow: visible; touch-action: auto; cursor: default; }
+    .article-image-close { position: fixed; top: 24px; right: 24px; }
   }
 </style>
