@@ -16,9 +16,9 @@
   --link: #4d6086;
   --accent: #4d6086;
   --cobalt: #315fe9;
-  --primary: #30374f;
+  --primary: #1f3a9e;
   --on-primary: #ffffff;
-  --button-border: #65728d;
+  --button-border: #3552c2;
   --ring: var(--link);
   --wave-rest: #59667d;
   --code-bg: #ffffff;
@@ -54,9 +54,9 @@
   --border-strong: #3d3b47;
   --link: #9aa9c6;
   --accent: #9aa9c6;
-  --primary: #30374f;
+  --primary: #1b2d78;
   --on-primary: #ffffff;
-  --button-border: #77859f;
+  --button-border: #4c67d1;
   --wave-rest: #68748b;
   --code-bg: #07060a;
   --selection: #30374f;
@@ -141,8 +141,10 @@ code, kbd, pre, samp { font-family: var(--font-mono); }
   font-size: 14px; font-weight: 500; letter-spacing: -.005em; white-space: nowrap;
 }
 .button:hover { color: var(--foreground); border-color: var(--foreground); }
-.button.primary { background: var(--primary); border-color: var(--button-border); color: var(--on-primary); }
-.button.primary:hover { background: color-mix(in srgb, var(--primary) 82%, #000); color: var(--on-primary); }
+/* Idle: a silver outline with a barely-there blue tint so the button reads as a button.
+   Hover: the blue lava fills it (see the motion block below). */
+.button.primary { background: color-mix(in srgb, var(--cobalt) 9%, transparent); border-color: var(--foreground); color: var(--foreground); }
+.button.primary:hover { background: var(--primary); border-color: transparent; color: var(--on-primary); }
 .button .arrow, .text-link .arrow, .card-links .arrow { display: inline-block; transition: transform var(--dur-base) var(--ease); }
 .button:hover .arrow, .text-link:hover .arrow { transform: translateX(3px); }
 
