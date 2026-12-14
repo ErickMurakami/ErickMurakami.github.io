@@ -12,3 +12,5 @@
 - `n8n.svg`: https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/n8n.svg.
 
 - `kotlin.svg`, `python.svg`, `fastapi.svg`, `mysql.svg`, `podman.svg`, `githubactions.svg`, `github.svg` and `linkedin.svg`: Devicon v2.17.0 (MIT; license in `LICENSE.txt`), from https://cdn.jsdelivr.net/npm/devicon@2.17.0/icons/ (`<name>-original.svg`; `linkedin-plain.svg`). GitHub and LinkedIn marks are used only to link to the respective profiles.
+
+- `glyphs/springai.svg`: the Spring AI project mark from https://spring.io/img/projects/spring-ai.svg, used only to label the Spring AI technology (no endorsement implied); drawn as a mask with the same brand-colour lava as the other glyphs.
