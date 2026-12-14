@@ -74,4 +74,8 @@ test('project continuity, translated button sizes and brand colors stay consiste
   }
   await page.goto('/projects/quarkus-schema-per-tenant/');
   await expect(page.locator('.case-header .tech-glyph[data-tech="flyway"]')).toHaveCount(1);
+  // Spring AI has its own mark; Spring Boot and Spring Security keep the Spring leaf.
+  await page.goto('/projects/roast-my-taste/');
+  await expect(page.locator('.case-header .tech-glyph[data-tech="springai"]')).toHaveCount(1);
+  await expect(page.locator('.case-header .tech-glyph[data-tech="spring"]')).toHaveCount(2);
 });
