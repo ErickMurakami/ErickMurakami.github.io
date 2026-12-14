@@ -22,7 +22,7 @@ test("light mode stays selected after refresh, language switches and project nav
   const light = async () => {
     await expect(page.locator('html')).not.toHaveClass(/dark/);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 241, 232)');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(243, 245, 249)');
     await expect(page.locator('.theme-icon-moon')).toBeVisible();
   };
   await light();
