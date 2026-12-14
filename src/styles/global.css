@@ -3,16 +3,16 @@
 
 /* ------------------------------------------------------------------
    Tokens. One surface per theme, hairline structure, a single cobalt
-   accent. Light uses warm paper; dark uses a neutral near-black.
+   accent. Light uses a cool blue-tinted neutral; dark uses a neutral near-black.
    ------------------------------------------------------------------ */
 :root {
   color-scheme: light;
-  /* Original Econolyze-derived palette: warm paper, slate ink, muted cobalt. */
-  --background: #f5f1e8;
+  /* Original Econolyze-derived palette: cool neutral paper, slate ink, muted cobalt. */
+  --background: #f3f5f9;
   --foreground: #25262b;
   --muted-foreground: #60616a;
-  --border: #ccc8c0;
-  --border-strong: #b3aea4;
+  --border: #c9cfdb;
+  --border-strong: #aab2c2;
   --link: #4d6086;
   --accent: #4d6086;
   --cobalt: #315fe9;
@@ -25,11 +25,11 @@
   --selection: #c9d3ec;
   --chapter-index: #3553bd;
   /* Chapter surfaces: each section keeps its own tone. */
-  --chapter-expertise: #ece8e0;
-  --chapter-projects: #e6e4df;
-  --chapter-writing: #f5f1e8;
-  --chapter-about: #e9e6e0;
-  --chapter-contact: #e2e1dd;
+  --chapter-expertise: #e8ecf3;
+  --chapter-projects: #e3e7ee;
+  --chapter-writing: #f3f5f9;
+  --chapter-about: #e6eaf1;
+  --chapter-contact: #dfe4ec;
   --surface: var(--chapter-expertise);
   --radius: 3px;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
