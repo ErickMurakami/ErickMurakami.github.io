@@ -22,7 +22,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
-  # Browser and accessibility suite, split in two parallel shards. It already ran on the pull
+  # Browser and accessibility suite, split in three parallel shards. It already ran on the pull
   # request for the same tree, so pushes to main skip it; run the workflow manually to repeat it.
   browser:
     if: github.event_name != 'push'
@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ["1/2", "2/2"]
+        shard: ["1/3", "2/3", "3/3"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
