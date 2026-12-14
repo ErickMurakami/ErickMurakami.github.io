@@ -34,10 +34,43 @@ const logos: Record<string, string> = {
   n8n: "n8n",
 };
 const key = Object.keys(logos).find((key) => normalized.startsWith(key));
+/**
+ * Technologies drawn as a glyph with a lava lamp in their brand colours (see `.tech-glyph`); the
+ * silhouette lives in /technologies/glyphs/<logo>.svg. The others keep their full-colour logo image.
+ */
+const glyphs: Record<string, [string, string]> = {
+  java: ["#e76f00", "#5382a1"],
+  python: ["#3776ab", "#ffd43b"],
+  spring: ["#6db33f", "#a8d38a"],
+  quarkus: ["#4695eb", "#ff004a"],
+  langchain4j: ["#8bc34a", "#f39a2b"],
+  fastapi: ["#009688", "#5fd0c4"],
+  postgresql: ["#336791", "#7aa6cf"],
+  mysql: ["#00758f", "#f29111"],
+  docker: ["#2496ed", "#7cc0f5"],
+  podman: ["#892ca0", "#c48ad4"],
+  redis: ["#ff4438", "#ffb3ad"],
+  rabbitmq: ["#ff6600", "#ffb27a"],
+  lua: ["#4b5bb5", "#8aa0ff"],
+  hibernate: ["#8aa0ad", "#59666c"],
+  flyway: ["#cc0200", "#ff8a85"],
+  opentelemetry: ["#425cc7", "#f5a800"],
+};
+const glyph = key ? glyphs[logos[key]] : undefined;
+const glyphName = key ? logos[key] : "";
+const delay = glyph ? -((Object.keys(glyphs).indexOf(glyphName) * 0.9) % 5.6) : 0;
 ---
 
 <span class="tech-label">
-  {key && !plain && (
+  {key && !plain && glyph && (
+    <span
+      class="tech-glyph"
+      data-tech={glyphName}
+      aria-hidden="true"
+      style={`--g-mask:url(/technologies/glyphs/${glyphName}.svg);--g1:${glyph[0]};--g2:${glyph[1]};--g-delay:${delay.toFixed(1)}s`}
+    ></span>
+  )}
+  {key && !plain && !glyph && (
     <img
       src={`/technologies/${logos[key]}.${key === "langchain4j" ? "png" : "svg"}`}
       alt=""

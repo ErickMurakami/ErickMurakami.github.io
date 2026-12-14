@@ -14,14 +14,16 @@ for (const width of [320, 390, 650, 700, 768, 980, 1440]) {
         height: bounds.height,
         technologies: [...el.querySelectorAll('.tech-label')].map(label => {
           const box = label.getBoundingClientRect();
-          const image = label.querySelector('img')!;
+          // A technology is drawn either as a glyph (masked lava lamp) or as its logo image.
+          const image = label.querySelector('img, .tech-glyph')!;
           const icon = image.getBoundingClientRect();
-          const text = label.querySelector('span')!;
+          const text = label.querySelector('span:not(.tech-glyph)')!;
           const range = document.createRange();
           range.selectNodeContents(text);
           return {
             name: text.textContent, x: box.x - bounds.x, y: box.y - bounds.y, width: box.width, height: box.height,
-            iconWidth: icon.width, iconHeight: icon.height, loaded: image.complete && image.naturalWidth > 0,
+            iconWidth: icon.width, iconHeight: icon.height,
+            loaded: image instanceof HTMLImageElement ? image.complete && image.naturalWidth > 0 : /url\(/.test(getComputedStyle(image).webkitMaskImage || getComputedStyle(image).maskImage),
             textLines: range.getClientRects().length, fontSize: getComputedStyle(text).fontSize,
           };
         }),

@@ -215,12 +215,29 @@ test("technology logos are local, loaded and paired with visible names", async (
   await page.goto("/");
   const strip = page.locator(".specialty-strip");
   await strip.scrollIntoViewIfNeeded();
-  await expect(strip.locator("img")).toHaveCount(6);
-  for (const img of await strip.locator("img").all()) {
-    await expect(img).toHaveAttribute("src", /^\/technologies\//);
-    await expect
-      .poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth))
-      .toBeGreaterThan(0);
+  const labels = strip.locator(".tech-label");
+  await expect(labels).toHaveCount(6);
+  for (const label of await labels.all()) {
+    // Visible name next to every mark.
+    await expect(label.locator("span:not(.tech-glyph)")).not.toHaveText("");
+    const glyph = label.locator(".tech-glyph");
+    if (await glyph.count()) {
+      // Glyphs are local SVG silhouettes used as a mask; the file must be served.
+      const mask = await glyph.evaluate(
+        (el) => getComputedStyle(el).webkitMaskImage || getComputedStyle(el).maskImage,
+      );
+      const url = /url\("?([^")]+)"?\)/.exec(mask)?.[1] ?? "";
+      expect(new URL(url).pathname).toMatch(/^\/technologies\/glyphs\/[a-z0-9]+\.svg$/);
+      const response = await page.request.get(url);
+      expect(response.ok()).toBe(true);
+      expect(response.headers()["content-type"]).toContain("svg");
+    } else {
+      const img = label.locator("img");
+      await expect(img).toHaveAttribute("src", /^\/technologies\//);
+      await expect
+        .poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth))
+        .toBeGreaterThan(0);
+    }
   }
 });
 

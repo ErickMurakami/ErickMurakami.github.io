@@ -152,18 +152,20 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 @property --lava-x3 { syntax: "<percentage>"; inherits: false; initial-value: 46%; }
 @property --lava-y3 { syntax: "<percentage>"; inherits: false; initial-value: 10%; }
 :root { --lava-base: var(--foreground); --lava-1: #3a4466; --lava-2: #2346d6; --lava-3: #4d6086; }
-:root.dark { --lava-base: var(--foreground); --lava-1: #aab6d4; --lava-2: #7f9cff; --lava-3: #e3d6bd; }
+:root.dark { --name-core: #1f4bff; --name-blue: #4a72ff; --lava-base: var(--foreground); --lava-1: #aab6d4; --lava-2: #7f9cff; --lava-3: #dfe4ee; }  /* blue-silver, blue, pale silver */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .hero-name span {
     background:
-      radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--lava-1) 0 22%, transparent 44%),
-      radial-gradient(circle at var(--lava-x2) var(--lava-y2), var(--lava-2) 0 20%, transparent 40%),
-      radial-gradient(circle at var(--lava-x3) var(--lava-y3), var(--lava-3) 0 18%, transparent 40%),
+      radial-gradient(circle at var(--lava-x2) var(--lava-y2), var(--name-core, var(--lava-2)) 0 6%, transparent 19%),
+      radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--lava-1) 0 24%, transparent 48%),
+      radial-gradient(circle at var(--lava-x2) var(--lava-y2), var(--name-blue, var(--lava-2)) 0 22%, transparent 46%),
+      radial-gradient(circle at var(--lava-x3) var(--lava-y3), var(--lava-3) 0 16%, transparent 38%),
       linear-gradient(var(--lava-base), var(--lava-base));
     -webkit-background-clip: text; background-clip: text; color: transparent;
-    animation: lava-a 11s ease-in-out infinite alternate, lava-b 13s ease-in-out infinite alternate, lava-c 17s ease-in-out infinite alternate;
+    /* Same drift speed as the profile README header (6.9s / 8.1s / 10.6s). */
+    animation: lava-a 6.9s ease-in-out infinite alternate, lava-b 8.1s ease-in-out infinite alternate, lava-c 10.6s ease-in-out infinite alternate;
   }
-  .hero-name span:last-child { animation-delay: -4s, -6s, -10s; animation-direction: alternate-reverse; }
+  .hero-name span:last-child { animation-delay: -2.5s, -3.8s, -6.5s; animation-direction: alternate-reverse; }
 }
 @keyframes lava-a { 0% { --lava-x1: 12%; --lava-y1: 20%; } 50% { --lava-x1: 48%; --lava-y1: 85%; } 100% { --lava-x1: 88%; --lava-y1: 35%; } }
 @keyframes lava-b { 0% { --lava-x2: 80%; --lava-y2: 80%; } 50% { --lava-x2: 30%; --lava-y2: 15%; } 100% { --lava-x2: 8%; --lava-y2: 70%; } }
@@ -227,10 +229,26 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
    ------------------------------------------------------------------ */
 .tech-label { display: inline-flex; align-items: center; gap: 8px; }
 .tech-label img { flex-shrink: 0; object-fit: contain; opacity: 1; }
+/* Technology glyphs: the drawing is a mask, filled with a slow lava lamp in the technology's brand colours
+   (the same registered --lava-* positions and keyframes as the hero name). */
+.tech-glyph {
+  flex-shrink: 0; display: inline-block; width: 22px; height: 22px;
+  -webkit-mask: var(--g-mask) center / contain no-repeat; mask: var(--g-mask) center / contain no-repeat;
+  background:
+    radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--g1) 0 34%, transparent 78%),
+    radial-gradient(circle at var(--lava-x2) var(--lava-y2), var(--g2) 0 34%, transparent 78%),
+    color-mix(in srgb, var(--g1) 72%, var(--muted-foreground));
+}
+.tech-glyph[data-tech="langchain4j"] { transform: scale(1.2); }
+@media (prefers-reduced-motion: no-preference) {
+  .tech-glyph { animation: lava-a 4.4s ease-in-out infinite alternate, lava-b 5.6s ease-in-out infinite alternate; animation-delay: var(--g-delay, 0s); }
+  .page-hidden .tech-glyph { animation-play-state: paused; }
+}
+@media (forced-colors: active) { .tech-glyph { background: CanvasText; forced-color-adjust: none; } }
 .tags { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0; padding: 0; }
 .tags li { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); }
 .tags .tech-label { gap: 6px; }
-.tags .tech-label img { width: 14px; height: 14px; }
+.tags .tech-label img, .tags .tech-glyph { width: 14px; height: 14px; }
 
 /* ------------------------------------------------------------------
    Engineering focus
@@ -354,7 +372,7 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 .stack-groups dd { margin: 0; }
 .stack-logos { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .stack-logos .tech-label { gap: 12px; font-size: 15px; color: var(--foreground); }
-.stack-logos .tech-label img { width: 22px; height: 22px; }
+.stack-logos .tech-label img, .stack-logos .tech-glyph { width: 22px; height: 22px; }
 /* MySQL's dark-blue mark disappears on the dark surface; lift it there only. */
 :root.dark .tech-label img[src$="/mysql.svg"] { filter: brightness(2.2) saturate(.8); }
 .experience-list > li { padding-block: 0 32px; }
