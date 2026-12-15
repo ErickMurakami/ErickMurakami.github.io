@@ -1,5 +1,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { validatePublication, validateSnapshot } from "./github-sync.mjs";
+import { username } from "./contributions-sync.mjs";
+import { validateContributions, validateCuration } from "../src/lib/contributions.mjs";
 const policy = validatePublication(
   JSON.parse(await readFile("data/publication.json", "utf8")),
 );
@@ -78,3 +80,16 @@ console.log(
 console.log(
   "Articles may be published independently in English or Portuguese.",
 );
+
+const contributions = validateContributions(
+  JSON.parse(await readFile("data/contributions.json", "utf8")),
+  username,
+);
+const curation = validateCuration(
+  JSON.parse(await readFile("data/contributions-curated.json", "utf8")),
+);
+const known = new Set(contributions.contributions.map((c) => c.id));
+for (const id of Object.keys(curation.contributions))
+  if (!known.has(id))
+    console.warn(`Curated contribution ${id} does not match a collected pull request (kept, not shown).`);
+console.log("Open source contributions and curated metadata validated.");

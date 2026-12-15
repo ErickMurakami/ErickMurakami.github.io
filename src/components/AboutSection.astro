@@ -13,6 +13,7 @@ interface Props {
 }
 const { locale, standalone = false, number } = Astro.props;
 const pt = locale === "pt";
+const other = pt ? "en" : "pt";
 const Heading = standalone ? "h1" : "h2";
 const Subheading = standalone ? "h2" : "h3";
 const EntryHeading = standalone ? "h3" : "h4";
@@ -82,13 +83,16 @@ const otherParagraphs = paragraphsByLocale[pt ? "en" : "pt"];
       {experience.map((position) => (
         <li>
           <article>
-            <p class="post-meta">{position.period[locale]}</p>
-            <EntryHeading>{position.role[locale]}</EntryHeading>
+            <LangSized as="p" class="post-meta" reference={position.period[other]}>{position.period[locale]}</LangSized>
+            <LangSized as={EntryHeading} reference={position.role[other]}>{position.role[locale]}</LangSized>
             <p class="experience-company">{position.company}</p>
-            <p class="post-meta">
-              {position.location[locale]}
-              {position.workArrangement && ` · ${position.workArrangement}`}
-            </p>
+            <LangSized
+              as="p"
+              class="post-meta"
+              reference={`${position.location[other]}${position.workArrangement ? ` · ${position.workArrangement}` : ""}`}
+            >
+              {`${position.location[locale]}${position.workArrangement ? ` · ${position.workArrangement}` : ""}`}
+            </LangSized>
             <Details class="experience-more">
               {!standalone && (
                 <summary
@@ -108,8 +112,8 @@ const otherParagraphs = paragraphsByLocale[pt ? "en" : "pt"];
                 </summary>
               )}
               <ul class="experience-details">
-                {position.responsibilities[locale].map((item) => (
-                  <li>{item}</li>
+                {position.responsibilities[locale].map((item, index) => (
+                  <LangSized as="li" reference={position.responsibilities[other][index]}>{item}</LangSized>
                 ))}
               </ul>
               <ul
@@ -131,15 +135,15 @@ const otherParagraphs = paragraphsByLocale[pt ? "en" : "pt"];
     <ol class="experience-list">
       <li>
         <article>
-          <p class="post-meta">{pt ? "1º Java Noroeste Meetup · 14 de dezembro de 2026" : "1st Java Noroeste Meetup · 14 December 2026"}</p>
-          <EntryHeading>{pt ? "Vector Search com Quarkus" : "Vector Search with Quarkus"}</EntryHeading>
+          <LangSized as="p" class="post-meta" reference={pt ? "1st Java Noroeste Meetup · 14 December 2026" : "1º Java Noroeste Meetup · 14 de dezembro de 2026"}>{pt ? "1º Java Noroeste Meetup · 14 de dezembro de 2026" : "1st Java Noroeste Meetup · 14 December 2026"}</LangSized>
+          <LangSized as={EntryHeading} reference={pt ? "Vector Search with Quarkus" : "Vector Search com Quarkus"}>{pt ? "Vector Search com Quarkus" : "Vector Search with Quarkus"}</LangSized>
           <p class="experience-company">{pt ? "Palestrante" : "Speaker"}</p>
         </article>
       </li>
       <li>
         <article>
-          <p class="post-meta">{pt ? "Java Day 2025 · 30 de agosto de 2025" : "Java Day 2025 · 30 August 2025"}</p>
-          <EntryHeading>{pt ? "LangChain4j na prática com Quarkus" : "Practical LangChain4j with Quarkus"}</EntryHeading>
+          <LangSized as="p" class="post-meta" reference={pt ? "Java Day 2025 · 30 August 2025" : "Java Day 2025 · 30 de agosto de 2025"}>{pt ? "Java Day 2025 · 30 de agosto de 2025" : "Java Day 2025 · 30 August 2025"}</LangSized>
+          <LangSized as={EntryHeading} reference={pt ? "Practical LangChain4j with Quarkus" : "LangChain4j na prática com Quarkus"}>{pt ? "LangChain4j na prática com Quarkus" : "Practical LangChain4j with Quarkus"}</LangSized>
           <p class="experience-company">{pt ? "Co-palestrante" : "Co-speaker"}</p>
         </article>
       </li>
