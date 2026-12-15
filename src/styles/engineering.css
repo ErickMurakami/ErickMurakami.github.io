@@ -739,3 +739,14 @@ html:has(.note) { overflow-anchor: none; }
 .contribution-groups .experience-more .contribution-list { margin-top: 20px; }
 .contribution-groups .contribution-title { margin: 4px 0 6px; font-size: 1.125rem; }
 .contribution-groups .contribution { padding-block: 20px; }
+
+/* Anything collapsed slides open and closed. The browser animates the height of the hidden content;
+   without support, or with reduced motion, it simply appears. */
+@media (prefers-reduced-motion: no-preference) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0; overflow: clip;
+    transition: block-size var(--dur-base) var(--ease), content-visibility var(--dur-base) var(--ease) allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+}
