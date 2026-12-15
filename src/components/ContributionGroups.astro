@@ -1,0 +1,73 @@
+---
+// One entry per repository, laid out like a position under Professional experience: what it is on the
+// left, an arrow at the far right that opens the pull requests made there.
+import ContributionRow from "./ContributionRow.astro";
+import LangSized from "./LangSized.astro";
+import TechLabel from "./TechLabel.astro";
+import {
+  getAllContributions,
+  groupByRepository,
+  groupTechnologies,
+  otherLocale,
+  summaryLine,
+  text,
+} from "../lib/open-source";
+import type { Locale } from "../lib/open-source";
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const pt = locale === "pt";
+const other = otherLocale(locale);
+const t = text[locale];
+const groups = groupByRepository(getAllContributions(locale));
+const otherGroups = new Map(groupByRepository(getAllContributions(other)).map((group) => [group.repository, group]));
+const counterpart = new Map(getAllContributions(other).map((entry) => [entry.id, entry]));
+const meta = (group: (typeof groups)[number], language: Locale) => {
+  const line = summaryLine(group, language);
+  return `${group.featured ? `${text[language].featured} · ` : ""}${line.total} · ${line.statuses}`;
+};
+---
+
+<ol class="experience-list contribution-groups">
+  {groups.map((group) => {
+    const technologies = groupTechnologies(group);
+    const otherGroup = otherGroups.get(group.repository);
+    return (
+      <li>
+        <article>
+          <LangSized as="p" class="post-meta" reference={otherGroup && meta(otherGroup, other)}>{meta(group, locale)}</LangSized>
+          <h3 class="repo-group-name">{group.repository}</h3>
+          {technologies.length > 0 && (
+            <ul class="tags" aria-label={pt ? "Tecnologias" : "Technologies"}>
+              {technologies.map((name) => (
+                <li>
+                  <TechLabel name={name} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <details class="experience-more">
+            <summary aria-label={`${pt ? "Contribuições em" : "Contributions to"} ${group.repository}`}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ol class="contribution-list">
+              {group.entries.map((entry) => (
+                <ContributionRow
+                  entry={entry}
+                  paired={counterpart.get(entry.id)}
+                  locale={locale}
+                  titleTag="h4"
+                  showRepository={false}
+                  showTechnologies={false}
+                />
+              ))}
+            </ol>
+          </details>
+        </article>
+      </li>
+    );
+  })}
+</ol>

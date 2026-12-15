@@ -1,0 +1,41 @@
+name: Refresh open source contributions
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: portfolio-contributions
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      # The collector and its checks use only Node's standard library, so nothing is installed.
+      - run: node --test tests/contributions-sync.test.mjs
+      - name: Fetch public pull requests
+        run: node scripts/contributions-sync.mjs
+        env:
+          # The built-in token only lifts GitHub's rate limits for public data. It is never exposed to the site.
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: node scripts/validate-content.mjs
+      - name: Commit only when the data changed
+        run: |
+          if ! git diff --quiet -- data/contributions.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add data/contributions.json
+            git commit -m 'chore(portfolio): refresh open source contributions'
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi

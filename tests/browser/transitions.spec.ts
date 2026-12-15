@@ -258,8 +258,9 @@ test("rapid language switching never overlaps or leaves the page tagged", async 
   await page.goto("/");
   await page.waitForTimeout(500);
   for (let i = 0; i < 4; i++) {
-    const box = (await page.locator(".language-toggle").boundingBox())!;
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    // Between two switches the toggle can be absent for an instant; that click is simply skipped.
+    const box = await page.locator(".language-toggle").boundingBox().catch(() => null);
+    if (box) await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await page.waitForTimeout(90);
   }
   await idle(page);

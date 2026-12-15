@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "username": "ErickMurakami",
+  "contributions": [
+    {
+      "id": "quarkusio/quarkus#59326",
+      "repository": "quarkusio/quarkus",
+      "owner": "quarkusio",
+      "repo": "quarkus",
+      "number": 59326,
+      "title": "Improve documentation of QuarkusTest callbacks",
+      "url": "https://github.com/quarkusio/quarkus/pull/59326",
+      "description": "Clarify the execution order of QuarkusTest callbacks and how they differ from JUnit extension callbacks.",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "createdAt": "2026-12-11T13:19:06Z",
+      "updatedAt": "2026-12-15T01:06:07Z",
+      "closedAt": null,
+      "mergedAt": null,
+      "labels": [
+        "area/documentation"
+      ],
+      "stack": [
+        "Quarkus",
+        "Java"
+      ]
+    },
+    {
+      "id": "juniorrondini/Claude-pet#1",
+      "repository": "juniorrondini/Claude-pet",
+      "owner": "juniorrondini",
+      "repo": "Claude-pet",
+      "number": 1,
+      "title": "Add Linux compatibility, new customization features, and animations",
+      "url": "https://github.com/juniorrondini/Claude-pet/pull/1",
+      "description": null,
+      "state": "closed",
+      "draft": false,
+      "merged": true,
+      "createdAt": "2026-11-30T13:12:19Z",
+      "updatedAt": "2026-11-30T13:17:33Z",
+      "closedAt": "2026-11-30T13:17:33Z",
+      "mergedAt": "2026-11-30T13:17:33Z",
+      "labels": [],
+      "stack": [
+        "Rust"
+      ]
+    },
+    {
+      "id": "quarkusclub/book-club#2",
+      "repository": "quarkusclub/book-club",
+      "owner": "quarkusclub",
+      "repo": "book-club",
+      "number": 2,
+      "title": "Adding item 13 to the book club",
+      "url": "https://github.com/quarkusclub/book-club/pull/2",
+      "description": null,
+      "state": "closed",
+      "draft": false,
+      "merged": true,
+      "createdAt": "2026-11-03T13:39:58Z",
+      "updatedAt": "2026-11-03T14:55:02Z",
+      "closedAt": "2026-11-03T14:55:01Z",
+      "mergedAt": "2026-11-03T14:55:01Z",
+      "labels": [],
+      "stack": [
+        "Quarkus",
+        "Java"
+      ]
+    },
+    {
+      "id": "quarkusclub/book-club#1",
+      "repository": "quarkusclub/book-club",
+      "owner": "quarkusclub",
+      "repo": "book-club",
+      "number": 1,
+      "title": "feat: hashcode and tostring from the book effective java",
+      "url": "https://github.com/quarkusclub/book-club/pull/1",
+      "description": null,
+      "state": "closed",
+      "draft": false,
+      "merged": true,
+      "createdAt": "2026-10-03T12:39:13Z",
+      "updatedAt": "2026-10-14T17:39:30Z",
+      "closedAt": "2026-10-14T17:39:30Z",
+      "mergedAt": "2026-10-14T17:39:30Z",
+      "labels": [],
+      "stack": [
+        "Quarkus",
+        "Java"
+      ]
+    }
+  ]
+}

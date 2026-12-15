@@ -295,7 +295,7 @@ html[data-hx-brand]:has(.portfolio-home) .header:not(.name-away) .brand > .brand
 .case-back:hover { color: var(--foreground); }
 /* Page titles open at poster scale (Swiss) and compact into the bar on scroll.
    Article titles are long sentences, so they open at a reading size instead. */
-.case-title { font-size: clamp(2.75rem, 7vw, 6rem); font-weight: 600; line-height: .92; letter-spacing: -.06em; max-width: 100%; overflow-wrap: break-word; hyphens: auto; transition: font-size var(--dur-base) var(--ease), letter-spacing var(--dur-base) var(--ease); }
+.case-title { font-size: clamp(2.75rem, 7vw, 6rem); font-weight: 600; line-height: .92; letter-spacing: -.06em; max-width: 100%; overflow-wrap: break-word; hyphens: manual; transition: font-size var(--dur-base) var(--ease), letter-spacing var(--dur-base) var(--ease); }
 .case-bar-article .case-title { font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 500; line-height: 1.1; letter-spacing: -.04em; max-width: 30ch; }
 .is-compact .case-bar { padding-block: 8px 14px; gap: 2px; }
 .is-compact .case-title, .is-compact .case-bar-article .case-title { font-size: 1.375rem; font-weight: 500; line-height: 1.1; letter-spacing: -.025em; max-width: none; }

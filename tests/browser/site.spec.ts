@@ -111,7 +111,7 @@ test("content works without JavaScript and reduced motion is honored", async ({
     staticPage
       .locator(".project-card")
       .getByRole("link", { name: "Read case study" }),
-  ).toHaveCount(5);
+  ).toHaveCount(6);
   await staticPage
     .getByRole("link", { name: "Econolyze", exact: true })
     .first()

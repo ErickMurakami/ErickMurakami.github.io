@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "contributions": {
+    "quarkusio/quarkus#59326": {
+      "category": "documentation",
+      "technologies": ["Quarkus", "Java"]
+    }
+  }
+}

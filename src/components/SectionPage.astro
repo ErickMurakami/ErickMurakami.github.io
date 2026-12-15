@@ -4,6 +4,7 @@ import TrainingSection from "./TrainingSection.astro";
 import LearningSection from "./LearningSection.astro";
 import Layout from "../layouts/Layout.astro";
 import ProjectGallery from "./ProjectGallery.astro";
+import OpenSource from "./OpenSource.astro";
 import AboutSection from "./AboutSection.astro";
 import ContactSection from "./ContactSection.astro";
 interface Props {
@@ -44,6 +45,7 @@ const projects =
         </p>
       </div>
       <ProjectGallery projects={projects} locale={locale} />
+      <OpenSource locale={locale} />
     </section>
   ) : section === "courses" ? (
     <>

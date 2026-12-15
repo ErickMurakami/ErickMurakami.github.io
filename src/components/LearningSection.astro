@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import LangSized from "./LangSized.astro";
 interface Props {
   locale: "en" | "pt";
   standalone?: boolean;
@@ -21,6 +22,16 @@ const entries = (
     (entry) =>
       entry.data.kind === "education" &&
       entry.data.locale === locale &&
+      !entry.data.draft,
+  )
+).sort((a, b) => a.data.order - b.data.order);
+// The same entry in the other language (matched by order) reserves the space its wording needs.
+const otherEntries = (
+  await getCollection(
+    "learning",
+    (entry) =>
+      entry.data.kind === "education" &&
+      entry.data.locale !== locale &&
       !entry.data.draft,
   )
 ).sort((a, b) => a.data.order - b.data.order);
@@ -54,6 +65,7 @@ const EntryHeading = embedded
   </div>
   <div class="post-list">
     {entries.map((entry) => {
+      const other = otherEntries.find((candidate) => candidate.data.order === entry.data.order)?.data;
       const Container = compact ? "details" : "div";
       const Summary = compact ? "summary" : "div";
       return (
@@ -90,7 +102,7 @@ const EntryHeading = embedded
               </EntryHeading>
             </Summary>
             <div class="education-details">
-              {entry.data.location && <p>{entry.data.location}</p>}
+              {entry.data.location && <LangSized as="p" reference={other?.location}>{entry.data.location}</LangSized>}
               {entry.data.academicFocus && (
                 <div class="education-background education-focus">
                   <span class="small-label">
@@ -99,8 +111,8 @@ const EntryHeading = embedded
                   {(compact && entry.data.summary
                     ? [entry.data.summary]
                     : entry.data.academicFocus
-                  ).map((paragraph) => (
-                    <p class="education-project">{paragraph}</p>
+                  ).map((paragraph, index) => (
+                    <LangSized as="p" class="education-project" reference={(compact && other?.summary ? [other.summary] : other?.academicFocus)?.[index]}>{paragraph}</LangSized>
                   ))}
                 </div>
               )}
@@ -112,8 +124,8 @@ const EntryHeading = embedded
                   {(compact && entry.data.summary
                     ? [entry.data.summary]
                     : entry.data.academicFoundation
-                  ).map((paragraph) => (
-                    <p class="education-project">{paragraph}</p>
+                  ).map((paragraph, index) => (
+                    <LangSized as="p" class="education-project" reference={(compact && other?.summary ? [other.summary] : other?.academicFoundation)?.[index]}>{paragraph}</LangSized>
                   ))}
                 </div>
               )}
@@ -127,7 +139,7 @@ const EntryHeading = embedded
                 </p>
               )}
               {entry.data.finalProject && (
-                <p class="education-project">{entry.data.finalProject}</p>
+                <LangSized as="p" class="education-project" reference={other?.finalProject}>{entry.data.finalProject}</LangSized>
               )}
             </div>
           </Container>

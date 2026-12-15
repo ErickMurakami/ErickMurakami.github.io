@@ -4,6 +4,7 @@
     "Econolyze",
     "Logistic",
     "quarkus-rate-limiter",
+    "quarkus-portfolio-rag-advisor",
     "quarkus-schema-per-tenant",
     "RoastMyTaste"
   ]

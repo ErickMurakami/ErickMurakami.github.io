@@ -1,0 +1,22 @@
+---
+// Reserves the space taken by the same text in the other language, so switching language never moves
+// what sits around it (see `.lang-sized` in engineering.css). Without a reference it renders normally.
+interface Props {
+  as?: string;
+  reference?: string;
+  class?: string;
+  [attribute: string]: unknown;
+}
+const { as: tag = "span", reference, class: className, ...rest } = Astro.props;
+const Tag = tag as "span";
+---
+
+{
+  reference ? (
+    <Tag class:list={["lang-sized", className]} data-ref={reference} {...rest}>
+      <span><slot /></span>
+    </Tag>
+  ) : (
+    <Tag class={className} {...rest}><slot /></Tag>
+  )
+}

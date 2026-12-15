@@ -7,9 +7,11 @@ import TechLabel from "./TechLabel.astro";
 import CircuitField from "./CircuitField.astro";
 import ExpertiseGrid from "./ExpertiseGrid.astro";
 import BlogPreview from "./BlogPreview.astro";
+import OpenSource from "./OpenSource.astro";
 import ChapterBar from "./ChapterBar.astro";
 import Layout from "../layouts/Layout.astro";
 import { getPublishedPosts } from "../lib/blog";
+import { getAllContributions } from "../lib/open-source";
 import { experience } from "../data/experience";
 interface Props {
   locale: "en" | "pt";
@@ -26,7 +28,8 @@ const introEn =
   "Java backend engineer building multi-tenant platforms. At Genesys Software I led the move from a single shared schema to schema-per-tenant isolation.";
 const stack = ["Java", "Quarkus", "Spring Boot", "PostgreSQL", "Docker", "LangChain4j"];
 // Chapter numbers follow the sections actually rendered (Writing is conditional).
-const chapterNumbers = ["focus", "projects", ...(posts.length ? ["writing"] : []), "about", "contact"];
+const hasContributions = getAllContributions(locale).length > 0;
+const chapterNumbers = ["focus", "projects", ...(hasContributions ? ["opensource"] : []), ...(posts.length ? ["writing"] : []), "about", "contact"];
 const number = (key: string) => String(chapterNumbers.indexOf(key) + 1).padStart(2, "0");
 const projectsLede = pt
   ? "O que fiz em cada projeto, como funciona e o que ainda pode melhorar."
@@ -137,6 +140,7 @@ const projectsLede = pt
       </div>
     </div>
   </section>
+  <OpenSource locale={locale} variant="home" number={number("opensource")} />
   <BlogPreview posts={posts} locale={locale} number={number("writing")} />
   <div class="home-band home-band-about">
     <ChapterBar

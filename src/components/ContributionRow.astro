@@ -1,0 +1,74 @@
+---
+import TechLabel from "./TechLabel.astro";
+import LangSized from "./LangSized.astro";
+import { summarise } from "../lib/contributions.mjs";
+import { categoryLabel, dateLine, otherLocale, text } from "../lib/open-source";
+import type { Entry, Locale } from "../lib/open-source";
+interface Props {
+  entry: Entry;
+  /** The same contribution built for the other language, used to reserve its space. */
+  paired?: Entry;
+  locale: Locale;
+  /** Heading element for the title, so the document outline stays in order. */
+  titleTag: "h3" | "h4" | "h5";
+  /** The repository is shown in the row unless a heading above already names it. */
+  showRepository?: boolean;
+  /** Technologies are listed on the repository above when the row sits inside a group. */
+  showTechnologies?: boolean;
+}
+const { entry, paired, locale, titleTag: Title, showRepository = true, showTechnologies = true } = Astro.props;
+const pt = locale === "pt";
+const t = text[locale];
+const other = otherLocale(locale);
+/** The curated description if there is one; otherwise a short excerpt of the pull request itself. */
+const describe = (item: Entry) =>
+  item.curated ?? (item.description ? { text: summarise(item.description, 200) ?? "" } : null);
+const own = describe(entry);
+const pairedDescription = paired && describe(paired);
+const meta = entry.category || showRepository;
+---
+
+<li class="contribution" data-status={entry.status}>
+  <div class="contribution-main">
+    {meta && (
+      <p class="contribution-meta">
+        {showRepository && <span class="contribution-repo">{entry.repository}</span>}
+        {showRepository && entry.category && " · "}
+        {entry.category && (
+          <LangSized reference={categoryLabel(entry, other)}>{categoryLabel(entry, locale)}</LangSized>
+        )}
+      </p>
+    )}
+    <Title class="contribution-title">
+      <a href={entry.url} target="_blank" rel="noopener noreferrer">
+        {entry.title}<span aria-hidden="true"> ↗</span>
+      </a>
+    </Title>
+    {own && own.text && (
+      <LangSized
+        as="p"
+        class="contribution-description"
+        lang={own.lang}
+        reference={pairedDescription && pairedDescription.text !== own.text ? pairedDescription.text : undefined}
+      >
+        {own.text}
+      </LangSized>
+    )}
+    {showTechnologies && entry.technologies.length > 0 && (
+      <ul class="tags" aria-label={pt ? "Tecnologias" : "Technologies"}>
+        {entry.technologies.map((name) => (
+          <li>
+            <TechLabel name={name} />
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+  <p class="contribution-status">
+    <span class="status-label">
+      <span class="status-dot" aria-hidden="true"></span>
+      <LangSized reference={text[other].status[entry.status]}>{t.status[entry.status]}</LangSized>
+    </span>
+    <LangSized class="status-date" reference={dateLine(entry, other)}>{dateLine(entry, locale)}</LangSized>
+  </p>
+</li>

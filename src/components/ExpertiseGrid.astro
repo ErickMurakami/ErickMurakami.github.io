@@ -2,9 +2,10 @@
 interface Props {
   locale: "en" | "pt";
 }
-const pt = Astro.props.locale === "pt";
-const cards = pt
-  ? [
+import LangSized from "./LangSized.astro";
+const locale = Astro.props.locale;
+const cardsByLocale = {
+  pt: [
       {
         title: "Plataformas multi-tenant",
         label: "Experiência profissional",
@@ -25,8 +26,8 @@ const cards = pt
         label: "Projetos pessoais e Java Day 2025",
         text: "Agentes, tool calling e respostas estruturadas com LangChain4j, Spring AI e Quarkus. Co-palestrante de “LangChain4j na prática com Quarkus” no Java Day 2025.",
       },
-    ]
-  : [
+  ],
+  en: [
       {
         title: "Multi-tenant platforms",
         label: "Professional experience",
@@ -47,7 +48,11 @@ const cards = pt
         label: "Personal projects and Java Day 2025",
         text: "Agents, tool calling and structured output with LangChain4j, Spring AI and Quarkus. Co-presented “Practical LangChain4j with Quarkus” at Java Day 2025.",
       },
-    ];
+  ],
+};
+const cards = cardsByLocale[locale];
+// The same cards in the other language reserve the space their wording needs.
+const otherCards = cardsByLocale[locale === "pt" ? "en" : "pt"];
 ---
 
 <div class="expertise">
@@ -55,9 +60,9 @@ const cards = pt
     {cards.map((card, index) => (
       <article class="expertise-card">
         <span class="expertise-no" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-        <h3>{card.title}</h3>
-        <p>{card.text}</p>
-        <p class="expertise-label">{card.label}</p>
+        <LangSized as="h3" reference={otherCards[index].title}>{card.title}</LangSized>
+        <LangSized as="p" reference={otherCards[index].text}>{card.text}</LangSized>
+        <LangSized as="p" class="expertise-label" reference={otherCards[index].label}>{card.label}</LangSized>
       </article>
     ))}
   </div>

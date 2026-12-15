@@ -2,6 +2,8 @@
 import type { CollectionEntry } from "astro:content";
 import { readingTime } from "../lib/reading-time.mjs";
 import ChapterBar from "./ChapterBar.astro";
+import LangSized from "./LangSized.astro";
+import { getPublishedPosts } from "../lib/blog";
 interface Props {
   posts: (CollectionEntry<"notes"> | CollectionEntry<"notesPt">)[];
   locale: "en" | "pt";
@@ -10,6 +12,12 @@ interface Props {
 const { posts, locale, number = "03" } = Astro.props;
 const pt = locale === "pt";
 const home = pt ? "/pt/" : "/";
+// The same articles in the other language reserve the space their wording needs.
+const otherPosts = new Map((await getPublishedPosts(pt ? "en" : "pt")).map((entry) => [entry.id, entry]));
+const shortDate = (date: Date, language: "en" | "pt") =>
+  date.toLocaleDateString(language === "pt" ? "pt-BR" : "en-GB", { timeZone: "UTC", day: "2-digit", month: "short", year: "numeric" });
+const minutes = (body: string | undefined, language: "en" | "pt") =>
+  `${readingTime(body ?? "").minutes} ${language === "pt" ? "min de leitura" : "min read"}`;
 ---
 
 {posts.length > 0 && (
@@ -31,24 +39,25 @@ const home = pt ? "/pt/" : "/";
         {posts.slice(0, 3).map((post) => (
           <li class="post-item">
             <div>
-              <p class="post-meta">
-                <time datetime={post.data.date.toISOString()}>
-                {post.data.date.toLocaleDateString(pt ? "pt-BR" : "en-GB", {
-                  timeZone: "UTC",
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                })}
-              </time> · {post.data.category}
-              </p>
-              <h3>
+              <LangSized
+                as="p"
+                class="post-meta"
+                reference={otherPosts.has(post.id) ? `${shortDate(post.data.date, pt ? "en" : "pt")} · ${otherPosts.get(post.id)?.data.category}` : undefined}
+              >
+                <time datetime={post.data.date.toISOString()}>{shortDate(post.data.date, locale)}</time> · {post.data.category}
+              </LangSized>
+              <LangSized as="h3" reference={otherPosts.get(post.id)?.data.title}>
                 <a href={`${home}blog/${post.id}/`}>{post.data.title}</a>
-              </h3>
-              <p>{post.data.description}</p>
+              </LangSized>
+              <LangSized as="p" reference={otherPosts.get(post.id)?.data.description}>{post.data.description}</LangSized>
             </div>
-            <p class="post-meta post-aside">
-              {readingTime(post.body).minutes} {pt ? "min de leitura" : "min read"}
-            </p>
+            <LangSized
+              as="p"
+              class="post-meta post-aside"
+              reference={otherPosts.has(post.id) ? minutes(otherPosts.get(post.id)!.body, pt ? "en" : "pt") : undefined}
+            >
+              {minutes(post.body, locale)}
+            </LangSized>
           </li>
         ))}
       </ol>
