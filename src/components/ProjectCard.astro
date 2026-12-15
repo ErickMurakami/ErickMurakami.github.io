@@ -1,5 +1,6 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
+import LangSized from "./LangSized.astro";
 import TechLabel from "./TechLabel.astro";
 import Icon from "./Icon.astro";
 import { inlineCode, problemStatement } from "../lib/case-study";
@@ -12,6 +13,9 @@ const {
   project: { id, data: p, body },
 } = Astro.props;
 const pt = Astro.props.locale === "pt";
+// The same case study in the other language reserves the space its wording needs.
+const otherEntry = (await getCollection(pt ? "projects" : "projectsPt")).find((entry) => entry.id === id);
+const otherProblem = otherEntry && problemStatement(otherEntry.body);
 const projectPath = `${pt ? "/pt" : ""}/projects/${id}/`;
 const problem = problemStatement(body);
 const minutes = readingTime(body).minutes;
@@ -23,18 +27,24 @@ const minutes = readingTime(body).minutes;
     <h3>
       <a class="project-title-link" href={projectPath}>{p.title}</a>
     </h3>
-    <p class="project-focus">{p.focus}</p>
+    <LangSized as="p" class="project-focus" reference={otherEntry?.data.focus}>{p.focus}</LangSized>
   </div>
-  <p class="project-time">{minutes} {pt ? "min de leitura" : "min read"}</p>
+  <LangSized
+    as="p"
+    class="project-time"
+    reference={otherEntry ? `${readingTime(otherEntry.body).minutes} ${pt ? "min read" : "min de leitura"}` : undefined}
+  >
+    {`${minutes} ${pt ? "min de leitura" : "min read"}`}
+  </LangSized>
   <div class="project-body">
     {problem && (
       <p class="project-problem">
         <span class="meta-label">{pt ? "Problema" : "Problem"}</span>
-        <span>
+        <LangSized reference={otherProblem ? `“${otherProblem}”` : undefined}>
           {inlineCode(problem).map((part) =>
             part.code ? <code>{part.value}</code> : part.value,
           )}
-        </span>
+        </LangSized>
       </p>
     )}
     <div class="project-foot">

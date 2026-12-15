@@ -12,6 +12,7 @@ import "@fontsource/inter/latin-700.css";
 import interRegular from "@fontsource/inter/files/inter-latin-400-normal.woff2?url";
 import interMedium from "@fontsource/inter/files/inter-latin-500-normal.woff2?url";
 import Icon from "../components/Icon.astro";
+import LangSized from "../components/LangSized.astro";
 import ImageViewer from "../components/ImageViewer.astro";
 import Footer from "../components/Footer.astro";
 import { getPublishedCertifications } from "../lib/certifications";
@@ -47,6 +48,8 @@ interface Props {
   articleTitle?: string;
   /** Listing pages (Projects, Articles): title in the sticky bar, no back link. */
   pageTitle?: string;
+  /** The same title in the other language, reserved so the bar does not change size on a language switch. */
+  titleReference?: string;
   /** Design previews: kept out of search results and the sitemap. */
   noindex?: boolean;
   /** Homepage scroll effect; "roll" (camera roll) is the default, "none" disables it. */
@@ -61,6 +64,7 @@ const {
   projectTitle,
   articleTitle,
   pageTitle,
+  titleReference,
   noindex = false,
   scrollEffect = "roll",
   reveal = "curtain",
@@ -87,6 +91,11 @@ const links = [
 ];
 if (posts.length)
   links.splice(1, 0, [sectionLink("blog"), localized("Writing", "Artigos")]);
+// Each menu label reserves the width of its other-language wording, so the menu never shifts on a switch.
+const otherLanguageLabel: Record<string, string> = {
+  Projects: "Projetos", Projetos: "Projects", Writing: "Artigos", Artigos: "Writing",
+  About: "Sobre", Sobre: "About", Contact: "Contato", Contato: "Contact", Articles: "Artigos",
+};
 ---
 
 <!doctype html>
@@ -205,7 +214,7 @@ if (posts.length)
                     : undefined
               }
             >
-              {label}
+              <LangSized reference={otherLanguageLabel[label]}>{label}</LangSized>
             </a>
           ))}
         </nav>
@@ -251,7 +260,7 @@ if (posts.length)
               ? localized("← All articles", "← Todos os artigos")
               : localized("← All projects", "← Todos os projetos")}
           </a>
-          <h1 class="case-title">{projectTitle || articleTitle}</h1>
+          <LangSized as="h1" class="case-title" reference={titleReference}>{projectTitle || articleTitle}</LangSized>
         </div>
       )}
       <span class="scroll-progress" aria-hidden="true"></span>
@@ -271,7 +280,7 @@ if (posts.length)
         // page content: inside the shared header they stalled page transitions.
         <div class="listing-bar" data-listing-bar>
           <div class="shell case-bar">
-            <h1 class="case-title">{pageTitle}</h1>
+            <LangSized as="h1" class="case-title" reference={otherLanguageLabel[pageTitle]}>{pageTitle}</LangSized>
           </div>
         </div>
       )}

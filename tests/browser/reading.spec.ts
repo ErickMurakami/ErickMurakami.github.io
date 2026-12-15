@@ -11,7 +11,7 @@ test("project index quotes each case study's own problem statement", async ({ pa
     const source = readFileSync(`src/content/${folder}/econolyze.md`, "utf8").replace(/\s+/g, " ");
     expect(text.length).toBeGreaterThan(20);
     expect(source).toContain(text);
-    await expect(page.locator(".project-problem")).toHaveCount(5);
+    await expect(page.locator(".project-problem")).toHaveCount(6);
   }
 });
 

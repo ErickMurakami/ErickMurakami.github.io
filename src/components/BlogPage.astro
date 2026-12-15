@@ -4,6 +4,8 @@ import { render } from "astro:content";
 import Layout from "../layouts/Layout.astro";
 import ArticleImages from "./ArticleImages.astro";
 import TableOfContents from "./TableOfContents.astro";
+import LangSized from "./LangSized.astro";
+import { getPublishedPosts } from "../lib/blog";
 import { readingTime } from "../lib/reading-time.mjs";
 interface Props {
   posts: (CollectionEntry<"notes"> | CollectionEntry<"notesPt">)[];
@@ -19,6 +21,11 @@ const estimate = post ? readingTime(post.body).minutes : 1;
 const listingDescription = pt
   ? "Artigos de Erick Murakami sobre desenvolvimento de software."
   : "Articles by Erick Murakami about software development.";
+// The same article in the other language, when it exists, reserves the space its wording needs.
+const otherPosts = new Map((await getPublishedPosts(pt ? "en" : "pt")).map((entry) => [entry.id, entry]));
+const otherDate = (date: Date) =>
+  date.toLocaleDateString(pt ? "en-GB" : "pt-BR", { timeZone: "UTC", day: "2-digit", month: "short", year: "numeric" });
+const otherMinutes = (body = "") => `${readingTime(body).minutes} ${pt ? "min read" : "min de leitura"}`;
 const formatDate = (date: Date, long = false) =>
   date.toLocaleDateString(pt ? "pt-BR" : "en-GB", {
     timeZone: "UTC",
@@ -31,6 +38,7 @@ const formatDate = (date: Date, long = false) =>
 <Layout
   title={post?.data.title ?? "Blog"}
   articleTitle={post?.data.title}
+  titleReference={post ? otherPosts.get(post.id)?.data.title : undefined}
   pageTitle={post ? undefined : pt ? "Artigos" : "Articles"}
   socialImage={post?.data.socialImage}
   description={post?.data.description ?? listingDescription}
@@ -45,7 +53,7 @@ const formatDate = (date: Date, long = false) =>
             <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, true)}</time>
             <span class="reading-time"> · {estimate} {pt ? "min de leitura" : "min read"}</span>
           </p>
-          <p class="intro">{post.data.description}</p>
+          <LangSized as="p" class="intro" reference={otherPosts.get(post.id)?.data.description}>{post.data.description}</LangSized>
         </header>
         {Content && <Content />}
       </article>
@@ -56,17 +64,21 @@ const formatDate = (date: Date, long = false) =>
         {posts.map((entry) => (
           <li class="post-item">
             <div>
-              <p class="post-meta">
+              <LangSized as="p" class="post-meta" reference={otherPosts.has(entry.id) ? `${otherDate(entry.data.date)} · ${otherPosts.get(entry.id)?.data.category}` : undefined}>
                 <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time> · {entry.data.category}
-              </p>
-              <h2>
+              </LangSized>
+              <LangSized as="h2" reference={otherPosts.get(entry.id)?.data.title}>
                 <a href={`${home}blog/${entry.id}/`}>{entry.data.title}</a>
-              </h2>
-              <p>{entry.data.description}</p>
+              </LangSized>
+              <LangSized as="p" reference={otherPosts.get(entry.id)?.data.description}>{entry.data.description}</LangSized>
             </div>
-            <p class="post-meta post-aside">
-              {readingTime(entry.body).minutes} {pt ? "min de leitura" : "min read"}
-            </p>
+            <LangSized
+              as="p"
+              class="post-meta post-aside"
+              reference={otherPosts.has(entry.id) ? otherMinutes(otherPosts.get(entry.id)?.body) : undefined}
+            >
+              {`${readingTime(entry.body).minutes} ${pt ? "min de leitura" : "min read"}`}
+            </LangSized>
           </li>
         ))}
       </ol>

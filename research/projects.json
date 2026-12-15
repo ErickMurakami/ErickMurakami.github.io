@@ -64,5 +64,24 @@
     "branch": "main",
     "revision": "917bcfc",
     "public": true
+  },
+  {
+    "name": "quarkus-portfolio-rag-advisor",
+    "url": "https://github.com/ErickMurakami/quarkus-portfolio-rag-advisor",
+    "description": "AI-powered developer portfolio advisor using Java, Quarkus, RAG and pgvector-based semantic search.",
+    "language": "Java",
+    "topics": [
+      "ai",
+      "java",
+      "langchain4j",
+      "pgvector",
+      "quarkus",
+      "rag",
+      "vector-search"
+    ],
+    "updatedAt": "2026-12-14T20:53:32Z",
+    "branch": "main",
+    "revision": "73640ca",
+    "public": true
   }
 ]
