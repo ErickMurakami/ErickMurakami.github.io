@@ -11,13 +11,13 @@
       "title": "Improve documentation of QuarkusTest callbacks",
       "url": "https://github.com/quarkusio/quarkus/pull/59326",
       "description": "Clarify the execution order of QuarkusTest callbacks and how they differ from JUnit extension callbacks.",
-      "state": "open",
+      "state": "closed",
       "draft": false,
-      "merged": false,
+      "merged": true,
       "createdAt": "2026-12-11T13:19:06Z",
-      "updatedAt": "2026-12-15T01:06:07Z",
-      "closedAt": null,
-      "mergedAt": null,
+      "updatedAt": "2026-12-16T16:23:33Z",
+      "closedAt": "2026-12-16T16:22:40Z",
+      "mergedAt": "2026-12-16T16:22:40Z",
       "labels": [
         "area/documentation"
       ],
