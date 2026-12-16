@@ -16,17 +16,22 @@ jobs:
       contents: read
       actions: read
     steps:
-      # The full verify gate already ran on this exact commit (Validate portfolio), and the browser
-      # suite ran on the pull request. Publishing only builds, so require that gate to have passed
-      # instead of repeating the whole suite here.
-      - name: Require a passing validation for this commit
+      # Every published commit is validated. If Validate portfolio already passed for this exact commit
+      # (a push or a manual run), reuse it. Commits made by automation, such as the daily contributions
+      # refresh, are pushed with the workflow token, which GitHub does not use to trigger other
+      # workflows, so they have no earlier run: those are validated here instead of failing.
+      - name: Look for an earlier validation of this commit
+        id: gate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow validate.yml --commit "$GITHUB_SHA" --event push --json conclusion --jq '[.[] | select(.conclusion == "success")] | length')
-          if [ "$passed" -lt 1 ]; then
-            echo "::error::No successful Validate portfolio run for $GITHUB_SHA. Wait for it to pass, then run this workflow again."
-            exit 1
+          passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow validate.yml --commit "$GITHUB_SHA" --limit 50 --json conclusion,event --jq '[.[] | select(.conclusion == "success" and (.event == "push" or .event == "workflow_dispatch"))] | length')
+          if [ "$passed" -ge 1 ]; then
+            echo "validated=true" >> "$GITHUB_OUTPUT"
+            echo "Validate portfolio already passed for $GITHUB_SHA."
+          else
+            echo "validated=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No earlier validation of $GITHUB_SHA (an automated commit does not trigger one). Validating it here."
           fi
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -34,6 +39,9 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      - name: Validate this commit
+        if: steps.gate.outputs.validated != 'true'
+        run: npm run verify
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
