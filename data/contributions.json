@@ -3,6 +3,32 @@
   "username": "ErickMurakami",
   "contributions": [
     {
+      "id": "quarkusio/quarkus#59526",
+      "repository": "quarkusio/quarkus",
+      "owner": "quarkusio",
+      "repo": "quarkus",
+      "number": 59526,
+      "title": "Add LogRecordAssertions helper for asserting log pattern and parameters",
+      "url": "https://github.com/quarkusio/quarkus/pull/59526",
+      "description": "Fixes #54749",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "createdAt": "2026-12-20T04:28:25Z",
+      "updatedAt": "2026-12-20T04:28:49Z",
+      "closedAt": null,
+      "mergedAt": null,
+      "labels": [
+        "area/arc",
+        "area/documentation",
+        "area/testing"
+      ],
+      "stack": [
+        "Quarkus",
+        "Java"
+      ]
+    },
+    {
       "id": "quarkusio/quarkus#59326",
       "repository": "quarkusio/quarkus",
       "owner": "quarkusio",
