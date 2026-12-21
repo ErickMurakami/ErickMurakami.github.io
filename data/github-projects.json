@@ -38,6 +38,23 @@
       "updatedAt": "2026-11-10T20:36:51Z"
     },
     {
+      "name": "quarkus-portfolio-rag-advisor",
+      "description": "AI-powered developer portfolio advisor using Java, Quarkus, RAG and pgvector-based semantic search.",
+      "url": "https://github.com/ErickMurakami/quarkus-portfolio-rag-advisor",
+      "language": "Java",
+      "topics": [
+        "ai",
+        "java",
+        "langchain4j",
+        "pgvector",
+        "portfolio",
+        "quarkus",
+        "rag",
+        "vector-search"
+      ],
+      "updatedAt": "2026-12-15T17:03:19Z"
+    },
+    {
       "name": "quarkus-rate-limiter",
       "description": "Distributed rate limiter built with Java, Quarkus, and Redis, featuring Fixed/Sliding Window algorithms, atomic Lua scripts, and OpenTelemetry.",
       "url": "https://github.com/ErickMurakami/quarkus-rate-limiter",
