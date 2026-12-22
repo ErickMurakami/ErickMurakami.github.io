@@ -5,7 +5,8 @@ date: 2026-11-23
 category: "Arquitetura de banco de dados"
 draft: false
 localOnly: false
-socialImage: "/articles/schema-per-tenant/social-cover.png"
+socialImage: "/articles/schema-per-tenant/social-card-pt.png"
+socialImageAlt: "Card do artigo: Shared Schema vs. Schema-per-Tenant: Como Escolher a Estratégia de Multitenancy. Linhas compartilhadas com tenant_id comparadas a um schema para cada tenant."
 ---
 
 [Read in English](/blog/shared-schema-vs-schema-per-tenant/).

@@ -16,7 +16,9 @@ const noteSchema = z.object({
   category: z.string(),
   draft: z.boolean().default(false),
   localOnly: z.boolean().default(false),
-  socialImage: z.string().startsWith("/").optional(),
+  // 1200x630 PNG under public/; pages without one use the generic site image.
+  socialImage: z.string().regex(/^\/.+\.png$/, "Use a root-relative PNG path").optional(),
+  socialImageAlt: z.string().min(1).optional(),
 });
 const certificationSchema = z
   .object({

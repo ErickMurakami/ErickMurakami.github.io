@@ -25,6 +25,25 @@ draft: true
 
 Escreva abaixo do segundo `---`. Use `##` para os títulos das seções: o título principal já vem do campo `title`. Blocos de código, listas, tabelas e links usam Markdown normal. Para destacar código Java, abra o bloco com três crases seguidas de `java`.
 
+## Imagem para redes sociais
+
+Cada artigo pode ter sua própria imagem no LinkedIn e no X. Adicione ao cabeçalho, em cada idioma:
+
+```yaml
+socialImage: "/articles/meu-artigo/social-card-pt.png"
+socialImageAlt: "Descrição curta da imagem."
+```
+
+Depois gere os cards, que usam o `title` e a `category` do artigo:
+
+```bash
+npm run social:article -- meu-artigo
+```
+
+O comando recebe o nome do arquivo, sem `.md`, e grava os idiomas existentes em `public/`. A ilustração ao lado do título é opcional e fica em `motifs`, no script `scripts/generate-article-social-images.mjs`. Para usar uma imagem própria, coloque um PNG de 1200×630 no caminho indicado e não execute o comando.
+
+Sem `socialImage`, a página usa `/social.png` ou `/social-pt.png`. O `npm run validate:site` falha se a imagem não existir ou não for um PNG de 1200×630.
+
 ## Revisar e publicar
 
 1. Escreva com `draft: true` enquanto o artigo estiver em preparação.

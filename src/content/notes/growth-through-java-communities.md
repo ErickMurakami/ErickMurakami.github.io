@@ -5,6 +5,8 @@ date: 2026-12-01
 category: "Community"
 draft: false
 localOnly: false
+socialImage: "/articles/java-communities/social-card-en.png"
+socialImageAlt: "Article card: Beyond the Code: How Java Communities Are Shaping Me as a Software Engineer. Java Noroeste and Quarkus Club linked together."
 ---
 
 [Leia em português](/pt/blog/growth-through-java-communities/).

@@ -241,16 +241,4 @@ s.line(64,1250,1016,1250)
 s.text(64,1297,'ERICK MURAKAMI  /  MULTITENANCY',20,color=s.muted)
 s.save(CAROUSEL/'table-comparison-dark.svg',True)
 
-# SOCIAL COVER
-s=SVG(1200,630,'Shared Schema vs. Schema-per-Tenant','Architecture, isolation and operational trade-offs. Shared rows compared with separate tenant namespaces.')
-s.brand('ERICK MURAKAMI / ENGINEERING')
-s.text(64,210,['Shared Schema vs.','Schema-per-Tenant'],61,weight=600,leading=1.15)
-s.text(64,388,['Architecture, isolation and','operational trade-offs'],32,color=s.muted,leading=1.35)
-# compact architectural motif separated from headline
-s.rect(865,171,270,133)
-s.text(883,207,'shared customers',23,mono=True)
-s.text(883,251,['a   b   a   b'],28,color=s.blue,mono=True)
-schema(s,865,336,270,'tenant_a',('customers',),23)
-s.text(64,566,'ROW SCOPING  /  TENANT CONTEXT  /  DATA LIFECYCLE',22,color=s.blue)
-s.save(ARTICLE/'social-cover.svg',True)
-print('Generated four dark diagrams, five carousel PNG/SVG pairs, comparison PNG/SVG and social cover PNG/SVG.')
+print('Generated four dark diagrams, five carousel PNG/SVG pairs and comparison PNG/SVG.')

@@ -5,6 +5,8 @@ date: 2026-12-22
 category: "Segurança"
 draft: false
 localOnly: false
+socialImage: "/articles/oidc-authorisation/social-card-pt.png"
+socialImageAlt: "Card do artigo: Delegue a Autenticação, Controle a Autorização. O provedor OIDC responde quem é o usuário; o seu banco responde o que ele pode fazer."
 ---
 
 [Read in English](/blog/delegate-authentication-own-authorisation/).

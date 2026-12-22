@@ -46,6 +46,17 @@ for (const [file, nodes] of documents) {
     origin,
     `Open Graph image origin: ${file}`,
   );
+  const image = await readFile(
+    join(root, decodeURIComponent(new URL(imageUrl).pathname)),
+  ).catch(() => null);
+  assert.ok(image, `Missing Open Graph image ${imageUrl} in ${file}`);
+  // The PNG header stores the width and height that the page declares.
+  assert.equal(
+    image.toString("latin1", 1, 4) === "PNG" &&
+      `${image.readUInt32BE(16)}x${image.readUInt32BE(20)}`,
+    "1200x630",
+    `Open Graph image must be a 1200x630 PNG: ${imageUrl} in ${file}`,
+  );
   assert.equal(
     nodes.filter((n) => n.tagName === "h1").length,
     1,

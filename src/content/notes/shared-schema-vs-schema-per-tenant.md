@@ -5,7 +5,8 @@ date: 2026-11-23
 category: "Database architecture"
 draft: false
 localOnly: false
-socialImage: "/articles/schema-per-tenant/social-cover.png"
+socialImage: "/articles/schema-per-tenant/social-card-en.png"
+socialImageAlt: "Article card: Shared Schema vs. Schema-per-Tenant: Choosing the Right Multitenancy Strategy. Shared rows with a tenant_id compared with one schema for each tenant."
 ---
 
 [Leia em português](/pt/blog/shared-schema-vs-schema-per-tenant/).
