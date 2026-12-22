@@ -1,5 +1,6 @@
 // Source: professional-experience sections of the owner-supplied PT/EN PDFs in public/resume.
-// Genesys Payment is the freelance project both resumes list under Projects; it is built in Kotlin, not Java.
+// Genesys Payment, the freelance project both resumes list under Projects, is the app; Genesys Fibra is the company.
+// It is built in Kotlin, not Java.
 // Location and work arrangement are null where they are not specified; null values are never rendered.
 interface Experience {
   company: string;
@@ -44,24 +45,24 @@ export const experience: Experience[] = [
     ],
   },
   {
-    company: "Genesys Payment",
+    company: "Genesys Fibra",
     location: null,
     role: {
-      en: "Technical Owner and Primary Maintainer",
-      pt: "Responsável Técnico e Principal Mantenedor",
+      en: "Software Engineer",
+      pt: "Engenheiro de Software",
     },
     period: { en: "January 2026 — Present", pt: "Janeiro de 2026 — Atual" },
     workArrangement: "Freelance",
     responsibilities: {
       en: [
-        "Led the end-to-end migration of a production payment application from .NET MAUI to Kotlin Multiplatform, redesigning its architecture.",
+        "Led the end-to-end migration of Genesys Payment, a production payment application, from .NET MAUI to Kotlin Multiplatform, redesigning its architecture.",
         "Integrated the Getnet SDK and built the card and Pix payment flows, covering transaction lifecycles, gateway communication, error states and recovery scenarios.",
-        "Own technical delivery and maintain the application in production, from issue resolution to long-term evolution.",
+        "Technical owner and primary maintainer of the application in production, from issue resolution to long-term evolution.",
       ],
       pt: [
-        "Liderança na migração de ponta a ponta de um aplicativo de pagamentos em produção, de .NET MAUI para Kotlin Multiplatform, com reformulação da arquitetura.",
+        "Liderança na migração de ponta a ponta do Genesys Payment, um aplicativo de pagamentos em produção, de .NET MAUI para Kotlin Multiplatform, com reformulação da arquitetura.",
         "Integração do SDK da Getnet e implementação dos fluxos de pagamento com cartão e Pix: ciclo de vida das transações, comunicação com o gateway, estados de erro e cenários de recuperação.",
-        "Responsabilidade técnica pela entrega e manutenção do aplicativo em produção, da resolução de problemas à evolução de longo prazo.",
+        "Responsável técnico e principal mantenedor do aplicativo em produção, da resolução de problemas à evolução de longo prazo.",
       ],
     },
     technologies: ["Kotlin Multiplatform", "Getnet SDK"],

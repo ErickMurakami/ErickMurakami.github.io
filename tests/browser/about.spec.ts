@@ -76,7 +76,9 @@ for (const prefix of ["", "/pt"]) {
     );
     await expect(brasilRural).not.toContainText(/implementation and delivery|implementação e entrega/);
     // The payment work is freelance and built in Kotlin, never presented as Java.
-    const payment = page.locator("#experience article").filter({ hasText: "Genesys Payment" });
+    const payment = page.locator("#experience article").filter({ hasText: "Genesys Fibra" });
+    await expect(payment).toContainText("Genesys Payment");
+    await expect(payment.getByRole("heading").first()).toHaveText(prefix ? "Engenheiro de Software" : "Software Engineer");
     await expect(payment).toContainText("Freelance");
     await expect(payment.locator(".tags")).toContainText("Kotlin Multiplatform");
     await expect(payment).not.toContainText("Java");
