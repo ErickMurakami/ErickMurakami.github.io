@@ -10,7 +10,7 @@ for (const prefix of ["", "/pt"]) {
       1,
     );
     await expect(about.locator("#courses")).toContainText("FATEC Rio Preto");
-    await expect(about.locator("#experience article")).toHaveCount(2);
+    await expect(about.locator("#experience article")).toHaveCount(3);
     const fatecPreview = about.locator("#courses .education-more").first();
     await expect(fatecPreview.locator(".education-focus")).not.toBeVisible();
     await fatecPreview.locator("summary").focus();
@@ -61,7 +61,7 @@ for (const prefix of ["", "/pt"]) {
       page.locator("#experience .experience-details").first(),
     ).toBeVisible();
     await expect(page.locator("#about")).toContainText(
-      prefix ? "Inglês C2" : "English C2",
+      prefix ? "Inglês fluente (C2, avaliado pela EF)" : "Fluent English (C2, assessed by EF)",
     );
     await expect(page.locator("#courses")).toContainText(
       prefix
@@ -69,6 +69,11 @@ for (const prefix of ["", "/pt"]) {
         : "Technology Degree in Business Informatics",
     );
     await expect(page.locator("#experience")).not.toContainText("Econolyze");
+    // The payment work is freelance and built in Kotlin, never presented as Java.
+    const payment = page.locator("#experience article").filter({ hasText: "Genesys Payment" });
+    await expect(payment).toContainText("Freelance");
+    await expect(payment.locator(".tags")).toContainText("Kotlin Multiplatform");
+    await expect(payment).not.toContainText("Java");
     const education = page.locator("#courses .education-entry");
     await expect(education).toHaveCount(2);
     await expect(education.first()).toContainText("FATEC Rio Preto");
@@ -129,7 +134,7 @@ for (const prefix of ["", "/pt"]) {
     await expect(page.locator("#training")).toHaveCount(0);
     await page.locator(".language-toggle").click();
     await expect(page).toHaveURL(prefix ? "/about/" : "/pt/about/");
-    await expect(page.locator("#experience article")).toHaveCount(2);
+    await expect(page.locator("#experience article")).toHaveCount(3);
   });
 }
 

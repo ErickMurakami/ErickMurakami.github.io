@@ -1,8 +1,9 @@
 // Source: professional-experience sections of the owner-supplied PT/EN PDFs in public/resume.
-// Work arrangement is unspecified in both resumes; null values are never rendered.
+// Genesys Payment is the freelance project both resumes list under Projects; it is built in Kotlin, not Java.
+// Location and work arrangement are null where they are not specified; null values are never rendered.
 interface Experience {
   company: string;
-  location: { en: string; pt: string };
+  location: { en: string; pt: string } | null;
   role: { en: string; pt: string };
   period: { en: string; pt: string };
   workArrangement: string | null;
@@ -24,14 +25,14 @@ export const experience: Experience[] = [
         "Develop and maintain backend integrations for an enterprise platform, working on REST API contracts with frontend engineers.",
         "Optimised JSON serialisation for payloads containing Base64-encoded images, reducing their size by about 90% (2 GB to 200 MB) without data loss.",
         "Implement multi-tenant authorisation and granular access control across organisations.",
-        "Led the migration from a shared database schema to schema-per-tenant isolation.",
+        "Led the migration from a single-schema to a schema-per-tenant database, improving tenant isolation and scalability.",
         "Use Spring Application Events to advance sales orders when production orders are completed.",
       ],
       pt: [
         "Desenvolvimento e manutenção de integrações backend para uma plataforma corporativa e definição de contratos de APIs REST com o frontend.",
         "Otimização da serialização de payloads JSON com imagens em Base64, reduzindo seu tamanho em cerca de 90% (de 2 GB para 200 MB) sem perda de dados.",
         "Implementação de autorização multi-tenant e controle de acesso granular entre organizações.",
-        "Liderança na migração de um schema compartilhado para isolamento com schema por tenant.",
+        "Liderança na migração do banco de dados de um schema único para schema por tenant, melhorando o isolamento entre clientes e a escalabilidade.",
         "Uso de eventos do Spring para avançar pedidos de venda após a conclusão das ordens de produção.",
       ],
     },
@@ -41,6 +42,29 @@ export const experience: Experience[] = [
       "REST APIs",
       "Spring Application Events",
     ],
+  },
+  {
+    company: "Genesys Payment",
+    location: null,
+    role: {
+      en: "Technical Owner and Primary Maintainer",
+      pt: "Responsável Técnico e Principal Mantenedor",
+    },
+    period: { en: "January 2026 — Present", pt: "Janeiro de 2026 — Atual" },
+    workArrangement: "Freelance",
+    responsibilities: {
+      en: [
+        "Led the end-to-end migration of a production payment application from .NET MAUI to Kotlin Multiplatform, redesigning its architecture.",
+        "Integrated the Getnet SDK and built the card and Pix payment flows, covering transaction lifecycles, gateway communication, error states and recovery scenarios.",
+        "Own technical delivery and maintain the application in production, from issue resolution to long-term evolution.",
+      ],
+      pt: [
+        "Liderança na migração de ponta a ponta de um aplicativo de pagamentos em produção, de .NET MAUI para Kotlin Multiplatform, com reformulação da arquitetura.",
+        "Integração do SDK da Getnet e implementação dos fluxos de pagamento com cartão e Pix: ciclo de vida das transações, comunicação com o gateway, estados de erro e cenários de recuperação.",
+        "Responsabilidade técnica pela entrega e manutenção do aplicativo em produção, da resolução de problemas à evolução de longo prazo.",
+      ],
+    },
+    technologies: ["Kotlin Multiplatform", "Getnet SDK"],
   },
   {
     company: "Brasil Rural",

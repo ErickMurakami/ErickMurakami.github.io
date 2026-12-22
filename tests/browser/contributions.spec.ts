@@ -8,8 +8,8 @@ const curated = JSON.parse(await readFile("data/contributions-curated.json", "ut
 const visible: Entry[] = data.contributions.filter((entry: Entry) => !curated.contributions[entry.id]?.hidden);
 const repositories = [...new Set(visible.map((entry) => entry.repository))];
 const words = {
-  en: { heading: "Open source contributions", status: { merged: "Merged", open: "Open", draft: "Draft", closed: "Closed" } },
-  pt: { heading: "Contribuições open source", status: { merged: "Mesclado", open: "Aberto", draft: "Rascunho", closed: "Fechado" } },
+  en: { heading: "Open source contributions", status: { merged: "Merged", open: "In review", draft: "Draft", closed: "Closed" } },
+  pt: { heading: "Contribuições open source", status: { merged: "Mesclado", open: "Em revisão", draft: "Rascunho", closed: "Fechado" } },
 };
 const statusOf = (entry: Entry) => (entry.mergedAt ? "merged" : entry.state === "closed" ? "closed" : entry.draft ? "draft" : "open");
 const openAll = (page: Page) =>

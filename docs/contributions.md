@@ -16,8 +16,8 @@ Run it locally with `npm run sync:contributions`. It is idempotent: with nothing
 
 ## Status
 
-Merged, Open, Draft and Closed come from GitHub. A pull request is only "Merged" when GitHub reports a merge
-date; open ones are shown neutrally, never as failed.
+Merged, In review (open), Draft and Closed come from GitHub. A pull request is only "Merged" when GitHub reports a merge
+date; open ones are shown as in review, never as landed or failed.
 
 ## Stack of each repository
 
