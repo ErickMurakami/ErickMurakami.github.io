@@ -19,15 +19,17 @@ O Google responde à primeira. Ele não faz ideia do que é uma casa na minha ap
 
 ## Delegue a autenticação
 
-Criar autenticação por senha significa assumir armazenamento de senhas, redefinição, múltiplos fatores, defesa contra credential stuffing e recuperação de contas. Nada disso torna uma aplicação de finanças melhor em finanças. Um provedor OIDC já faz esse trabalho, e em tempo integral.
+Criar autenticação por senha significa assumir armazenamento de senhas, redefinição, múltiplos fatores e recuperação de contas. Um provedor OIDC já faz esse trabalho, e em tempo integral.
 
-O que volta é um ID token: uma declaração assinada de que determinado subject se autenticou naquele provedor, emitida para uma audiência específica. Essa audiência é a sua aplicação. Depois de validar assinatura, emissor, audiência e expiração, você tem uma prova de identidade.
+O que volta é um ID token: uma declaração assinada de que determinado subject se autenticou, emitida para uma audiência específica. Essa audiência é a sua aplicação. Depois de validar assinatura, emissor, audiência e expiração, você tem uma prova de identidade.
 
-E só isso. Um ID token não diz nada sobre papéis no seu domínio, e o [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) não o define como credencial para chamar APIs. Repassá-lo como um access token genérico é um antipadrão: sua audiência é o cliente que pediu o login, não qualquer serviço que venha a recebê-lo.
+E só isso. Um ID token não diz nada sobre papéis no seu domínio, e o [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) não o define como credencial para chamar APIs. Usá-lo como um access token genérico é um antipadrão.
 
-No Quarkus, o arranjo mais confortável é deixar o backend ser esse cliente. Ele executa o authorization code flow, valida o ID token emitido para ele e mantém o login em um cookie criptografado. Se um frontend separado precisa chamar a API com um bearer token, use um provedor capaz de emitir access tokens que tenham a sua API como audiência. Os access tokens do Google são destinados às APIs do próprio Google.
+No Quarkus, o arranjo mais confortável é deixar o backend ser o cliente OIDC. Ele conduz o login, valida o ID token emitido para ele e guarda o resultado em um cookie criptografado.
 
-Daqui em diante, chamo de "token do provedor" aquele que a sua aplicação aceita legitimamente entre esses casos.
+Os access tokens do Google são destinados às APIs do próprio Google, não à sua. Se um frontend separado precisa enviar um bearer token, use um provedor capaz de emitir access tokens para a sua API.
+
+Daqui em diante, "token do provedor" é aquele que a sua aplicação aceita legitimamente entre esses casos.
 
 ## Controle a autorização
 
@@ -42,15 +44,40 @@ app_users
 app_user_roles
 ├── app_user_id
 └── role
+
+household_members   (unique: household_id + app_user_id)
+├── household_id
+├── app_user_id
+└── role
 ```
 
-Identifique o usuário pelo `sub`, não pelo e-mail. O Google [documenta](https://developers.google.com/identity/openid-connect/openid-connect) o subject como único e nunca reutilizado, e desaconselha usar o e-mail como identificador. Se houver chance de adicionar um segundo provedor, guarde o emissor junto do subject: a unicidade só vale dentro de um mesmo emissor.
+Identifique o usuário pelo `sub`, não pelo e-mail. O Google [documenta](https://developers.google.com/identity/openid-connect/openid-connect) o subject como único e nunca reutilizado, e desaconselha usar o e-mail como identificador.
 
-Vínculos, papéis e o indicador de usuário ativo passam a ser dados comuns. Um administrador altera uma linha, e o provedor nem precisa saber.
+Se houver chance de adicionar um segundo provedor, guarde o emissor junto do subject: a unicidade só vale dentro de um mesmo emissor.
+
+As duas colunas de papel são coisas diferentes. `app_user_roles` descreve o usuário na aplicação como um todo, em que `MEMBER` é apenas um usuário comum. `household_members` liga um usuário a uma casa. O vínculo é uma linha, não um papel, e o provedor nem precisa saber quando ela muda.
+
+## Permissões no token ou no banco?
+
+Com os dados no lugar, a próxima pergunta é quando lê-los. Uma opção é fazer isso no login e colocar os papéis dentro de um token.
+
+A primeira objeção costuma ser sobre falsificação, e essa é a preocupação errada. Três ataques diferentes costumam ser confundidos:
+
+- **Falsificar:** trocar uma claim de `MEMBER` para `OWNER` invalida a assinatura. Um servidor que verifica assinaturas corretamente rejeita o token.
+- **Quebrar:** descobrir a chave de assinatura permitiria emitir tokens válidos. O caminho realista para isso é um segredo compartilhado fraco ou uma chave vazada, não a quebra da criptografia.
+- **Roubar:** copiar um token válido não exige quebrar nada. Até expirar, ele funciona para quem o tiver em mãos. Validade curta, TLS e cuidado no armazenamento limitam o estrago.
+
+O verdadeiro problema de gravar permissões no token é a **defasagem**. Remova alguém de uma casa às 10h, e um token emitido às 9h55 com uma hora de validade continua dizendo `MEMBER` até as 10h55.
+
+Concessões sofrem o mesmo atraso.
+
+Forçar a reemissão a cada mudança de permissão é um antipadrão. Isso amarra cada ação administrativa a todos os clientes ativos, e o token antigo continua válido a menos que você também mantenha uma denylist.
+
+Portanto, as permissões devem ser lidas quando a requisição chega. Falta um lugar único para fazer isso, em vez de repetir a leitura em cada endpoint.
 
 ## O mecanismo: `SecurityIdentityAugmentor`
 
-O Quarkus valida o token do provedor e monta uma `SecurityIdentity`. Antes que ela chegue ao endpoint, cada `SecurityIdentityAugmentor` pode enriquecê-la. É ali que as duas metades se encontram:
+O Quarkus tem esse lugar. Ele valida o token do provedor e monta uma `SecurityIdentity`. Antes que ela chegue ao endpoint, um `SecurityIdentityAugmentor` pode enriquecê-la com os papéis do seu banco:
 
 ```java
 @ApplicationScoped
@@ -76,7 +103,7 @@ public class AppUserIdentityAugmentor implements SecurityIdentityAugmentor {
 }
 ```
 
-O token nunca muda. A identidade derivada dele é refeita a cada requisição, então `@RolesAllowed("MEMBER")` verifica o que o banco diz agora, não o que valia no momento do login.
+O token nunca muda. A identidade derivada dele é refeita a cada requisição, então `@RolesAllowed("MEMBER")` verifica o que o banco diz agora, não o que valia no momento do login. São permissões atualizadas sem emitir um token, ao preço de uma consulta ao banco por requisição autenticada.
 
 <a class="article-diagram" href="/articles/oidc-authorisation/request-sequence-pt.svg"><img src="/articles/oidc-authorisation/request-sequence-pt.svg" alt="Diagrama de sequência: o usuário entra pelo provedor OIDC, a API valida o token e o augmentor busca o subject no banco. No primeiro login não há registro, então a identidade fica sem papéis e o endpoint de provisionamento cria o usuário. Para um usuário conhecido, os papéis são adicionados e a requisição é autorizada." loading="lazy" width="900" height="1150" /></a>
 
@@ -86,7 +113,9 @@ O token nunca muda. A identidade derivada dele é refeita a cada requisição, e
 
 **Por que `runBlocking`.** `augment` devolve um `Uni` e pode ser chamado em uma thread do event loop, enquanto um repositório sobre JDBC é bloqueante. `context.runBlocking` leva a consulta para uma worker thread, e uma query lenta não trava requisições que nada têm a ver com ela.
 
-**Por que usuários desconhecidos ficam sem papéis.** Devolver a identidade como veio mantém o usuário autenticado, mas sem nenhuma permissão do seu banco, e todo endpoint com `@RolesAllowed` responde 403. Isso só nega por padrão se os endpoints de fato exigirem um papel: `@Authenticated` sozinho deixaria esse usuário entrar. Reserve essa anotação para o endpoint de provisionamento.
+**Por que usuários desconhecidos ficam sem papéis.** Devolver a identidade como veio mantém o usuário autenticado, mas sem nenhuma permissão do seu banco, e todo endpoint com `@RolesAllowed` responde 403.
+
+Isso só nega por padrão se os endpoints de fato exigirem um papel: `@Authenticated` sozinho deixaria esse usuário entrar. Reserve essa anotação para o endpoint de provisionamento.
 
 **O que `getName()` devolve.** Este passa despercebido com facilidade. O nome do principal depende da configuração, e o preset do Quarkus para o Google usa a claim `name`, que é um nome de exibição. A busca precisa do subject:
 
@@ -109,33 +138,45 @@ public AppUser findByProviderSub(String providerSub) {
 }
 ```
 
-Por padrão, o Quarkus não ativa o contexto de requisição do CDI nessa etapa, e o Hibernate ORM precisa dele. O [guia de customização de segurança](https://quarkus.io/guides/security-customization) trata do assunto. O fetch join evita acessar uma coleção lazy depois que o contexto de persistência foi fechado.
+Por padrão, o Quarkus não ativa o contexto de requisição do CDI nessa etapa, e o Hibernate ORM precisa dele (o [guia de customização de segurança](https://quarkus.io/guides/security-customization) trata do assunto). O fetch join evita acessar uma coleção lazy depois que o contexto de persistência foi fechado.
+
+O augmentor decide quem entra, então merece testes para quatro casos: anônimo, subject desconhecido, usuário inativo e usuário conhecido com papéis.
+
+### A verificação que o augmentor não consegue fazer
+
+Ana entra na própria conta, com o próprio token válido. Em seguida, pede as despesas de outra casa colocando o id dela na requisição. Talvez tenha adivinhado esse id, ou o tenha visto em uma URL vazada ou em uma captura de tela.
+
+A autenticação passa. O papel `MEMBER` passa. Ela recebe os dados, porque ninguém perguntou se Ana faz parte *desta casa específica*.
+
+Isso é uma referência insegura e direta a objetos, ou IDOR (Insecure Direct Object Reference). A OWASP a chama de [Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) (BOLA) e a coloca em primeiro lugar no API Security Top 10. É o básico, e é exatamente a verificação que falta quando os papéis parecem funcionar.
+
+Papéis respondem "que tipo de usuário é este?". O vínculo responde "este usuário pode mexer *nesta* casa?". O augmentor não consegue responder à segunda pergunta, porque executa antes que o endpoint saiba qual casa a requisição quer acessar.
+
+Essa verificação pertence à camada de serviço, em toda operação no escopo de uma casa. Confira o vínculo antes de agir, ou busque por id *e* vínculo:
+
+```sql
+SELECT e.*
+FROM expenses e
+JOIN household_members m ON m.household_id = e.household_id
+WHERE e.household_id = :householdId
+  AND m.app_user_id = :currentUserId;
+```
+
+`currentUserId` vem da identidade autenticada, nunca da requisição. Um augmentor pode anexar ids de casas à identidade como atributos, mas isso não substitui a verificação no ponto em que o recurso é carregado.
 
 ### O primeiro login provisiona, os seguintes consultam
 
-Alguém precisa criar aquela linha. Um pequeno endpoint autenticado resolve isso no primeiro login: se o subject é desconhecido, insere o usuário com o mínimo necessário; caso contrário, devolve o que já existe.
+Um pequeno endpoint autenticado pode criar o registro do usuário no primeiro login. Se o subject é desconhecido, ele insere o usuário com o mínimo necessário; caso contrário, devolve o que já existe.
 
-Ele nunca pode recriar ou redefinir dados. Quem volta mantém seus papéis e, se foi desativado, continua desativado. Por isso, esse endpoint também precisa enxergar usuários inativos. A restrição de unicidade em `provider_sub` resolve o caso de duas primeiras requisições simultâneas.
+Ele nunca pode recriar ou redefinir dados. Quem volta mantém seus papéis e, se foi desativado, continua desativado. Por isso, esse endpoint também precisa enxergar usuários inativos.
+
+Se duas primeiras requisições chegam juntas, a restrição de unicidade em `provider_sub` faz uma delas falhar. A perdedora captura a violação, relê em uma nova transação a linha criada pela vencedora e a devolve.
 
 Provisionar também não é aprovar. Um usuário novo pode ser dono de uma casa nova, mas entrar em uma existente deveria exigir convite.
 
-## Permissões no token ou no banco?
-
-A alternativa é colocar os papéis dentro de um token. A primeira objeção costuma ser sobre falsificação, e essa é a preocupação errada. Três ataques diferentes costumam ser confundidos:
-
-- **Falsificar:** trocar uma claim de `MEMBER` para `OWNER` invalida a assinatura. Um servidor que verifica assinaturas corretamente rejeita o token.
-- **Quebrar:** descobrir a chave de assinatura permitiria emitir tokens válidos. Com algoritmos modernos e uma chave bem protegida, esse não é o caminho realista. Um segredo compartilhado fraco ou uma chave vazada, sim.
-- **Roubar:** copiar um token válido não exige quebrar nada. Até expirar, ele funciona para quem o tiver em mãos. Validade curta, TLS e cuidado no armazenamento limitam o estrago.
-
-O verdadeiro problema de gravar permissões no token é a **defasagem**. Remova alguém de uma casa às 10h, e um token emitido às 9h55 com uma hora de validade continua dizendo `MEMBER` até as 10h55. Concessões sofrem o mesmo atraso no sentido contrário: o usuário já tem a permissão, mas ela ainda não está no token.
-
-Forçar a reemissão a cada mudança de permissão é um antipadrão. Isso amarra cada ação administrativa a todos os clientes ativos, e o token antigo continua válido a menos que você também mantenha uma denylist. Nesse ponto, você já consulta estado no servidor a cada requisição de qualquer forma.
-
-O augmentor entrega permissões atualizadas sem emitir um token. O preço é uma consulta ao banco por requisição autenticada.
-
 ## Cache no augmentor
 
-Na maioria das APIs pequenas e médias, uma busca indexada por `provider_sub` pesa pouco perto das queries que o endpoint já executa. Meça antes de colocar cache. Se ela aparecer nas medições, guarde os papéis por usuário:
+Meça antes de colocar cache. Se a consulta aparecer nas medições, guarde os papéis por usuário:
 
 ```java
 @CacheResult(cacheName = "app-user-roles")
@@ -147,14 +188,18 @@ public Set<String> rolesFor(String providerSub) {
 }
 ```
 
-O augmentor passaria a chamar esse método, em um bean separado, no lugar do repositório. Guarde os papéis, não a `SecurityIdentity` inteira: ela carrega a credencial e os atributos de uma requisição específica e não deveria sobreviver a ela.
+O augmentor passaria a chamar esse método, em um bean separado, no lugar do repositório.
+
+Guarde os papéis, não a `SecurityIdentity` inteira: ela carrega a credencial e os atributos de uma requisição específica e não deveria sobreviver a ela.
 
 Há duas formas de manter esse cache confiável:
 
-- **Invalidar na mudança.** Remova a entrada quando um papel, vínculo ou indicador de ativo mudar, depois do commit da transação. O provisionamento também conta, porque um conjunto vazio pode já estar em cache para aquele subject.
+- **Invalidar na mudança.** Remova a entrada quando um papel ou o indicador de ativo mudar, depois do commit da transação. O provisionamento também conta, porque um conjunto vazio pode já estar em cache para aquele subject.
 - **Usar um TTL curto.** Com 30 a 60 segundos, você aceita que uma revogação faça efeito em até um minuto.
 
-Invalidar é fácil em um nó e difícil em vários. O [cache padrão do Quarkus](https://quarkus.io/guides/cache) é local a cada instância: invalidar em uma deixa as outras servindo papéis antigos até o TTL vencer. Resolver isso exige pub/sub ou um cache compartilhado, ou seja, mais infraestrutura para operar. Eu começaria sem cache, passaria para um TTL curto e só adotaria invalidação distribuída se um minuto de defasagem fosse inaceitável.
+Invalidar é fácil em um nó e difícil em vários. O [cache padrão do Quarkus](https://quarkus.io/guides/cache) é local a cada instância: invalidar em uma deixa as outras servindo papéis antigos até o TTL vencer. Resolver isso exige pub/sub ou um cache compartilhado.
+
+Eu começaria sem cache, passaria para um TTL curto e só adotaria invalidação distribuída se um minuto de defasagem fosse inaceitável.
 
 ## Qual opção, e quando?
 
@@ -170,11 +215,11 @@ As três opções delegam a autenticação. O que muda é quanto você assume de
 
 ### Só o token do provedor
 
-É razoável quando a superfície autenticada é mínima, como um endpoint de login ou provisionamento, e há poucas verificações de autorização. Criar um token próprio nessa fase é excesso de engenharia. O sinal para avançar é ver o mesmo código de "carregar o usuário e conferir o papel" surgir no terceiro endpoint.
+É razoável para algo como um endpoint de login ou provisionamento. Criar um token próprio nessa fase é excesso de engenharia.
 
 ### Token do provedor com augmentor de identidade
 
-É razoável quando já existem endpoints de recursos, papéis e vínculos próprios, e você quer autorização atualizada sem assumir a sessão. Para mim, é o ponto de equilíbrio da maioria das APIs Quarkus pequenas e médias.
+É razoável quando já existem endpoints de recursos e você quer autorização atualizada sem assumir a sessão. Para mim, é o ponto de equilíbrio da maioria das APIs Quarkus pequenas e médias.
 
 Vale conhecer o limite. Desativar um usuário o bloqueia na próxima requisição fora do cache, mas essa é uma decisão sobre a conta. Ela não permite encerrar uma única sessão roubada e preservar as demais.
 
@@ -188,15 +233,15 @@ Torna-se necessário quando a própria sessão precisa ser sua:
 - levar a outros serviços claims que só você conhece;
 - oferecer a eles uma prova portátil, confiável sem consultar o provedor nem o seu banco.
 
-A autenticação continua delegada: no login, o token do provedor é trocado pelo seu. Mas agora você opera um emissor, com chaves para proteger, refresh tokens para rotacionar e estado de revogação para guardar. A assinatura sozinha não oferece logout. Quem oferece são os registros de sessão por trás dela.
+A autenticação continua delegada: no login, o token do provedor é trocado pelo seu. Mas agora você também opera um emissor. A assinatura sozinha não oferece logout. Quem oferece são os registros de sessão por trás dela.
 
 ## Três objeções
 
-**Por que não usar o token do Google para tudo?** Porque ele responde a uma única pergunta. Ele identifica o usuário para a sua aplicação; não sabe quem pertence a uma casa, nem deveria circular entre os seus serviços como se tivesse sido emitido para eles.
+**Por que não usar o token do Google para tudo?** Porque ele responde a uma única pergunta. Ele identifica o usuário para a sua aplicação, mas não sabe quem pertence a uma casa.
 
-**Consultar o banco a cada requisição não é lento?** É um custo, geralmente pequeno: uma leitura indexada em uma requisição que provavelmente fará outras. Quando as medições disserem o contrário, um TTL curto elimina a maior parte dele, em troca de uma defasagem que você consegue expressar em segundos.
+**Consultar o banco a cada requisição não é lento?** É um custo, geralmente pequeno: uma leitura indexada em uma requisição que provavelmente fará outras. Quando as medições disserem o contrário, coloque os papéis em cache.
 
-**Não dá para falsificar permissões no token?** Não sem a chave de assinatura. Com o augmentor, aliás, nem há permissões da aplicação no token para falsificar. Um token roubado continua sendo um risco em qualquer opção, e age com o que o usuário puder fazer naquele momento.
+**Não dá para falsificar permissões no token?** Não sem a chave de assinatura, e com o augmentor nem há permissões da aplicação no token para falsificar.
 
 ## O token é um mensageiro
 

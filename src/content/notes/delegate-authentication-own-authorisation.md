@@ -19,15 +19,17 @@ Google can answer the first. It has no idea what a household is, that Ana owns o
 
 ## Delegate authentication
 
-Building password authentication means owning password storage, resets, multi-factor authentication, credential-stuffing defences and account recovery. None of that makes a finance application better at finance. An OIDC provider already does it, and does it full time.
+Building password authentication means owning password storage, resets, multi-factor authentication and account recovery. An OIDC provider already does it, and does it full-time.
 
-What comes back is an ID token: a signed statement that a given subject authenticated with that provider, issued for a specific audience. That audience is your application. Once the signature, issuer, audience and expiry are validated, you have proof of identity.
+What comes back is an ID token: a signed statement that a given subject authenticated, issued for a specific audience. That audience is your application. Once you validate the signature, issuer, audience and expiry, you have proof of identity.
 
-That is all you have. An ID token says nothing about roles in your domain, and [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) does not intend it as a credential for calling APIs. Forwarding it as a general-purpose access token is an anti-pattern: its audience is the client that requested the login, not whichever service happens to receive it.
+That is all you have. An ID token says nothing about roles in your domain, and [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) does not intend it as a credential for calling APIs. Using it as a general-purpose access token is an anti-pattern.
 
-In Quarkus, the comfortable arrangement is to let the backend be that client. It runs the authorisation code flow, validates the ID token issued to it and keeps the login in an encrypted cookie. If a separate frontend must call the API with a bearer token, use a provider that can issue access tokens for your API as audience. Google's own access tokens are meant for Google's APIs.
+In Quarkus, the comfortable arrangement is to let the backend be the OIDC client. It runs the login, validates the ID token issued to it and keeps the result in an encrypted cookie.
 
-I use "provider token" below for whichever of these your application legitimately accepts.
+Google's own access tokens are meant for Google's APIs, not yours. If a separate frontend must send a bearer token, use a provider that can issue access tokens for your API.
+
+Below, "provider token" means whichever of these your application legitimately accepts.
 
 ## Own authorisation
 
@@ -42,15 +44,40 @@ app_users
 app_user_roles
 ├── app_user_id
 └── role
+
+household_members   (unique: household_id + app_user_id)
+├── household_id
+├── app_user_id
+└── role
 ```
 
-Key the user by `sub`, not by email. Google [documents](https://developers.google.com/identity/openid-connect/openid-connect) the subject as unique and never reused, and warns against using the email as an identifier. If you may add a second provider, store the issuer beside the subject: uniqueness only holds within one issuer.
+Key the user by `sub`, not by email. Google [documents](https://developers.google.com/identity/openid-connect/openid-connect) the subject as unique and never reused, and warns against using the email as an identifier.
 
-Membership, roles and the active flag are now ordinary data. An administrator changes a row, and the provider never needs to know.
+If you may add a second provider, store the issuer beside the subject: uniqueness only holds within one issuer.
+
+The two role columns are different things. `app_user_roles` describes the user across the application, where `MEMBER` is simply a regular user. `household_members` links a user to one household. Membership is a row, not a role, and the provider never needs to know when it changes.
+
+## Permissions in the token or in the database?
+
+With the data in place, the next question is when to read it. One option is to read it at login and put the roles inside a token.
+
+The usual first objection is about forgery, and it is the wrong worry. Three different attacks tend to get mixed up:
+
+- **Forging:** editing a claim from `MEMBER` to `OWNER` invalidates the signature. A server that verifies signatures properly rejects it.
+- **Cracking:** recovering the signing key would allow valid tokens to be minted. The realistic path there is a weak shared secret or a leaked key, not broken cryptography.
+- **Stealing:** copying a valid token requires breaking nothing. Until it expires, it works for whoever holds it. Short lifetimes, TLS and careful storage limit the damage.
+
+The real problem with permissions baked into a token is **staleness**. Remove someone from a household at 10:00, and a token issued at 09:55 with a one-hour lifetime still says `MEMBER` until 10:55.
+
+Grants lag in the same way.
+
+Forcing a reissue whenever a permission changes is an anti-pattern. It couples every administrative action to every active client, and the old token stays valid unless you also add a denylist.
+
+So the permissions should be read when the request arrives. What is missing is one place to do that, instead of repeating it in every endpoint.
 
 ## The mechanism: `SecurityIdentityAugmentor`
 
-Quarkus validates the provider token and builds a `SecurityIdentity`. Before that identity reaches your endpoint, every `SecurityIdentityAugmentor` has a chance to enrich it. That is the seam between the two halves:
+Quarkus has that place. It validates the provider token and builds a `SecurityIdentity`. Before the identity reaches your endpoint, a `SecurityIdentityAugmentor` can enrich it with roles from your database:
 
 ```java
 @ApplicationScoped
@@ -76,7 +103,7 @@ public class AppUserIdentityAugmentor implements SecurityIdentityAugmentor {
 }
 ```
 
-The token never changes. The identity derived from it is rebuilt on each request, so `@RolesAllowed("MEMBER")` checks what the database says now, not what was true at login.
+The token never changes. The identity derived from it is rebuilt on each request, so `@RolesAllowed("MEMBER")` checks what the database says now, not what was true at login. That is freshness without minting a token, at the price of one database lookup per authenticated request.
 
 <a class="article-diagram" href="/articles/oidc-authorisation/request-sequence-en.svg"><img src="/articles/oidc-authorisation/request-sequence-en.svg" alt="Sequence diagram: the user signs in with the OIDC provider, the API validates the token, and the augmentor looks up the subject in the database. On first login there is no row, so the identity has no roles and the provisioning endpoint creates the user. For a known user, the roles are added and the request is authorised." loading="lazy" width="900" height="1150" /></a>
 
@@ -86,7 +113,9 @@ The token never changes. The identity derived from it is rebuilt on each request
 
 **Why `runBlocking`.** `augment` returns a `Uni` and may be called on an event-loop thread, while a JDBC-backed repository blocks. `context.runBlocking` moves the lookup to a worker thread, so a slow query does not stall unrelated requests.
 
-**Why unknown users get no roles.** Returning the identity unchanged leaves the user authenticated without any permission from your database, so every `@RolesAllowed` endpoint answers 403. This only fails closed if endpoints do ask for a role: `@Authenticated` alone would let that user in. Reserve it for the provisioning endpoint.
+**Why unknown users get no roles.** Returning the identity unchanged leaves the user authenticated without any permission from your database, so every `@RolesAllowed` endpoint answers 403.
+
+This only fails closed if endpoints do ask for a role: `@Authenticated` alone would let that user in. Reserve it for the provisioning endpoint.
 
 **What `getName()` returns.** This one is easy to miss. The principal name depends on configuration, and the Quarkus preset for Google uses the `name` claim, which is a display name. The lookup needs the subject:
 
@@ -109,33 +138,45 @@ public AppUser findByProviderSub(String providerSub) {
 }
 ```
 
-Quarkus does not activate the CDI request context during augmentation by default, and Hibernate ORM needs one. The [security customisation guide](https://quarkus.io/guides/security-customization) covers this. The fetch join avoids touching a lazy collection after the persistence context has closed.
+Quarkus does not activate the CDI request context during augmentation by default, and Hibernate ORM needs one (the [security customisation guide](https://quarkus.io/guides/security-customization) covers this). The fetch join avoids touching a lazy collection after the persistence context has closed.
+
+The augmentor decides who gets in, so it deserves tests for four cases: anonymous, unknown subject, inactive user and known user with roles.
+
+### The check the augmentor cannot make
+
+Ana signs in to her own account, with her own valid token. Then she requests another household's expenses by putting that household's id in the request. Perhaps she guessed it, or saw it in a leaked URL or a screenshot.
+
+Authentication passes. Her `MEMBER` role passes. She gets the data, because nobody asked whether Ana is a member of *this specific* household.
+
+This is an Insecure Direct Object Reference (IDOR). OWASP calls it [Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) (BOLA) and ranks it first in its API Security Top 10. It is basic, and it is exactly the check that goes missing when roles appear to work.
+
+Roles answer "what kind of user is this?". Membership answers "may this user touch *this* household?". The augmentor cannot answer the second question, because it runs before the endpoint knows which household the request targets.
+
+That check belongs in the service layer, on every household-scoped operation. Check membership before acting, or load by id *and* membership:
+
+```sql
+SELECT e.*
+FROM expenses e
+JOIN household_members m ON m.household_id = e.household_id
+WHERE e.household_id = :householdId
+  AND m.app_user_id = :currentUserId;
+```
+
+`currentUserId` comes from the authenticated identity, never from the request. An augmentor can attach household ids to the identity as attributes, but that does not replace the check where the resource is loaded.
 
 ### First login provisions, later logins retrieve
 
-Someone has to create that row. A small authenticated endpoint can do it on first login: if the subject is unknown, insert the user with minimal defaults; otherwise, return the existing one.
+A small authenticated endpoint can create the user row on first login. If the subject is unknown, it inserts the user with minimal defaults; otherwise, it returns the existing one.
 
-It must never recreate or reset. A returning user keeps their roles and stays deactivated if they were deactivated, so this endpoint has to look up inactive users as well. The unique constraint on `provider_sub` settles the case where two first requests arrive together.
+It must never recreate or reset. A returning user keeps their roles, and a deactivated one stays deactivated, so this endpoint has to look up inactive users as well.
+
+If two first requests arrive together, the unique constraint on `provider_sub` makes one of them fail. The loser catches the violation, re-reads the winner's row in a new transaction and returns it.
 
 Provisioning is not approval either. A new user may own a new household, but joining an existing one should require an invitation.
 
-## Permissions in the token or in the database?
-
-The alternative is to put roles inside a token. The usual first objection is about forgery, and it is the wrong worry. Three different attacks tend to get mixed up:
-
-- **Forging:** editing a claim from `MEMBER` to `OWNER` invalidates the signature. A server that verifies signatures properly rejects it.
-- **Cracking:** recovering the signing key would allow valid tokens to be minted. With modern algorithms and a well-protected key, this is not the realistic path. A weak shared secret or a leaked key is.
-- **Stealing:** copying a valid token requires breaking nothing. Until it expires, it works for whoever holds it. Short lifetimes, TLS and careful storage limit the damage.
-
-The real problem with permissions baked into a token is **staleness**. Remove someone from a household at 10:00, and a token issued at 09:55 with a one-hour lifetime still says `MEMBER` until 10:55. Grants have the same delay in the other direction: the user has the permission, but not yet in the token.
-
-Forcing a reissue whenever a permission changes is an anti-pattern. It couples every administrative action to every active client, and the old token stays valid unless you also add a denylist. At that point you are checking server-side state on each request anyway.
-
-The augmentor gives you freshness without minting a token. Its price is one database lookup per authenticated request.
-
 ## Caching the augmentor
 
-For most small and medium APIs, an indexed lookup by `provider_sub` is modest beside the queries the endpoint runs anyway. Measure before caching. If it does show up, cache the roles per user:
+Measure before caching. If the lookup does show up, cache the roles per user:
 
 ```java
 @CacheResult(cacheName = "app-user-roles")
@@ -147,18 +188,22 @@ public Set<String> rolesFor(String providerSub) {
 }
 ```
 
-The augmentor would then call this method, on a separate bean, instead of the repository. Cache the roles, not the whole `SecurityIdentity`: the identity carries the credential and attributes of one particular request, and should not outlive it.
+The augmentor would then call this method, on a separate bean, instead of the repository.
+
+Cache the roles, not the whole `SecurityIdentity`: the identity carries the credential and attributes of one particular request, and should not outlive it.
 
 There are two ways to keep the cache honest:
 
-- **Evict on change.** Invalidate the entry when a role, membership or active flag changes, after the transaction commits. Provisioning counts as a change, since an empty set may already be cached for that subject.
+- **Evict on change.** Invalidate the entry when a role or the active flag changes, after the transaction commits. Provisioning counts as a change, since an empty set may already be cached for that subject.
 - **Use a short TTL.** With 30 to 60 seconds, you accept that a revocation bites within a minute.
 
-Eviction is easy on one node and hard on many. The default [Quarkus cache](https://quarkus.io/guides/cache) is local to each instance, so evicting on one leaves the others serving stale roles until their TTL expires. Fixing that takes pub/sub or a shared cache, which is new infrastructure to operate. I would start with no cache, move to a short TTL, and add distributed eviction only if a minute of staleness is unacceptable.
+Eviction is easy on one node and hard on many. The default [Quarkus cache](https://quarkus.io/guides/cache) is local to each instance, so evicting on one leaves the others serving stale roles until their TTL expires. Fixing that takes pub/sub or a shared cache.
+
+I would start with no cache, move to a short TTL, and add distributed eviction only if a minute of staleness is unacceptable.
 
 ## Which option, and when?
 
-All three options delegate authentication. They differ in how much you take on afterwards.
+All three options delegate authentication. They differ in what you take on afterwards.
 
 | | Provider token only | Provider token + augmentor | Your own internal token |
 | --- | --- | --- | --- |
@@ -170,11 +215,11 @@ All three options delegate authentication. They differ in how much you take on a
 
 ### Provider token only
 
-This is reasonable when the authenticated surface is tiny, such as a login or provisioning endpoint, and there are few authorisation checks. Building your own token at this stage is over-engineering. The signal to move on is the same "load the user, check the role" code appearing in a third endpoint.
+This is reasonable for something like a login or provisioning endpoint. Building your own token at this stage is over-engineering.
 
 ### Provider token and identity augmentor
 
-This is reasonable once you have real resource endpoints, your own roles and membership, and want fresh authorisation without owning a session. I consider it the sweet spot for most small and medium Quarkus APIs.
+This is reasonable once you have real resource endpoints and want fresh authorisation without owning a session. I consider it the sweet spot for most small and medium Quarkus APIs.
 
 Its limit is worth knowing. Deactivating a user blocks them on their next uncached request, but that is an account decision. It does not let you end one stolen session and leave the user's others alone.
 
@@ -188,15 +233,15 @@ This becomes necessary when the session itself has to be yours:
 - carrying claims only you know to downstream services;
 - giving other services portable proof they can trust without calling the provider or your database.
 
-You still delegate authentication: the provider token is exchanged for yours at login. But you now run an issuer, with keys to protect, refresh tokens to rotate and revocation state to store. The signature alone does not give you logout. The session records behind it do.
+You still delegate authentication: the provider token is exchanged for yours at login. But you now run an issuer too. The signature alone does not give you logout. The session records behind it do.
 
 ## Three objections
 
-**Why not just use Google's token for everything?** Because it answers only one question. It identifies the user to your application; it cannot say who belongs to a household, and it should not travel between your services as if it had been issued for them.
+**Why not just use Google's token for everything?** Because it answers only one question. It identifies the user to your application, but it cannot say who belongs to a household.
 
-**Isn't a database check on every request slow?** It is a cost, usually a small one: one indexed read in a request that will probably run several more. When measurements say otherwise, a short TTL removes most of it, at a price in staleness you can state in seconds.
+**Isn't a database check on every request slow?** It is a cost, usually a small one: one indexed read in a request that will probably run several more. When measurements say otherwise, cache the roles.
 
-**Can't someone forge permissions into the token?** Not without the signing key. With the augmentor, there are also no application permissions in the token to forge. A stolen token remains a risk in every option, and it acts with whatever the user may do at that moment.
+**Can't someone forge permissions into the token?** Not without the signing key, and with the augmentor there are no application permissions in the token to forge.
 
 ## The token is a courier
 
