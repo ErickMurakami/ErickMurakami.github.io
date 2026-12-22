@@ -15,7 +15,7 @@ for (const locale of ["en", "pt"] as const) {
     await expect(page).toHaveURL(`${home}blog/${slug}/`);
     const minutes = readingTime(readFileSync(`src/content/${locale === "pt" ? "notes-pt" : "notes"}/${slug}.md`, "utf8")).minutes;
     await expect(page.locator('.reading-time')).toHaveText(`· ${minutes} ${locale === 'pt' ? 'min de leitura' : 'min read'}`);
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/articles\/schema-per-tenant\/social-cover.png$/);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", new RegExp(`/articles/schema-per-tenant/social-card-${locale}\\.png$`));
     await expect(page.locator(".language-toggle")).toHaveAttribute("href", `${other}blog/${slug}/`);
     expect((await request.get("/sitemap.xml")).ok()).toBeTruthy();
     expect(await (await request.get("/sitemap.xml")).text()).toContain(`${home}blog/${slug}/`);

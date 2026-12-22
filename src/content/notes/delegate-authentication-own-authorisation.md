@@ -5,6 +5,8 @@ date: 2026-12-22
 category: "Security"
 draft: false
 localOnly: false
+socialImage: "/articles/oidc-authorisation/social-card-en.png"
+socialImageAlt: "Article card: Delegate Authentication, Own Authorisation. An OIDC provider answers who the user is; your database answers what they may do."
 ---
 
 [Leia em português](/pt/blog/delegate-authentication-own-authorisation/).

@@ -91,11 +91,17 @@ try {
   assert.match(article, /<a\s+class="language-toggle"\s+href="\/"/);
   assert.ok(!/rel="alternate"\s+hreflang="en-GB"/.test(article));
   assert.ok((await read("dist/sitemap.xml")).includes(`/pt/blog/${slug}/`));
+  // Articles without a social image keep the generic one.
+  assert.match(article, /property="og:image"\s+content="https:[^"]+\/social-pt\.png"/);
 
   await writeFile(files.en, fixture(false));
   build();
   assert.equal(await exists(`dist/blog/${slug}/index.html`), true);
   assert.ok((await read("dist/index.html")).includes('id="blog"'));
+  assert.match(
+    await read(`dist/blog/${slug}/index.html`),
+    /property="og:image"\s+content="https:[^"]+\/social\.png"/,
+  );
   const translated = await read(`dist/pt/blog/${slug}/index.html`);
   assert.ok(translated.includes(`href="/blog/${slug}/"`));
   assert.ok(/rel="alternate"\s+hreflang="en-GB"/.test(translated));

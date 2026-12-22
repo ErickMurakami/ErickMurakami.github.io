@@ -41,6 +41,7 @@ const formatDate = (date: Date, long = false) =>
   titleReference={post ? otherPosts.get(post.id)?.data.title : undefined}
   pageTitle={post ? undefined : pt ? "Artigos" : "Articles"}
   socialImage={post?.data.socialImage}
+  socialImageAlt={post?.data.socialImageAlt}
   description={post?.data.description ?? listingDescription}
 >
   {post ? (
