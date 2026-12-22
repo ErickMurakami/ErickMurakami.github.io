@@ -25,7 +25,7 @@ const projects = (await getCollection(pt ? "projectsPt" : "projects")).sort(
 const posts = await getPublishedPosts(locale);
 const current = experience[0];
 const introEn =
-  "Java backend engineer building multi-tenant platforms. At Genesys Software I led the move from a single shared schema to schema-per-tenant isolation.";
+  "I build multi-tenant platforms in Java at Genesys Software, maintain a freelance payment app in Kotlin, and contribute to Quarkus.";
 const stack = ["Java", "Quarkus", "Spring Boot", "PostgreSQL", "Docker", "LangChain4j"];
 // Chapter numbers follow the sections actually rendered (Writing is conditional).
 const hasContributions = getAllContributions(locale).length > 0;
@@ -36,7 +36,14 @@ const projectsLede = pt
   : "What each project does, how it works, and what I’d change.";
 ---
 
-<Layout title={pt ? "Engenheiro de Software Back-end" : "Backend Software Engineer"}>
+{/* The hero and tab title stay short; the description and link previews carry the full positioning. */}
+<Layout
+  title={pt ? "Engenheiro Backend Pleno" : "Mid-Level Backend Engineer"}
+  tabTitle={pt ? "Erick Murakami · Engenheiro de Software Backend (Java, Quarkus)" : "Erick Murakami · Backend Engineer (Java, Quarkus)"}
+  description={pt
+    ? "Engenheiro Backend Pleno: sistemas multi-tenant com Java, Spring Boot e Quarkus, pagamentos em Kotlin como freelancer e IA com LangChain4j."
+    : "Mid-Level Backend Engineer: multi-tenant systems with Java, Spring Boot and Quarkus, freelance payments work in Kotlin, and AI with LangChain4j."}
+>
   <section class="expertise-showcase" data-expertise-showcase>
     <div class="showcase-sticky">
       <div class="shell hero">
@@ -50,21 +57,15 @@ const projectsLede = pt
             </span>
           </p>
           <h1 class="hero-name"><span>Erick</span> <span>Murakami</span></h1>
-          {pt ? (
-            <p class="role">
-              Engenheiro de Software{" "}
-              <span class="nowrap">Back-end<span class="blue">.</span></span>
-            </p>
-          ) : (
-            <p class="role">
-              Backend Software Engineer<span class="blue">.</span>
-            </p>
-          )}
+          <p class="role">
+            {pt ? "Engenheiro de Software Backend" : "Backend Engineer"} ·{" "}
+            <span class="nowrap">Java, Spring Boot, Quarkus</span>
+          </p>
           {pt ? (
             // The box takes its height from the English text (data-ref, drawn invisibly by CSS), so a
             // longer Portuguese wording can never push the role, buttons or strip below English positions.
             <p class="intro intro-sized" data-ref={introEn}>
-              <span>Engenheiro backend Java construindo plataformas multi-tenant. Na Genesys Software, liderei a migração de um schema único para isolamento com schema por tenant.</span>
+              <span>Construo plataformas multi-tenant em Java na Genesys Software, mantenho como freelancer um app de pagamentos em Kotlin e contribuo com o Quarkus.</span>
             </p>
           ) : (
             <p class="intro">{introEn}</p>

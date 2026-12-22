@@ -13,7 +13,7 @@ for (const prefix of ["", "/pt"]) {
     await page.locator(`.primary-nav a[href="${prefix}/about/"]`).click();
     await expect(page).toHaveURL(`${prefix}/about/`);
     await expect(page.locator("#about h1")).toBeInViewport();
-    await expect(page.locator("#experience article")).toHaveCount(2);
+    await expect(page.locator("#experience article")).toHaveCount(3);
     await expect(page.locator("#courses")).toContainText("FATEC Rio Preto");
     await page.goto(`${prefix}/projects/econolyze/`);
     for (const section of ["projects", "about", "contact"]) {

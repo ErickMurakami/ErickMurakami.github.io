@@ -33,12 +33,12 @@ export const text = {
     history: "All pull requests on GitHub",
     all: "All contributions",
     empty: "No public pull requests to list yet.",
-    status: { merged: "Merged", open: "Open", draft: "Draft", closed: "Closed" },
+    status: { merged: "Merged", open: "In review", draft: "Draft", closed: "Closed" },
     since: { merged: "", open: "Opened ", draft: "Opened ", closed: "Closed " },
     // Counts in a repository summary: "2 merged", "1 open".
     count: {
       merged: ["merged", "merged"],
-      open: ["open", "open"],
+      open: ["in review", "in review"],
       draft: ["draft", "drafts"],
       closed: ["closed", "closed"],
     },
@@ -62,11 +62,11 @@ export const text = {
     history: "Todos os pull requests no GitHub",
     all: "Todas as contribuições",
     empty: "Ainda não há pull requests públicos para listar.",
-    status: { merged: "Mesclado", open: "Aberto", draft: "Rascunho", closed: "Fechado" },
+    status: { merged: "Mesclado", open: "Em revisão", draft: "Rascunho", closed: "Fechado" },
     since: { merged: "", open: "Aberto em ", draft: "Aberto em ", closed: "Fechado em " },
     count: {
       merged: ["mesclado", "mesclados"],
-      open: ["aberto", "abertos"],
+      open: ["em revisão", "em revisão"],
       draft: ["rascunho", "rascunhos"],
       closed: ["fechado", "fechados"],
     },

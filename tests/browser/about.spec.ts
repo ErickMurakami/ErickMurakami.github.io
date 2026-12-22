@@ -10,7 +10,7 @@ for (const prefix of ["", "/pt"]) {
       1,
     );
     await expect(about.locator("#courses")).toContainText("FATEC Rio Preto");
-    await expect(about.locator("#experience article")).toHaveCount(2);
+    await expect(about.locator("#experience article")).toHaveCount(3);
     const fatecPreview = about.locator("#courses .education-more").first();
     await expect(fatecPreview.locator(".education-focus")).not.toBeVisible();
     await fatecPreview.locator("summary").focus();
@@ -61,7 +61,7 @@ for (const prefix of ["", "/pt"]) {
       page.locator("#experience .experience-details").first(),
     ).toBeVisible();
     await expect(page.locator("#about")).toContainText(
-      prefix ? "Inglês C2" : "English C2",
+      prefix ? "Inglês fluente (C2, avaliado pela EF)" : "Fluent English (C2, assessed by EF)",
     );
     await expect(page.locator("#courses")).toContainText(
       prefix
@@ -69,6 +69,19 @@ for (const prefix of ["", "/pt"]) {
         : "Technology Degree in Business Informatics",
     );
     await expect(page.locator("#experience")).not.toContainText("Econolyze");
+    // The monolith modernisation was started, not finished: never describe it as delivered.
+    const brasilRural = page.locator("#experience article").filter({ hasText: "Brasil Rural" });
+    await expect(brasilRural).toContainText(
+      prefix ? "Propus e iniciei a modernização" : "Proposed and initiated the modernisation",
+    );
+    await expect(brasilRural).not.toContainText(/implementation and delivery|implementação e entrega/);
+    // The payment work is freelance and built in Kotlin, never presented as Java.
+    const payment = page.locator("#experience article").filter({ hasText: "Genesys Fibra" });
+    await expect(payment).toContainText("Genesys Payment");
+    await expect(payment.getByRole("heading").first()).toHaveText(prefix ? "Engenheiro de Software" : "Software Engineer");
+    await expect(payment).toContainText("Freelance");
+    await expect(payment.locator(".tags")).toContainText("Kotlin Multiplatform");
+    await expect(payment).not.toContainText("Java");
     const education = page.locator("#courses .education-entry");
     await expect(education).toHaveCount(2);
     await expect(education.first()).toContainText("FATEC Rio Preto");
@@ -129,7 +142,28 @@ for (const prefix of ["", "/pt"]) {
     await expect(page.locator("#training")).toHaveCount(0);
     await page.locator(".language-toggle").click();
     await expect(page).toHaveURL(prefix ? "/about/" : "/pt/about/");
-    await expect(page.locator("#experience article")).toHaveCount(2);
+    await expect(page.locator("#experience article")).toHaveCount(3);
+  });
+}
+
+for (const prefix of ["", "/pt"]) {
+  test(`hero leads with the name while metadata keeps the full positioning ${prefix || "en"}`, async ({ page }) => {
+    const title = prefix ? "Engenheiro Backend Pleno" : "Mid-Level Backend Engineer";
+    await page.goto(`${prefix}/`);
+    await expect(page.locator("h1")).toHaveText("Erick Murakami");
+    await expect(page.locator(".hero .role")).toHaveText(
+      `${prefix ? "Engenheiro de Software Backend" : "Backend Engineer"} · Java, Spring Boot, Quarkus`,
+    );
+    await expect(page.locator(".hero")).not.toContainText(/Mid-Level|Pleno/);
+    await expect(page).toHaveTitle(
+      `Erick Murakami · ${prefix ? "Engenheiro de Software Backend" : "Backend Engineer"} (Java, Quarkus)`,
+    );
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", `${title} · Erick Murakami`);
+    for (const meta of ['meta[name="description"]', 'meta[property="og:description"]'])
+      await expect(page.locator(meta)).toHaveAttribute(
+        "content",
+        prefix ? /^Engenheiro Backend Pleno.*multi-tenant.*pagamentos.*LangChain4j/ : /^Mid-Level Backend Engineer.*multi-tenant.*payments.*LangChain4j/,
+      );
   });
 }
 

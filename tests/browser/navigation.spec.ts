@@ -54,10 +54,10 @@ test("language navigation keeps the document, theme, reading position and histor
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
   await expect(page.locator("html")).not.toHaveClass(/dark/);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(scroll, 0);
-  await expect(page).toHaveTitle(/Engenheiro de Software/);
+  await expect(page).toHaveTitle(/Engenheiro de Software Backend/);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    /^Projetos backend/,
+    /^Engenheiro Backend Pleno: .*multi-tenant.*pagamentos.*LangChain4j/,
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",

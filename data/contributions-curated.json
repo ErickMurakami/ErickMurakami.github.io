@@ -3,7 +3,19 @@
   "contributions": {
     "quarkusio/quarkus#59326": {
       "category": "documentation",
-      "technologies": ["Quarkus", "Java"]
+      "technologies": ["Quarkus", "Java"],
+      "description": {
+        "en": "Clarifies the execution order of QuarkusTest callbacks and how they differ from JUnit extension callbacks.",
+        "pt": "Esclarece a ordem de execução dos callbacks do QuarkusTest e no que eles diferem dos callbacks de extensões do JUnit."
+      }
+    },
+    "quarkusio/quarkus#59526": {
+      "category": "testing",
+      "technologies": ["Quarkus", "Java"],
+      "description": {
+        "en": "Proposes a test helper that checks a captured log record's message pattern and parameters together.",
+        "pt": "Propõe um helper de testes que verifica juntos o padrão da mensagem e os parâmetros de um registro de log capturado."
+      }
     }
   }
 }
