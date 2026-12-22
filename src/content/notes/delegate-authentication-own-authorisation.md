@@ -63,7 +63,7 @@ With the data in place, the next question is when to read it. One option is to r
 
 The usual first objection is about forgery, and it is the wrong worry. Three different attacks tend to get mixed up:
 
-- **Forging:** editing a claim from `MEMBER` to `OWNER` invalidates the signature. A server that verifies signatures properly rejects it.
+- **Forging:** editing a claim that makes Ana a `MEMBER` of a household so that it says `OWNER` invalidates the signature. A server that verifies signatures properly rejects it.
 - **Cracking:** recovering the signing key would allow valid tokens to be minted. The realistic path there is a weak shared secret or a leaked key, not broken cryptography.
 - **Stealing:** copying a valid token requires breaking nothing. Until it expires, it works for whoever holds it. Short lifetimes, TLS and careful storage limit the damage.
 
@@ -162,7 +162,7 @@ WHERE e.household_id = :householdId
   AND m.app_user_id = :currentUserId;
 ```
 
-`currentUserId` comes from the authenticated identity, never from the request. An augmentor can attach household ids to the identity as attributes, but that does not replace the check where the resource is loaded.
+`currentUserId` is the id of the `app_users` row that the authenticated `sub` resolves to, the same lookup the augmentor makes, and is never taken from the request. An augmentor can attach household ids to the identity as attributes, but that does not replace the check where the resource is loaded.
 
 ### First login provisions, later logins retrieve
 

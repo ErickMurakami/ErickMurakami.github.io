@@ -63,7 +63,7 @@ Com os dados no lugar, a próxima pergunta é quando lê-los. Uma opção é faz
 
 A primeira objeção costuma ser sobre falsificação, e essa é a preocupação errada. Três ataques diferentes costumam ser confundidos:
 
-- **Falsificar:** trocar uma claim de `MEMBER` para `OWNER` invalida a assinatura. Um servidor que verifica assinaturas corretamente rejeita o token.
+- **Falsificar:** alterar uma claim que define Ana como `MEMBER` de uma casa para que diga `OWNER` invalida a assinatura. Um servidor que verifica assinaturas corretamente rejeita o token.
 - **Quebrar:** descobrir a chave de assinatura permitiria emitir tokens válidos. O caminho realista para isso é um segredo compartilhado fraco ou uma chave vazada, não a quebra da criptografia.
 - **Roubar:** copiar um token válido não exige quebrar nada. Até expirar, ele funciona para quem o tiver em mãos. Validade curta, TLS e cuidado no armazenamento limitam o estrago.
 
@@ -162,7 +162,7 @@ WHERE e.household_id = :householdId
   AND m.app_user_id = :currentUserId;
 ```
 
-`currentUserId` vem da identidade autenticada, nunca da requisição. Um augmentor pode anexar ids de casas à identidade como atributos, mas isso não substitui a verificação no ponto em que o recurso é carregado.
+`currentUserId` é o id da linha de `app_users` correspondente ao `sub` autenticado, a mesma busca que o augmentor faz, e nunca vem da requisição. Um augmentor pode anexar ids de casas à identidade como atributos, mas isso não substitui a verificação no ponto em que o recurso é carregado.
 
 ### O primeiro login provisiona, os seguintes consultam
 
