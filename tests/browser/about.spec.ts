@@ -69,6 +69,12 @@ for (const prefix of ["", "/pt"]) {
         : "Technology Degree in Business Informatics",
     );
     await expect(page.locator("#experience")).not.toContainText("Econolyze");
+    // The monolith modernisation was started, not finished: never describe it as delivered.
+    const brasilRural = page.locator("#experience article").filter({ hasText: "Brasil Rural" });
+    await expect(brasilRural).toContainText(
+      prefix ? "Propus e iniciei a modernização" : "Proposed and initiated the modernisation",
+    );
+    await expect(brasilRural).not.toContainText(/implementation and delivery|implementação e entrega/);
     // The payment work is freelance and built in Kotlin, never presented as Java.
     const payment = page.locator("#experience article").filter({ hasText: "Genesys Payment" });
     await expect(payment).toContainText("Freelance");
@@ -135,6 +141,27 @@ for (const prefix of ["", "/pt"]) {
     await page.locator(".language-toggle").click();
     await expect(page).toHaveURL(prefix ? "/about/" : "/pt/about/");
     await expect(page.locator("#experience article")).toHaveCount(3);
+  });
+}
+
+for (const prefix of ["", "/pt"]) {
+  test(`hero leads with the name while metadata keeps the full positioning ${prefix || "en"}`, async ({ page }) => {
+    const title = prefix ? "Engenheiro Backend Pleno" : "Mid-Level Backend Engineer";
+    await page.goto(`${prefix}/`);
+    await expect(page.locator("h1")).toHaveText("Erick Murakami");
+    await expect(page.locator(".hero .role")).toHaveText(
+      `${prefix ? "Engenheiro de Software Backend" : "Backend Engineer"} · Java, Spring Boot, Quarkus`,
+    );
+    await expect(page.locator(".hero")).not.toContainText(/Mid-Level|Pleno/);
+    await expect(page).toHaveTitle(
+      `Erick Murakami · ${prefix ? "Engenheiro de Software Backend" : "Backend Engineer"} (Java, Quarkus)`,
+    );
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", `${title} · Erick Murakami`);
+    for (const meta of ['meta[name="description"]', 'meta[property="og:description"]'])
+      await expect(page.locator(meta)).toHaveAttribute(
+        "content",
+        prefix ? /^Engenheiro Backend Pleno.*multi-tenant.*pagamentos.*LangChain4j/ : /^Mid-Level Backend Engineer.*multi-tenant.*payments.*LangChain4j/,
+      );
   });
 }
 

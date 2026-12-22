@@ -82,12 +82,12 @@ export const experience: Experience[] = [
       en: [
         "Acted as the main IT point of contact, translating requirements from company directors into software, integrations and automation.",
         "Led the migration of 20+ legacy PHP API integrations to automated n8n workflows, completed in three weeks.",
-        "Modernised a legacy desktop monolith into a Java and Angular web application, from requirements and architecture to implementation and delivery.",
+        "Proposed and initiated the modernisation of a legacy desktop monolith into a Java and Angular web platform, covering requirements, architecture and the initial implementation.",
       ],
       pt: [
         "Atuação como principal ponto de contato de TI, traduzindo requisitos da diretoria em software, integrações e automações.",
         "Liderança na migração de mais de 20 integrações legadas de APIs em PHP para fluxos automatizados no n8n, concluída em três semanas.",
-        "Modernização de um monólito desktop para uma aplicação web em Java e Angular, do levantamento de requisitos e arquitetura à implementação e entrega.",
+        "Propus e iniciei a modernização de um monolito desktop legado para uma plataforma web em Java e Angular, cobrindo requisitos, arquitetura e a implementação inicial.",
       ],
     },
     technologies: ["Java", "Angular", "PHP", "n8n"],

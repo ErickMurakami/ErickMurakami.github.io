@@ -44,6 +44,8 @@ const languageTarget = translatedPageExists
     : "/pt/";
 interface Props {
   title: string;
+  /** Full browser tab title, when it differs from "title · Erick Murakami" (og:title keeps that pattern). */
+  tabTitle?: string;
   projectTitle?: string;
   articleTitle?: string;
   /** Listing pages (Projects, Articles): title in the sticky bar, no back link. */
@@ -63,6 +65,7 @@ interface Props {
 }
 const {
   title,
+  tabTitle = `${title} · Erick Murakami`,
   projectTitle,
   articleTitle,
   pageTitle,
@@ -139,7 +142,7 @@ const otherLanguageLabel: Record<string, string> = {
       <meta name="robots" content="noindex" />
     )}
     <link rel="sitemap" href="/sitemap.xml" />
-    <title>{title} · Erick Murakami</title>
+    <title>{tabTitle}</title>
     <link rel="preload" href={interRegular} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={interMedium} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

@@ -172,11 +172,11 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 @keyframes lava-b { 0% { --lava-x2: 80%; --lava-y2: 80%; } 50% { --lava-x2: 30%; --lava-y2: 15%; } 100% { --lava-x2: 8%; --lava-y2: 70%; } }
 @keyframes lava-c { 0% { --lava-x3: 40%; --lava-y3: 5%; } 50% { --lava-x3: 92%; --lava-y3: 60%; } 100% { --lava-x3: 55%; --lava-y3: 95%; } }
 @media (forced-colors: active) { .hero-name span { background: none; color: CanvasText; } }
+/* Sized so the longer Portuguese subtitle also stays on one line (two on phones, reserved below). */
 .hero .role {
   grid-column: 1; color: var(--muted-foreground);
-  font-size: clamp(1.375rem, 2.2vw, 1.875rem); font-weight: 400; line-height: 1.2; letter-spacing: -.025em;
+  font-size: clamp(1rem, 1.6vw, 1.3125rem); font-weight: 400; line-height: 1.2; letter-spacing: -.025em;
 }
-.hero .role .blue { color: var(--cobalt); }
 .hero .intro { grid-column: 2; max-width: 42ch; min-block-size: 3.4em; margin: 0 0 4px; color: var(--muted-foreground); font-size: 17px; line-height: 1.7; }
 /* Portuguese introduction: the paragraph's box is exactly as tall as the English one (the invisible ::after
    draws the English text from data-ref), and the Portuguese text is laid over it. Whatever the Portuguese
@@ -619,6 +619,7 @@ html:has(.note) { overflow-anchor: none; }
 @media (max-width: 1023px) {
   /* The copy spans the whole width here, so the wave stays a faint texture throughout. */
   .hero-copy { grid-template-columns: minmax(0, 1fr); }
+  .hero .role { font-size: 1.25rem; }
   .hero .intro { grid-column: 1; margin-top: 24px; }
 }
 @media (max-width: 900px) {
@@ -653,7 +654,7 @@ html:has(.note) { overflow-anchor: none; }
   .hero-status { min-block-size: 3.2em; margin-bottom: 28px; }
   .hero h1.hero-name { font-size: clamp(3.25rem, 15vw, 5rem); margin-bottom: 24px; }
   .hero-name span:last-child { margin-left: 0; }
-  .hero .role { font-size: 1.5rem; min-block-size: 2.4em; }
+  .hero .role { min-block-size: 2.4em; }
   /* Reserve the longer language's lines so EN and PT heroes match in height. */
   .hero .intro { font-size: 16px; min-block-size: 8.5em; }
   .hero .actions { flex-direction: column; align-items: flex-start; align-self: stretch; gap: 16px; }
@@ -682,6 +683,7 @@ html:has(.note) { overflow-anchor: none; }
 @media (max-width: 374px) {
   .hero .intro { min-block-size: 10.2em; }
   .hero-status { min-block-size: 4.8em; }
+  .hero .role { font-size: 1.0625rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-name span, .hero-name span:last-child { opacity: 1; transform: none; }

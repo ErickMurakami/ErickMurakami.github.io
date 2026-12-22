@@ -36,7 +36,14 @@ const projectsLede = pt
   : "What each project does, how it works, and what I’d change.";
 ---
 
-<Layout title={pt ? "Engenheiro Backend Pleno" : "Mid-Level Backend Engineer"}>
+{/* The hero and tab title stay short; the description and link previews carry the full positioning. */}
+<Layout
+  title={pt ? "Engenheiro Backend Pleno" : "Mid-Level Backend Engineer"}
+  tabTitle={pt ? "Erick Murakami · Engenheiro de Software Backend (Java, Quarkus)" : "Erick Murakami · Backend Engineer (Java, Quarkus)"}
+  description={pt
+    ? "Engenheiro Backend Pleno: sistemas multi-tenant com Java, Spring Boot e Quarkus, pagamentos em Kotlin como freelancer e IA com LangChain4j."
+    : "Mid-Level Backend Engineer: multi-tenant systems with Java, Spring Boot and Quarkus, freelance payments work in Kotlin, and AI with LangChain4j."}
+>
   <section class="expertise-showcase" data-expertise-showcase>
     <div class="showcase-sticky">
       <div class="shell hero">
@@ -50,16 +57,10 @@ const projectsLede = pt
             </span>
           </p>
           <h1 class="hero-name"><span>Erick</span> <span>Murakami</span></h1>
-          {pt ? (
-            <p class="role">
-              Engenheiro Backend{" "}
-              <span class="nowrap">Pleno<span class="blue">.</span></span>
-            </p>
-          ) : (
-            <p class="role">
-              Mid-Level Backend Engineer<span class="blue">.</span>
-            </p>
-          )}
+          <p class="role">
+            {pt ? "Engenheiro de Software Backend" : "Backend Engineer"} ·{" "}
+            <span class="nowrap">Java, Spring Boot, Quarkus</span>
+          </p>
           {pt ? (
             // The box takes its height from the English text (data-ref, drawn invisibly by CSS), so a
             // longer Portuguese wording can never push the role, buttons or strip below English positions.
