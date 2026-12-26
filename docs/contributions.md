@@ -14,6 +14,9 @@ the home page (one dropdown per repository) and on the Projects page.
 Run it locally with `npm run sync:contributions`. It is idempotent: with nothing new it prints
 `Contributions unchanged.` and touches nothing. On a rate limit or error the previous data is kept.
 
+When the daily run finds changes, it commits them and starts **Publish portfolio**, which validates and deploys
+the current `main`. Without changes nothing is published. Setting `ENABLE_PAGES_DEPLOYMENT` to `false` stops this too.
+
 ## Status
 
 Merged, In review (open), Draft and Closed come from GitHub. A pull request is only "Merged" when GitHub reports a merge

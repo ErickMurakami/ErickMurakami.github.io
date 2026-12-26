@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write # Only to start Publish portfolio.
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,6 +30,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - run: node scripts/validate-content.mjs
       - name: Commit only when the data changed
+        id: commit
         run: |
           if ! git diff --quiet -- data/contributions.json; then
             git config user.name 'github-actions[bot]'
@@ -38,4 +40,11 @@ jobs:
             git fetch origin main
             git rebase origin/main
             git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+      # Publishes the current main. It still validates the commit and respects ENABLE_PAGES_DEPLOYMENT.
+      - name: Publish the refreshed data
+        if: steps.commit.outputs.changed == 'true'
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
