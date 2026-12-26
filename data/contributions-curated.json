@@ -17,6 +17,14 @@
         "pt": "Propõe um helper de testes que verifica juntos o padrão da mensagem e os parâmetros de um registro de log capturado."
       }
     },
+    "quarkusio/quarkus#59635": {
+      "category": "documentation",
+      "technologies": ["Quarkus", "Java"],
+      "description": {
+        "en": "Proposes naming seven extensions in the OIDC client and RESTEasy Classic guides, which covered them without ever mentioning them by name.",
+        "pt": "Propõe citar pelo nome sete extensões nos guias do cliente OIDC e do RESTEasy Classic, que tratavam delas sem nunca mencioná-las."
+      }
+    },
     "quarkiverse/quarkus-mcp-server#1230": {
       "category": "bug-fix",
       "technologies": ["Quarkus", "Java"],
