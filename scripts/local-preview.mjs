@@ -18,25 +18,39 @@ for (const locale of ["en", "pt"]) {
     date: `2026-11-${11 - index}`,
     category: ["Java", "Architecture", "AI"][index],
   }, pt ? `## Exemplo de artigo\n\nEste é um conteúdo local para conferir o layout de artigos. Não representa uma publicação real.\n\n## Exemplo técnico\n\nUma integração backend mantém contratos explícitos entre o caso de uso e os adapters externos.` : `## Article preview\n\nThis local content previews the article layout. It is not a published article.\n\n## Technical example\n\nA backend integration keeps explicit contracts between the use case and external adapters.`));
-  for (const [index, name] of ["Java backend", "AI integration"].entries()) {
-    add(`src/content/certifications${suffix}/local-preview-${index + 1}.md`, {
-      title: `${pt ? "Exemplo local" : "Local preview"} · ${name}`,
-      issuer: pt ? "Emissor fictício — prévia do layout" : "Sample issuer — layout preview",
-      status: "in-progress",
-      date: "2026-11-11",
-    });
-    add(`src/content/learning/local-preview-course-${locale}-${index + 1}.md`, {
-      locale,
-      kind: "course",
-      title: `${pt ? "Exemplo local" : "Local preview"} · ${name}`,
-      institution: pt ? "Instituição fictícia — prévia do layout" : "Sample institution — layout preview",
-      area: index === 0 ? "Backend" : "AI",
-      status: index === 0 ? "completed" : "in-progress",
-      ...(index === 0 ? { completionDate: "2026-11-11" } : {}),
-      approved: true,
-      order: index + 1,
-    });
-  }
+  const label = pt ? "Exemplo local" : "Local preview";
+  const issuer = pt ? "Emissor fictício" : "Sample issuer";
+  const institution = pt ? "Instituição fictícia" : "Sample institution";
+  // example.com is reserved for samples, so the links never reach a real credential.
+  const certifications = [
+    { name: pt ? "Desenvolvimento Java" : "Java Development", status: "earned", date: "2026-10-20" },
+    { name: pt ? "Fundamentos de Nuvem" : "Cloud Fundamentals", status: "earned", date: "2026-06-15" },
+    { name: pt ? "Arquitetura de Software" : "Software Architecture", status: "in-progress", date: "2026-11-11" },
+    { name: pt ? "Kubernetes para Desenvolvedores" : "Kubernetes for Developers", status: "in-progress", date: "2026-11-01" },
+  ];
+  certifications.forEach(({ name, status, date }, index) => add(`src/content/certifications${suffix}/local-preview-${index + 1}.md`, {
+    title: `${label} · ${name}`,
+    issuer,
+    status,
+    date,
+    ...(status === "earned" ? { credentialUrl: `https://example.com/credential-${index + 1}` } : {}),
+  }));
+  const courses = [
+    { name: pt ? "Microsserviços com Quarkus" : "Microservices with Quarkus", area: "Backend", completionDate: "2026-11-11" },
+    { name: pt ? "PostgreSQL avançado" : "Advanced PostgreSQL", area: pt ? "Dados" : "Data", completionDate: "2026-08-03" },
+    { name: pt ? "Integração de IA com LangChain4j" : "AI integration with LangChain4j", area: pt ? "IA" : "AI" },
+  ];
+  courses.forEach(({ name, area, completionDate }, index) => add(`src/content/learning/local-preview-course-${locale}-${index + 1}.md`, {
+    locale,
+    kind: "course",
+    title: `${label} · ${name}`,
+    institution,
+    area,
+    status: completionDate ? "completed" : "in-progress",
+    ...(completionDate ? { completionDate, certificateUrl: `https://example.com/certificate-${index + 1}` } : {}),
+    approved: true,
+    order: index + 1,
+  }));
 }
 
 const clear = process.argv.includes("--clear");

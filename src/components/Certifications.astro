@@ -41,12 +41,6 @@ const EntryHeading = embedded
 const groups = [
   { kind: "earned", title: pt ? "Obtidas" : "Earned" },
   { kind: "in-progress", title: pt ? "Em andamento" : "In progress" },
-  {
-    kind: "preview",
-    title: pt
-      ? "Exemplo local — não é uma certificação obtida"
-      : "Local preview — not an earned certification",
-  },
 ];
 ---
 
@@ -61,9 +55,7 @@ const groups = [
     <div class="post-list">
       {groups.map((group) => {
         const items = entries.filter(
-          (entry) =>
-            (entry.data.localOnly ? "preview" : entry.data.status) ===
-            group.kind,
+          (entry) => entry.data.status === group.kind,
         );
         return (
           items.length > 0 && (
@@ -73,19 +65,18 @@ const groups = [
                 <article class="post-item">
                   <p class="post-meta">
                     {entry.data.issuer}
-                    {entry.data.status === "earned" &&
-                      !entry.data.localOnly && (
-                        <>
-                          {" "}
-                          ·{" "}
-                          <time datetime={entry.data.date.toISOString()}>
-                            {entry.data.date.toLocaleDateString(
-                              pt ? "pt-BR" : "en-GB",
-                              { timeZone: "UTC" },
-                            )}
-                          </time>
-                        </>
-                      )}
+                    {entry.data.status === "earned" && (
+                      <>
+                        {" "}
+                        ·{" "}
+                        <time datetime={entry.data.date.toISOString()}>
+                          {entry.data.date.toLocaleDateString(
+                            pt ? "pt-BR" : "en-GB",
+                            { timeZone: "UTC" },
+                          )}
+                        </time>
+                      </>
+                    )}
                   </p>
                   <EntryHeading class="certification-entry-title">
                     {entry.data.title}
