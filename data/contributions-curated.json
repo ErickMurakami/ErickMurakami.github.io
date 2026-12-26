@@ -16,6 +16,14 @@
         "en": "Proposes a test helper that checks a captured log record's message pattern and parameters together.",
         "pt": "Propõe um helper de testes que verifica juntos o padrão da mensagem e os parâmetros de um registro de log capturado."
       }
+    },
+    "quarkiverse/quarkus-mcp-server#1230": {
+      "category": "bug-fix",
+      "technologies": ["Quarkus", "Java"],
+      "description": {
+        "en": "Proposes a fix for a CLI adapter build failure when a picocli option or parameter has no description, with a test for each case.",
+        "pt": "Propõe a correção de uma falha de build no adaptador de CLI quando uma opção ou parâmetro do picocli não tem descrição, com um teste para cada caso."
+      }
     }
   }
 }
