@@ -3,6 +3,28 @@
   "username": "ErickMurakami",
   "contributions": [
     {
+      "id": "quarkiverse/quarkus-mcp-server#1230",
+      "repository": "quarkiverse/quarkus-mcp-server",
+      "owner": "quarkiverse",
+      "repo": "quarkus-mcp-server",
+      "number": 1230,
+      "title": "CLI adapter: fix build failure when a description is missing",
+      "url": "https://github.com/quarkiverse/quarkus-mcp-server/pull/1230",
+      "description": "Fixes #1223.",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "createdAt": "2026-12-26T01:08:54Z",
+      "updatedAt": "2026-12-26T01:08:55Z",
+      "closedAt": null,
+      "mergedAt": null,
+      "labels": [],
+      "stack": [
+        "Quarkus",
+        "Java"
+      ]
+    },
+    {
       "id": "quarkusio/quarkus#59526",
       "repository": "quarkusio/quarkus",
       "owner": "quarkusio",
