@@ -3,6 +3,31 @@
   "username": "ErickMurakami",
   "contributions": [
     {
+      "id": "quarkusio/quarkus#59635",
+      "repository": "quarkusio/quarkus",
+      "owner": "quarkusio",
+      "repo": "quarkus",
+      "number": 59635,
+      "title": "Name seven extensions in the OIDC client and RESTEasy Classic guides",
+      "url": "https://github.com/quarkusio/quarkus/pull/59635",
+      "description": "Name seven extensions, with display name and artifact id, in the guides that cover them but never mentioned them by name.",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "createdAt": "2026-12-26T22:17:35Z",
+      "updatedAt": "2026-12-26T22:18:01Z",
+      "closedAt": null,
+      "mergedAt": null,
+      "labels": [
+        "area/docstyle",
+        "area/documentation"
+      ],
+      "stack": [
+        "Quarkus",
+        "Java"
+      ]
+    },
+    {
       "id": "quarkiverse/quarkus-mcp-server#1230",
       "repository": "quarkiverse/quarkus-mcp-server",
       "owner": "quarkiverse",
