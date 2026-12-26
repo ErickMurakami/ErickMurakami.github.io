@@ -141,7 +141,7 @@ console.log(
   `${files.length} HTML routes: canonical URLs, headings, Open Graph, internal links, anchors, assets and sitemap passed.`,
 );
 
-// Publishing requires an intentional manual opt-in; validation never deploys.
+// Publishing is dispatched by hand or by the contributions refresh; validation never deploys.
 const delivery = await readFile(".github/workflows/pages.yml", "utf8");
 assert.ok(delivery.includes("workflow_dispatch:"));
 assert.ok(!/^\s*(push|schedule|pull_request):/m.test(delivery));
@@ -152,7 +152,7 @@ assert.equal(
 const validation = await readFile(".github/workflows/validate.yml", "utf8");
 assert.ok(!validation.includes("deploy-pages"));
 console.log(
-  "Pages publication requires manual dispatch and explicit ENABLE_PAGES_DEPLOYMENT opt-in.",
+  "Pages publication requires an explicit dispatch and ENABLE_PAGES_DEPLOYMENT opt-in.",
 );
 
 assert.ok(
