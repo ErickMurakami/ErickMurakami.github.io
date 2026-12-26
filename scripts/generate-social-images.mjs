@@ -46,8 +46,8 @@ const card = ({ lang, role, now }) => `<!doctype html>
 
 // Current position mirrors src/data/experience.ts; update both together.
 const images = [
-  { file: "public/social.png", lang: "en-GB", role: "Mid-Level Backend Engineer", now: "Java Backend Developer · <b>Genesys Software</b>" },
-  { file: "public/social-pt.png", lang: "pt-BR", role: "Engenheiro Backend Pleno", now: "Desenvolvedor Backend Java · <b>Genesys Software</b>" },
+  { file: "public/social.png", lang: "en-GB", role: "Backend Engineer", now: "Java Backend Developer · <b>Genesys Software</b>" },
+  { file: "public/social-pt.png", lang: "pt-BR", role: "Engenheiro de Software Backend", now: "Desenvolvedor Backend Java · <b>Genesys Software</b>" },
 ];
 
 const browser = await chromium.launch();
