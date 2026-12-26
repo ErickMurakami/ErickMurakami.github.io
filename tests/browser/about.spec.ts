@@ -148,7 +148,7 @@ for (const prefix of ["", "/pt"]) {
 
 for (const prefix of ["", "/pt"]) {
   test(`hero leads with the name while metadata keeps the full positioning ${prefix || "en"}`, async ({ page }) => {
-    const title = prefix ? "Engenheiro Backend Pleno" : "Mid-Level Backend Engineer";
+    const title = prefix ? "Engenheiro de Software Backend" : "Backend Engineer";
     await page.goto(`${prefix}/`);
     await expect(page.locator("h1")).toHaveText("Erick Murakami");
     await expect(page.locator(".hero .role")).toHaveText(
@@ -162,7 +162,7 @@ for (const prefix of ["", "/pt"]) {
     for (const meta of ['meta[name="description"]', 'meta[property="og:description"]'])
       await expect(page.locator(meta)).toHaveAttribute(
         "content",
-        prefix ? /^Engenheiro Backend Pleno.*multi-tenant.*pagamentos.*LangChain4j/ : /^Mid-Level Backend Engineer.*multi-tenant.*payments.*LangChain4j/,
+        prefix ? /^Engenheiro de Software Backend.*multi-tenant.*pagamentos.*LangChain4j/ : /^Backend Engineer.*multi-tenant.*payments.*LangChain4j/,
       );
   });
 }
