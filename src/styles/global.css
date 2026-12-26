@@ -29,7 +29,8 @@
   --chapter-projects: #e3e7ee;
   --chapter-writing: #f3f5f9;
   --chapter-about: #e6eaf1;
-  --chapter-contact: #dfe4ec;
+  /* Contact only (homepage section and /contact/), the same in both themes. */
+  --chapter-contact: #241f8c;
   --surface: var(--chapter-expertise);
   --radius: 3px;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -65,7 +66,6 @@
   --chapter-projects: #110f16;
   --chapter-writing: #09080c;
   --chapter-about: #0f0d13;
-  --chapter-contact: #14121a;
 }
 @theme inline {
   --color-background: var(--background);

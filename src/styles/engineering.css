@@ -5,7 +5,7 @@
 /* ------------------------------------------------------------------
    Chapter surfaces. Sections are separated by tone, not by rules:
    near-black hero, charcoal focus, slate projects, deep writing,
-   grey about, muted cobalt contact. Inner pages continue the tone
+   grey about, deep indigo contact. Inner pages continue the tone
    of the chapter they belong to.
    ------------------------------------------------------------------ */
 .home-band { position: relative; background: var(--chapter-surface); }
@@ -14,20 +14,19 @@
 .home-band-writing { --chapter-surface: var(--chapter-writing); }
 .home-band-opensource { --chapter-surface: var(--chapter-expertise); }
 .home-band-about { --chapter-surface: var(--chapter-about); }
-/* Contact is a cobalt chapter on the homepage and on its own page. */
+/* Contact is an indigo chapter (--chapter-contact) on the homepage and on its own page. */
 .home-band-contact, .portfolio-page[data-page-section="contact"] {
-  --chapter-surface: #2346d6; --chapter-index: #dbe3ff;
+  --chapter-surface: var(--chapter-contact); --chapter-index: #dbe3ff;
   --foreground: #ffffff; --muted-foreground: #dbe3ff; --border: rgb(255 255 255 / .28); --border-strong: rgb(255 255 255 / .6);
   --link: #ffffff;
-  /* Lava on cobalt: white with pale blue blobs, so hovers stay visible. */
+  /* Lava on indigo: white with pale blue blobs, so hovers stay visible. */
   --lava-base: #ffffff; --lava-1: #c9d5ff; --lava-2: #e6ecff; --lava-3: #b4c4ff;
   color: var(--foreground);
 }
-:root.dark :is(.home-band-contact, .portfolio-page[data-page-section="contact"]) { --chapter-surface: #2346d6; }
 :is(.home-band-contact, .portfolio-page[data-page-section="contact"]) .chapter-heading { font-size: clamp(3rem, 9vw, 8.5rem); line-height: .88; letter-spacing: -.065em; font-weight: 600; margin-bottom: clamp(32px, 5vw, 64px); }
 .home-band-contact .chapter-heading .chapter-no { padding-top: .5em; }
-/* The cobalt chapter's heading carries the same slow lava flow as the hero name,
-   in pale blue blobs on white so it stays legible on the cobalt surface. */
+/* The contact chapter's heading carries the same slow lava flow as the hero name,
+   in pale blue blobs on white so it stays legible on the indigo surface. */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   :is(.home-band-contact, .portfolio-page[data-page-section="contact"]) .chapter-heading {
     background:
@@ -436,7 +435,7 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 .contact-links a:hover .contact-arrow { color: var(--link); transform: translate(2px, -2px); }
 
 /* ------------------------------------------------------------------
-   Contact page: the cobalt chapter as a composed page. Email leads as the
+   Contact page: the indigo chapter as a composed page. Email leads as the
    most direct channel; the other channels sit in a tile row; the waveform
    strip closes it in pale blue and white.
    ------------------------------------------------------------------ */
@@ -459,7 +458,7 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 .contact-tiles .contact-arrow { position: absolute; top: 22px; right: 20px; }
 .contact-email-label { display: inline-flex; align-items: center; gap: 10px; color: var(--muted-foreground); }
 .contact-tile-mark { display: inline-grid; place-items: center; width: 32px; height: 32px; color: var(--foreground); }
-/* Brand marks in white so they sit on the cobalt surface like the type. */
+/* Brand marks in white so they sit on the indigo surface like the type. */
 .contact-tile-mark img { width: 28px; height: 28px; filter: brightness(0) invert(1); }
 .contact-signal { grid-column: 1 / -1; --wave-rest: #9fb2ff; --cobalt: #ffffff; color: #9fb2ff; }
 @media (max-width: 900px) {

@@ -22,7 +22,7 @@ Substitua a data e a URL pelos dados reais. A URL deve usar HTTPS e apontar para
 
 Defina `draft: false` para publicar. O padrão é rascunho. `localOnly: true` permite visualizar apenas no servidor de desenvolvimento, sem incluir no build de produção. Publicações e traduções são independentes.
 
-About apresenta todas as certificações publicadas, separando `status: earned` (obtidas) de `status: in-progress` (em andamento). Certificações obtidas exigem URL de verificação. Para uma certificação em andamento, a URL é opcional; o campo `date` indica o início da preparação e não é exibido como data de obtenção. Os exemplos `localOnly` aparecem em um grupo explicitamente identificado como prévia, sem alegar obtenção. As URLs legadas `/certifications/` e `/pt/certifications/` continuam disponíveis. Não é necessário serviço externo ou backend.
+About apresenta todas as certificações publicadas, separando `status: earned` (obtidas) de `status: in-progress` (em andamento). Certificações obtidas exigem URL de verificação. Para uma certificação em andamento, a URL é opcional; o campo `date` indica o início da preparação e não é exibido como data de obtenção. Os exemplos `localOnly` aparecem nos mesmos grupos, apenas no servidor de desenvolvimento, e o título os identifica como “Exemplo local”. As URLs legadas `/certifications/` e `/pt/certifications/` continuam disponíveis. Não é necessário serviço externo ou backend.
 
 ## Prévia local
 
