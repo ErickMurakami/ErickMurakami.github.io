@@ -27,7 +27,7 @@ const current = experience[0];
 const introEn =
   "I build multi-tenant platforms in Java at Genesys Software, maintain a freelance payment app in Kotlin, and contribute to Quarkus.";
 const stack = ["Java", "Quarkus", "Spring Boot", "PostgreSQL", "Docker", "LangChain4j"];
-// Chapter numbers follow the sections actually rendered (Writing is conditional).
+// Chapter numbers follow the sections actually rendered (Articles is conditional).
 const hasContributions = getAllContributions(locale).length > 0;
 const chapterNumbers = ["focus", "projects", ...(hasContributions ? ["opensource"] : []), ...(posts.length ? ["writing"] : []), "about", "contact"];
 const number = (key: string) => String(chapterNumbers.indexOf(key) + 1).padStart(2, "0");

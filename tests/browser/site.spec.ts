@@ -280,7 +280,7 @@ test("blog stays hidden unless that language has published articles", async ({
     await expect(page.locator("#blog")).toHaveCount(published ? 1 : 0);
     await expect(
       page.locator(".primary-nav").getByRole("link", {
-        name: home === "/pt/" ? "Artigos" : "Writing",
+        name: home === "/pt/" ? "Artigos" : "Articles",
         exact: true,
       }),
     ).toHaveCount(published ? 1 : 0);
@@ -288,7 +288,7 @@ test("blog stays hidden unless that language has published articles", async ({
       await page
         .locator(".primary-nav")
         .getByRole("link", {
-          name: home === "/pt/" ? "Artigos" : "Writing",
+          name: home === "/pt/" ? "Artigos" : "Articles",
           exact: true,
         })
         .click();

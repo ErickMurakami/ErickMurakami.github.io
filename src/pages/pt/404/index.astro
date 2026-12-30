@@ -1,13 +1,19 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
+import { getPublishedPosts } from "../../../lib/blog";
+const hasArticles = (await getPublishedPosts("pt")).length > 0;
 ---
 
-<Layout title="Página não encontrada">
+<Layout
+  title="Página não encontrada"
+  description="Esta página não existe no portfólio de Erick Murakami. O endereço pode estar incorreto ou a página pode ter mudado de lugar."
+>
   <section class="shell section page-intro">
     <h1>Página não encontrada.</h1>
-    <p class="page-lede">Volte ao portfólio para encontrar projetos e notas técnicas.</p>
-    <a class="button primary" href="/pt/">
-      Voltar ao início →
-    </a>
+    <p class="page-lede">O endereço pode estar incorreto ou a página pode ter mudado de lugar.</p>
+    <div class="page-actions">
+      <a class="button primary" href="/pt/">Voltar ao início →</a>
+      {hasArticles && <a class="text-link" href="/pt/blog/">Ver todos os artigos</a>}
+    </div>
   </section>
 </Layout>

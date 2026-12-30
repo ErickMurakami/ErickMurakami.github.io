@@ -88,7 +88,7 @@ test("header and footer use EM branding and a compact primary menu", async ({
     const labels = await page.locator(".primary-nav a").allTextContents();
     expect(labels.map((label) => label.trim())).toEqual(
       home === "/"
-        ? ["Projects", "Writing", "About", "Contact"]
+        ? ["Projects", "Articles", "About", "Contact"]
         : ["Projetos", "Artigos", "Sobre", "Contato"],
     );
   }
