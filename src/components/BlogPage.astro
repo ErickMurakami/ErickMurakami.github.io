@@ -21,10 +21,9 @@ const estimate = post ? readingTime(post.body).minutes : 1;
 const listingDescription = pt
   ? "Artigos de Erick Murakami sobre desenvolvimento de software."
   : "Articles by Erick Murakami about software development.";
-// The same article in the other language, when it exists, reserves the space its wording needs.
+// The same article in the other language: its title and reading time reserve the space they need.
+// Rows and intros do not, because the reserved lines showed up as uneven gaps.
 const otherPosts = new Map((await getPublishedPosts(pt ? "en" : "pt")).map((entry) => [entry.id, entry]));
-const otherDate = (date: Date) =>
-  date.toLocaleDateString(pt ? "en-GB" : "pt-BR", { timeZone: "UTC", day: "2-digit", month: "short", year: "numeric" });
 const otherMinutes = (body = "") => `${readingTime(body).minutes} ${pt ? "min read" : "min de leitura"}`;
 const formatDate = (date: Date, long = false) =>
   date.toLocaleDateString(pt ? "pt-BR" : "en-GB", {
@@ -36,13 +35,14 @@ const formatDate = (date: Date, long = false) =>
 ---
 
 <Layout
-  title={post?.data.title ?? "Blog"}
+  title={post?.data.title ?? (pt ? "Artigos" : "Articles")}
   articleTitle={post?.data.title}
   titleReference={post ? otherPosts.get(post.id)?.data.title : undefined}
   pageTitle={post ? undefined : pt ? "Artigos" : "Articles"}
   socialImage={post?.data.socialImage}
   socialImageAlt={post?.data.socialImageAlt}
   description={post?.data.description ?? listingDescription}
+  publishedAt={post?.data.date}
 >
   {post ? (
     <div class="shell section article-page reading-layout">
@@ -54,7 +54,7 @@ const formatDate = (date: Date, long = false) =>
             <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, true)}</time>
             <span class="reading-time"> · {estimate} {pt ? "min de leitura" : "min read"}</span>
           </p>
-          <LangSized as="p" class="intro" reference={otherPosts.get(post.id)?.data.description}>{post.data.description}</LangSized>
+          <p class="intro">{post.data.description}</p>
         </header>
         {Content && <Content />}
       </article>
@@ -65,13 +65,13 @@ const formatDate = (date: Date, long = false) =>
         {posts.map((entry) => (
           <li class="post-item">
             <div>
-              <LangSized as="p" class="post-meta" reference={otherPosts.has(entry.id) ? `${otherDate(entry.data.date)} · ${otherPosts.get(entry.id)?.data.category}` : undefined}>
+              <p class="post-meta">
                 <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time> · {entry.data.category}
-              </LangSized>
-              <LangSized as="h2" reference={otherPosts.get(entry.id)?.data.title}>
+              </p>
+              <h2>
                 <a href={`${home}blog/${entry.id}/`}>{entry.data.title}</a>
-              </LangSized>
-              <LangSized as="p" reference={otherPosts.get(entry.id)?.data.description}>{entry.data.description}</LangSized>
+              </h2>
+              <p>{entry.data.description}</p>
             </div>
             <LangSized
               as="p"
