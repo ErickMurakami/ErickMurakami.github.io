@@ -107,3 +107,17 @@ test("a malformed section link does not break the page", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   expect(errors).toEqual([]);
 });
+
+test("the phone menu folds away while reading and returns at the top", async ({ page }) => {
+  for (const [width, folds] of [[390, true], [1440, false]] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(article);
+    const menu = page.locator(".primary-nav a").first();
+    await expect(menu).toBeVisible();
+    await page.evaluate(() => scrollTo({ top: 900, behavior: "instant" }));
+    await expect(menu).toBeVisible({ visible: !folds });
+    await expect(page.locator(".case-back")).toBeVisible();
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await expect(menu).toBeVisible();
+  }
+});

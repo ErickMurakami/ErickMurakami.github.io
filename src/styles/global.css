@@ -300,10 +300,10 @@ html[data-hx-brand]:has(.portfolio-home) .header:not(.name-away) .brand > .brand
 .case-bar-article .case-title { font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 500; line-height: 1.1; letter-spacing: -.04em; max-width: 30ch; }
 .is-compact .case-bar { padding-block: 8px 14px; gap: 2px; }
 .is-compact .case-title, .is-compact .case-bar-article .case-title { font-size: 1.375rem; font-weight: 500; line-height: 1.1; letter-spacing: -.025em; max-width: none; }
-/* Once measured (navigation.ts), the bar's height and the margin below it change together and always add
+/* Once measured (navigation.ts), the bar's height (with the menu row on phones) and the margin below it change together and always add
    up to the full size, so the page never moves while the title shrinks. */
 .listing-bar[data-bar] { transition: margin-bottom var(--dur-base) var(--ease); }
-[data-bar].is-compact { margin-bottom: calc(var(--bar-full) - var(--bar-compact)); }
+[data-bar].is-compact { margin-bottom: var(--bar-lost); }
 [data-bar] .case-bar { height: var(--bar-full); overflow-y: clip; transition-property: height, padding, gap; }
 [data-bar].is-compact .case-bar { height: var(--bar-compact); }
 [data-bar="measuring"] .case-bar { height: auto; }
@@ -405,6 +405,12 @@ html:has(.listing-bar) { overflow-anchor: none; }
     justify-content: space-between; font-size: 14px; border-top: 1px solid var(--border);
   }
   .primary-nav a::after { bottom: 6px; }
+  /* While reading an article or case study the menu row folds away; it returns at the top of the page. */
+  .header[data-bar] .primary-nav {
+    height: 45px; overflow-y: clip;
+    transition: height var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), visibility var(--dur-base);
+  }
+  .header[data-bar].is-compact .primary-nav { height: 1px; border-color: transparent; visibility: hidden; }
   .case-bar { gap: 6px; padding-block: 10px 18px; }
   .case-title { font-size: clamp(2.5rem, 12vw, 3.5rem); }
   .case-bar-article .case-title { font-size: 1.75rem; }

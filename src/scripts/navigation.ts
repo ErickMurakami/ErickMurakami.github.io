@@ -42,11 +42,12 @@ function initializeHeader() {
       if (compactTarget.offsetWidth === measuredWidth) return;
       const compact = compactTarget.classList.contains("is-compact");
       compactTarget.dataset.bar = "measuring";
-      const [full] = heights(false);
+      const [full, fullTarget] = heights(false);
       const [small, smallTarget] = heights(true);
       compactTarget.classList.toggle("is-compact", compact);
       compactTarget.style.setProperty("--bar-full", `${full}px`);
       compactTarget.style.setProperty("--bar-compact", `${small}px`);
+      compactTarget.style.setProperty("--bar-lost", `${fullTarget - smallTarget}px`);
       // Anchors land below the compact bar, which is what covers the text once the page has moved.
       if (caseBar) document.documentElement.style.setProperty("--anchor-offset", `${smallTarget + 16}px`);
       compactTarget.dataset.bar = "settling";
