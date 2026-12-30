@@ -1,4 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+const article = '/blog/shared-schema-vs-schema-per-tenant/';
 
 for (const prefix of ['', '/pt']) {
   for (const width of [390, 1440]) {
@@ -38,3 +40,70 @@ for (const prefix of ['', '/pt']) {
     }
   }
 }
+
+// Document position of the content, sampled on every frame while the title bar shrinks and grows back.
+async function contentDrift(page: Page, selector: string) {
+  return page.evaluate(async (selector) => {
+    const content = document.querySelector<HTMLElement>(selector)!;
+    const bar = document.querySelector<HTMLElement>("[data-listing-bar]") ?? document.querySelector<HTMLElement>(".header")!;
+    const start = content.getBoundingClientRect().top + scrollY;
+    const heights: number[] = [];
+    let drift = 0;
+    for (const y of [80, 160, 0]) {
+      scrollTo({ top: y, behavior: "instant" });
+      for (let i = 0; i < 40; i++) {
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        drift = Math.max(drift, Math.abs(content.getBoundingClientRect().top + scrollY - start));
+        heights.push(bar.getBoundingClientRect().height);
+      }
+    }
+    return { drift, shrunkBy: Math.max(...heights) - Math.min(...heights) };
+  }, selector);
+}
+
+for (const width of [390, 1440]) {
+  test(`content stays still while the title bar shrinks at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [route, selector] of [
+      [article, ".note"],
+      [`/pt${article}`, ".note"],
+      ["/projects/econolyze/", "main > *"],
+      ["/blog/", ".listing-page"],
+    ]) {
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      const { drift, shrunkBy } = await contentDrift(page, selector);
+      expect(shrunkBy, route).toBeGreaterThan(20);
+      expect(drift, route).toBeLessThan(1);
+    }
+  });
+
+  test(`contents links land just below the compact title at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(article);
+    const hash = await page.locator("[data-toc] a").nth(3).getAttribute("href");
+    for (const direct of [false, true]) {
+      if (direct) {
+        await page.goto("/");
+        await page.goto(article + hash);
+      } else await page.evaluate((hash) => { location.hash = hash; }, hash!);
+      await expect
+        .poll(() =>
+          page.evaluate((id) => {
+            const gap = document.getElementById(id)!.getBoundingClientRect().top - document.querySelector(".header")!.getBoundingClientRect().bottom;
+            return gap >= 0 && gap <= 40;
+          }, decodeURIComponent(hash!.slice(1))),
+        )
+        .toBe(true);
+    }
+  });
+}
+
+test("a malformed section link does not break the page", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(`${article}#%`);
+  await page.locator(".theme").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  expect(errors).toEqual([]);
+});

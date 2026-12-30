@@ -27,12 +27,44 @@ function initializeHeader() {
   const caseBar = document.querySelector("[data-case-bar]");
   // Case studies and articles compact the header; listings compact their own bar.
   const compactTarget = caseBar ? header : document.querySelector<HTMLElement>("[data-listing-bar]");
+  let fitBar: (() => void) | undefined;
+  if (!caseBar) document.documentElement.style.removeProperty("--anchor-offset");
   if (compactTarget && header) {
+    // The bar is sticky but in flow, so shrinking it would pull the page up under the reader. Both
+    // heights are measured here; the CSS then trades the lost height for an equal bottom margin.
+    const bar = compactTarget.querySelector<HTMLElement>(".case-bar")!;
+    let measuredWidth = 0;
+    const heights = (compact: boolean) => {
+      compactTarget.classList.toggle("is-compact", compact);
+      return [bar.getBoundingClientRect().height, compactTarget.getBoundingClientRect().height];
+    };
+    fitBar = () => {
+      if (compactTarget.offsetWidth === measuredWidth) return;
+      const compact = compactTarget.classList.contains("is-compact");
+      compactTarget.dataset.bar = "measuring";
+      const [full] = heights(false);
+      const [small, smallTarget] = heights(true);
+      compactTarget.classList.toggle("is-compact", compact);
+      compactTarget.style.setProperty("--bar-full", `${full}px`);
+      compactTarget.style.setProperty("--bar-compact", `${small}px`);
+      // Anchors land below the compact bar, which is what covers the text once the page has moved.
+      if (caseBar) document.documentElement.style.setProperty("--anchor-offset", `${smallTarget + 16}px`);
+      compactTarget.dataset.bar = "settling";
+      measuredWidth = compactTarget.offsetWidth; // Reading it applies the sizes before transitions resume.
+      compactTarget.dataset.bar = "fitted";
+    };
+    // A late font can change how the title wraps.
+    document.fonts?.ready.then(() => {
+      if (signal.aborted) return;
+      measuredWidth = 0;
+      fitBar?.();
+    });
     const updateReadingHeader = () =>
       compactTarget.classList.toggle("is-compact", window.scrollY > 64);
     if (readingPosition)
       compactTarget.classList.toggle("is-compact", readingPosition.y > 64);
     else updateReadingHeader();
+    fitBar();
     window.addEventListener("scroll", updateReadingHeader, {
       passive: true,
       signal,
@@ -43,6 +75,7 @@ function initializeHeader() {
       const height = header.getBoundingClientRect().height;
       document.documentElement.style.setProperty("--header-height", `${height}px`);
       document.documentElement.style.setProperty("--header-offset", `${height + 16}px`);
+      fitBar?.();
     });
     resizeObserver.observe(header);
   }
@@ -210,6 +243,26 @@ function revealSection(target: HTMLElement, behavior: ScrollBehavior = "instant"
 function revealProjects(behavior: ScrollBehavior = "instant") {
   const projects = document.getElementById("projects");
   if (projects) revealSection(projects, behavior);
+}
+// A link straight to a section is placed by the browser before the title bar has been measured, which
+// leaves the heading behind it. Place it again once loaded, unless this is a reload or the reader has moved.
+{
+  const entry = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (location.hash && entry?.type === "navigate" && document.querySelector("[data-case-bar]")) {
+    let moved = false;
+    const reader = new AbortController();
+    for (const type of ["wheel", "touchstart", "keydown", "pointerdown"])
+      window.addEventListener(type, () => { moved = true; }, { passive: true, signal: reader.signal });
+    const place = () => {
+      if (!moved) document.querySelector(":target")?.scrollIntoView({ behavior: "instant" });
+    };
+    // The browser makes its own final placement just after load, so wait two frames for it.
+    const finish = () => document.fonts.ready.then(() =>
+      requestAnimationFrame(() => requestAnimationFrame(() => { place(); reader.abort(); })));
+    place();
+    if (document.readyState === "complete") finish();
+    else window.addEventListener("load", finish, { once: true });
+  }
 }
 let projectNavigation = false;
 let firstPageLoad = true;
