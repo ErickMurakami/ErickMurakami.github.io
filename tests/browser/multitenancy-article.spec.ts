@@ -9,9 +9,11 @@ for (const locale of ["en", "pt"] as const) {
   const other = locale === "pt" ? "/" : "/pt/";
   test(`${locale}: published article, diagrams, metadata and translated navigation`, async ({ page, request }) => {
     await page.goto(home);
-    await expect(page.locator(`#blog a[href="${home}blog/${slug}/"]`)).toBeVisible();
     await expect(page.locator('.primary-nav a[href$="#blog"]')).toBeVisible();
-    await page.locator(`#blog a[href="${home}blog/${slug}/"]`).click();
+    // The home page only previews the newest articles, so older ones are reached through the full listing.
+    await page.locator(`#blog a.text-link[href="${home}blog/"]`).click();
+    await expect(page).toHaveURL(`${home}blog/`);
+    await page.locator(`.listing-page a[href="${home}blog/${slug}/"]`).click();
     await expect(page).toHaveURL(`${home}blog/${slug}/`);
     const minutes = readingTime(readFileSync(`src/content/${locale === "pt" ? "notes-pt" : "notes"}/${slug}.md`, "utf8")).minutes;
     await expect(page.locator('.reading-time')).toHaveText(`· ${minutes} ${locale === 'pt' ? 'min de leitura' : 'min read'}`);
