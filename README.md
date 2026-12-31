@@ -19,7 +19,7 @@ npx playwright install chromium
 npm run test:browser           # responsive, axe, keyboard, theme, no-JS checks
 ```
 
-Linux CI uses Ubuntu 24.04's preinstalled Chromium system libraries and downloads the locked browser with `npx playwright install chromium`. This avoids fetching optional font packages from Ubuntu mirrors during validation. Dependency versions are locked; Inter fonts are self-hosted. Runtime JavaScript handles theme behaviour, section navigation, scroll reveals, image enlargement, the compact sticky project heading, the contents rail on case studies and articles, and code-block copy buttons; there is no React hydration, backend, external font request or analytics.
+Linux CI uses Ubuntu 24.04's preinstalled Chromium system libraries and downloads the locked browser with `npx playwright install chromium`. This avoids fetching optional font packages from Ubuntu mirrors during validation. Dependency versions are locked; Inter fonts are self-hosted. Runtime JavaScript handles theme behaviour, section navigation, scroll reveals, image enlargement, the compact sticky project heading, the contents rail on case studies and articles, and code-block copy buttons; there is no React hydration, backend or external font request. Page views are measured with Umami Analytics, loaded from `cloud.umami.is` in `src/layouts/Layout.astro`.
 
 ## Navigation and reading
 
