@@ -264,7 +264,7 @@ test("Projects header links skip the sticky sequence and language swaps keep the
   await assertHeading();
   await expectSameDocument(page);
   await page.locator("#projects .project-card h3 a").first().click();
-  await expect(page).toHaveURL(/\/pt\/projects\/econolyze\/$/);
+  await expect(page).toHaveURL(/\/pt\/projects\/quarkus-portfolio-rag-advisor\/$/);
   await page.locator(".case-back").click();
   await expect(page).toHaveURL(/\/pt\/projects\/$/);
   await expect(page.locator("h1")).toHaveText("Projetos");

@@ -4,7 +4,7 @@ repo: "Econolyze"
 description: "Personal finance backend that records payments and updates account balances in a reactive transaction."
 focus: "Reactive financial workflows"
 stack: ["Java 21", "Quarkus", "PostgreSQL", "Mutiny"]
-order: 1
+order: 3
 ---
 
 ## Overview

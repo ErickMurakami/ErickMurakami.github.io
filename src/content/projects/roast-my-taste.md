@@ -4,7 +4,7 @@ repo: "RoastMyTaste"
 description: "An AI music roaster built with Java, Spring Boot and Spring AI, combining Spotify OAuth2, listening preferences and multilingual comedy."
 focus: "OAuth2 integration & structured AI"
 stack: ["Java 25", "Spring Boot", "Spring Security", "Spring AI", "Groq", "Spotify API"]
-order: 5
+order: 6
 ---
 
 ## Overview
