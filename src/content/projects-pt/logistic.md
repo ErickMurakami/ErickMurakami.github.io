@@ -4,7 +4,7 @@ repo: "Logistic"
 description: "API de entregas com transições de status validadas, cache Redis e eventos de envio publicados após o commit."
 focus: "Regras de domínio e entrega de eventos"
 stack: ["Java 21", "Spring Boot", "PostgreSQL", "Redis", "RabbitMQ"]
-order: 2
+order: 4
 ---
 
 ## Visão geral

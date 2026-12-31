@@ -4,7 +4,7 @@ repo: "quarkus-schema-per-tenant"
 description: "API de clientes que seleciona o schema PostgreSQL pelo tenant do JWT, com migrações Flyway por tenant."
 focus: "Isolamento entre tenants e persistência"
 stack: ["Java 25", "Quarkus", "Hibernate ORM", "PostgreSQL", "Flyway"]
-order: 4
+order: 2
 ---
 
 ## Visão geral

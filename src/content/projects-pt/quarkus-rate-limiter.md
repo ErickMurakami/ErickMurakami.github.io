@@ -4,7 +4,7 @@ repo: "quarkus-rate-limiter"
 description: "Experimento de controle de requisições que compara janelas fixas e deslizantes com scripts Lua atômicos no Redis."
 focus: "Limitação atômica de requisições"
 stack: ["Java 21", "Quarkus", "Redis", "Lua", "OpenTelemetry"]
-order: 3
+order: 5
 ---
 
 ## Visão geral

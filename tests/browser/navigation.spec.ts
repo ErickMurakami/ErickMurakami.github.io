@@ -264,7 +264,7 @@ test("Projects header links skip the sticky sequence and language swaps keep the
   await assertHeading();
   await expectSameDocument(page);
   await page.locator("#projects .project-card h3 a").first().click();
-  await expect(page).toHaveURL(/\/pt\/projects\/econolyze\/$/);
+  await expect(page).toHaveURL(/\/pt\/projects\/quarkus-portfolio-rag-advisor\/$/);
   await page.locator(".case-back").click();
   await expect(page).toHaveURL(/\/pt\/projects\/$/);
   await expect(page.locator("h1")).toHaveText("Projetos");
@@ -291,3 +291,34 @@ test("a failed client fetch falls back to an ordinary document navigation", asyn
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
   expect(intercepted).toBe(true);
 });
+
+for (const [prefix, contact, projects] of [["/", "Get in touch", "View projects"], ["/pt/", "Contato", "Ver projetos"]] as const) {
+  for (const width of [390, 1440]) {
+    test(`hero links reach their sections: ${prefix} at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      for (const [name, section] of [[contact, "contact"], [projects, "projects"]]) {
+        await page.goto(prefix);
+        await page.locator(".hero").getByRole("link", { name }).click();
+        await expect(page.locator(`#${section} h2`).first()).toBeInViewport();
+        await expect(page).toHaveURL(prefix);
+      }
+    });
+  }
+}
+
+for (const [prefix, cv, file] of [["/", "View CV", "erick-murakami-resume-en.pdf"], ["/pt/", "Ver currículo", "erick-murakami-curriculo-pt.pdf"]] as const) {
+  test(`home contact links show one CV and carry the lava lamp on hover: ${prefix}`, async ({ page }) => {
+    await page.goto(prefix);
+    await expect(page.locator('#contact a[href$=".pdf"]')).toHaveCount(1);
+    await expect(page.locator("#contact").getByRole("link", { name: cv })).toHaveAttribute("href", `/resume/${file}`);
+    for (const links of [page.locator(".hero-icons a"), page.locator("#contact .contact-links a")]) {
+      await expect(links).toHaveCount(4);
+      for (const link of await links.all()) {
+        const lava = () => link.locator(".lava-icon").evaluate((el) => getComputedStyle(el, "::before").opacity);
+        expect(await lava()).toBe("0");
+        await link.hover();
+        await expect.poll(lava).toBe("1");
+      }
+    }
+  });
+}

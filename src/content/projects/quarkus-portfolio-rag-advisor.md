@@ -4,7 +4,7 @@ repo: "quarkus-portfolio-rag-advisor"
 description: "Experimental RAG application that indexes GitHub READMEs in PostgreSQL with pgvector and retrieves evidence about a developer's portfolio through semantic search."
 focus: "Vector search & RAG"
 stack: ["Java 21", "Quarkus", "PostgreSQL", "pgvector", "LangChain4j", "Gemini Embeddings", "Groq", "Flyway"]
-order: 6
+order: 1
 ---
 
 ## Overview

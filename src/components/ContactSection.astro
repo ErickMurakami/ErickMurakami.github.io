@@ -1,6 +1,7 @@
 ---
 import SignalStrip from "./SignalStrip.astro";
 import Icon from "./Icon.astro";
+import LavaIcon from "./LavaIcon.astro";
 import { experience } from "../data/experience";
 interface Props {
   locale: "en" | "pt";
@@ -39,6 +40,16 @@ const channels = [
     name: "Currículo · Português",
     detail: "PDF",
     href: "/resume/erick-murakami-curriculo-pt.pdf",
+  },
+];
+// The home chapter shows icons and only the CV in the page's language; the contact page lists both CVs.
+const homeChannels = [
+  ...channels.filter((c) => !c.href.endsWith(".pdf")),
+  {
+    name: pt ? "Ver currículo" : "View CV",
+    detail: pt ? "Ver currículo · PDF" : "View CV · PDF",
+    href: pt ? "/resume/erick-murakami-curriculo-pt.pdf" : "/resume/erick-murakami-resume-en.pdf",
+    logo: undefined,
   },
 ];
 ---
@@ -87,14 +98,16 @@ const channels = [
     </Heading>
     <div class="section-rail home-section-intro"></div>
     <ul class="contact-links resume-links">
-      {channels.map((channel) => (
+      {homeChannels.map((channel) => (
         <li>
           <a
             href={channel.href}
             target={channel.href.startsWith("mailto:") ? undefined : "_blank"}
             rel={channel.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+            aria-label={channel.detail.includes(channel.name) ? undefined : `${channel.name}: ${channel.detail}`}
+            title={channel.name}
           >
-            <span class="contact-name">{channel.name}</span>
+            <LavaIcon logo={channel.logo} name={channel.href.startsWith("mailto:") ? "mail" : "file"} />
             <span class="contact-detail">{channel.detail}</span>
             <svg class="contact-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
           </a>

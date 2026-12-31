@@ -4,7 +4,7 @@ O menu principal contém Projects / Projetos, Writing / Artigos, About / Sobre e
 
 Projetos, Formação e cursos, Sobre e Contato têm páginas em `/projects/`, `/courses/`, `/about/` e `/contact/`, com equivalentes sob `/pt/`. Os estudos de caso retornam à galeria de projetos. A troca de idioma preserva a página equivalente.
 
-A navegação para as seções da home considera o espaço ocupado pelo cabeçalho fixo. Cliques comuns no menu, em “Ver projetos” e no contato do rodapé rolam sem acrescentar uma âncora à URL nem criar entradas no histórico. A troca de idioma preserva a posição na seção. Os links HTML mantêm âncoras como fallback sem JavaScript e para links diretos. About continua abrindo sua página própria. A rolagem é suave, exceto com movimento reduzido ativado.
+A navegação para as seções da home considera o espaço ocupado pelo cabeçalho fixo. Cliques comuns no menu, em “Ver projetos” e “Contato” no hero e no contato do rodapé rolam sem acrescentar uma âncora à URL nem criar entradas no histórico. A troca de idioma preserva a posição na seção. Os links HTML mantêm âncoras como fallback sem JavaScript e para links diretos. About continua abrindo sua página própria. A rolagem é suave, exceto com movimento reduzido ativado.
 
 A home mostra todos os estudos de caso, seguindo o campo `order`. “Ver todos os projetos” abre a galeria completa, que também inclui repositórios sincronizados aprovados sem estudo de caso. Writing mostra os três artigos mais recentes na home e todos na listagem. Formação e certificações ficam dentro de About. As páginas legadas `/courses/` e `/certifications/` (esta somente quando houver conteúdo publicado), suas traduções e as âncoras `#courses`, `#certifications` e `#about` permanecem disponíveis.
 
