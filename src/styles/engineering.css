@@ -190,6 +190,10 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 .hero-links a { font-size: 14px; }
 /* The CV link keeps the English box in every language ("View CV" is narrower than "Ver currículo"), so the links row and the buttons never reflow; the longer label simply extends to the right. The width sits on the list item, so the link itself stays aligned with GitHub and LinkedIn. */
 .hero-links li:has(.hero-resume) { inline-size: calc(5.22 * 14px); white-space: nowrap; }
+/* The contact link follows it: Portuguese gives the CV the 1.89 units it needs and takes them from the shorter "Contato", so the row is equally wide (and wraps alike) in both languages. */
+.hero-links li:has(.hero-contact) { inline-size: calc(7.3 * 14px); white-space: nowrap; }
+.hero-links li:has(.hero-resume):lang(pt) { inline-size: calc(7.11 * 14px); }
+.hero-links li:has(.hero-contact):lang(pt) { inline-size: calc(5.41 * 14px); }
 
 /* Production waveform behind the hero, held back to a texture. */
 .circuit-field {

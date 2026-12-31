@@ -291,3 +291,17 @@ test("a failed client fetch falls back to an ordinary document navigation", asyn
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
   expect(intercepted).toBe(true);
 });
+
+for (const [prefix, contact, projects] of [["/", "Get in touch", "View projects"], ["/pt/", "Contato", "Ver projetos"]] as const) {
+  for (const width of [390, 1440]) {
+    test(`hero links reach their sections: ${prefix} at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      for (const [name, section] of [[contact, "contact"], [projects, "projects"]]) {
+        await page.goto(prefix);
+        await page.locator(".hero").getByRole("link", { name }).click();
+        await expect(page.locator(`#${section} h2`).first()).toBeInViewport();
+        await expect(page).toHaveURL(prefix);
+      }
+    });
+  }
+}
