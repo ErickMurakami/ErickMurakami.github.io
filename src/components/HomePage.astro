@@ -9,6 +9,7 @@ import ExpertiseGrid from "./ExpertiseGrid.astro";
 import BlogPreview from "./BlogPreview.astro";
 import OpenSource from "./OpenSource.astro";
 import ChapterBar from "./ChapterBar.astro";
+import LavaIcon from "./LavaIcon.astro";
 import Layout from "../layouts/Layout.astro";
 import { getPublishedPosts } from "../lib/blog";
 import { getAllContributions } from "../lib/open-source";
@@ -74,30 +75,32 @@ const projectsLede = pt
             <a class="button primary" href={`${home}#projects`}>
               {pt ? "Ver projetos" : "View projects"} <span class="arrow" aria-hidden="true">→</span>
             </a>
-            <ul class="hero-links">
+            <ul class="hero-links hero-icons">
               <li>
-                <a class="text-link" href="https://github.com/ErickMurakami" target="_blank" rel="noopener noreferrer">
-                  GitHub ↗
+                <a href="https://github.com/ErickMurakami" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+                  <LavaIcon logo="/technologies/github.svg" />
                 </a>
               </li>
               <li>
-                <a class="text-link" href="https://www.linkedin.com/in/erick-murakami" target="_blank" rel="noopener noreferrer">
-                  LinkedIn ↗
+                <a href="https://www.linkedin.com/in/erick-murakami" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+                  <LavaIcon logo="/technologies/linkedin.svg" />
+                </a>
+              </li>
+              <li>
+                <a class="hero-contact" href={`${home}#contact`} aria-label={pt ? "Contato" : "Get in touch"} title={pt ? "Contato" : "Get in touch"}>
+                  <LavaIcon name="mail" />
                 </a>
               </li>
               <li>
                 <a
-                  class="text-link hero-resume"
+                  class="hero-resume"
                   href={pt ? "/resume/erick-murakami-curriculo-pt.pdf" : "/resume/erick-murakami-resume-en.pdf"}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={pt ? "Ver currículo" : "View CV"}
+                  title={pt ? "Ver currículo" : "View CV"}
                 >
-                  {pt ? "Ver currículo ↗" : "View CV ↗"}
-                </a>
-              </li>
-              <li>
-                <a class="text-link hero-contact" href={`${home}#contact`}>
-                  {pt ? "Contato →" : "Get in touch →"}
+                  <LavaIcon name="file" />
                 </a>
               </li>
             </ul>

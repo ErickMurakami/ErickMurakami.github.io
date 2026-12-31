@@ -188,12 +188,27 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 .hero .actions .button.primary { min-width: 200px; justify-content: space-between; }
 .hero-links { display: flex; flex-wrap: wrap; gap: 0 22px; list-style: none; margin: 0; padding: 0; }
 .hero-links a { font-size: 14px; }
-/* The CV link keeps the English box in every language ("View CV" is narrower than "Ver currículo"), so the links row and the buttons never reflow; the longer label simply extends to the right. The width sits on the list item, so the link itself stays aligned with GitHub and LinkedIn. */
-.hero-links li:has(.hero-resume) { inline-size: calc(5.22 * 14px); white-space: nowrap; }
-/* The contact link follows it: Portuguese gives the CV the 1.89 units it needs and takes them from the shorter "Contato", so the row is equally wide (and wraps alike) in both languages. */
-.hero-links li:has(.hero-contact) { inline-size: calc(7.3 * 14px); white-space: nowrap; }
-.hero-links li:has(.hero-resume):lang(pt) { inline-size: calc(7.11 * 14px); }
-.hero-links li:has(.hero-contact):lang(pt) { inline-size: calc(5.41 * 14px); }
+/* Icon links beside the projects button. */
+.hero-icons { align-items: center; gap: 4px; }
+.hero-icons a { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius); color: var(--foreground); }
+/* The drawing is a mask over the text colour; the lava lamp is a layer inside it that fades in on hover and focus. */
+.lava-icon { position: relative; display: inline-block; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.lava-icon-logo { width: 22px; height: 22px; }
+@media (prefers-reduced-motion: no-preference) {
+  .lava-icon::before {
+    content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity var(--dur-base) var(--ease);
+    background:
+      radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--lava-2) 0 24%, transparent 52%),
+      radial-gradient(circle at var(--lava-x2) var(--lava-y2), var(--lava-1) 0 22%, transparent 50%),
+      radial-gradient(circle at var(--lava-x3) var(--lava-y3), var(--lava-3) 0 18%, transparent 46%),
+      linear-gradient(var(--lava-base), var(--lava-base));
+    animation: lava-a 3.2s ease-in-out infinite alternate, lava-b 3.8s ease-in-out infinite alternate, lava-c 4.6s ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
+  a:is(:hover, :focus-visible) > .lava-icon::before { opacity: 1; animation-play-state: running; }
+}
+@media (prefers-reduced-motion: reduce) { a:is(:hover, :focus-visible) > .lava-icon { background: var(--link); } }
+@media (forced-colors: active) { .lava-icon { background: LinkText; forced-color-adjust: none; } .lava-icon::before { content: none; } }
 
 /* Production waveform behind the hero, held back to a texture. */
 .circuit-field {
@@ -288,7 +303,7 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 /* Titles carry the lava lamp while their row is hovered or focused. */
 .contact-links a:is(:hover, :focus-visible) .contact-arrow { animation: lava-ink 1.8s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: no-preference) {
-  .project-card h3 a, .post-item :is(h2, h3) a, :is(.contact-links, .contact-tiles) .contact-name {
+  .project-card h3 a, .post-item :is(h2, h3) a, :is(.contact-links, .contact-tiles) .contact-name, .contact-links .contact-detail {
     background:
       radial-gradient(circle at var(--lava-x1) var(--lava-y1), var(--lava-2) 0 24%, transparent 52%),
       radial-gradient(circle at var(--lava-x2) var(--lava-y2), var(--lava-1) 0 22%, transparent 50%),
@@ -302,7 +317,8 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
   }
   .project-card:is(:hover, :focus-within) h3 a,
   .post-item:is(:hover, :focus-within) :is(h2, h3) a,
-  :is(.contact-links, .contact-tiles) li > a:is(:hover, :focus-visible) .contact-name { color: transparent; animation-play-state: running; }
+  :is(.contact-links, .contact-tiles) li > a:is(:hover, :focus-visible) .contact-name,
+  .contact-links li > a:is(:hover, :focus-visible) .contact-detail { color: transparent; animation-play-state: running; }
 }
 .project-body { grid-column: 2 / -1; display: grid; gap: 20px; min-width: 0; margin-top: 22px; }
 .project-problem { display: grid; gap: 8px; max-width: 52ch; }
@@ -435,7 +451,7 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 .contact-name { font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: 500; letter-spacing: -.03em; color: var(--foreground); transition: color var(--dur-fast) var(--ease); }
 .contact-detail { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); text-align: right; overflow-wrap: anywhere; }
 .contact-arrow { color: var(--muted-foreground); transition: transform var(--dur-base) var(--ease), color var(--dur-fast) var(--ease); }
-.contact-links a:hover .contact-name { color: var(--link); }
+.contact-links a:hover :is(.contact-name, .contact-detail) { color: var(--link); }
 .contact-links a:hover .contact-arrow { color: var(--link); transform: translate(2px, -2px); }
 
 /* ------------------------------------------------------------------
@@ -464,6 +480,13 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 .contact-tile-mark { display: inline-grid; place-items: center; width: 32px; height: 32px; color: var(--foreground); }
 /* Brand marks in white so they sit on the indigo surface like the type. */
 .contact-tile-mark img { width: 28px; height: 28px; filter: brightness(0) invert(1); }
+/* Home chapter: icon, readable address, arrow on one row at every width. */
+.contact-links.resume-links a { grid-template-columns: 32px minmax(0, 1fr) 24px; gap: 20px; }
+.contact-links .lava-icon { width: 30px; height: 30px; }
+.contact-links .lava-icon-logo { width: 28px; height: 28px; margin-left: 1px; }
+.contact-links.resume-links :is(.lava-icon, .contact-detail, .contact-arrow) { grid-column: auto; grid-row: auto; }
+.contact-links .contact-detail { justify-self: start; font-size: 15px; text-align: left; color: var(--foreground); }
+@media (max-width: 560px) { .contact-links .contact-detail { font-size: 13px; } }
 .contact-signal { grid-column: 1 / -1; --wave-rest: #9fb2ff; --cobalt: #ffffff; color: #9fb2ff; }
 @media (max-width: 900px) {
   .contact-page { grid-template-columns: minmax(0, 1fr); align-items: start; }
@@ -662,6 +685,7 @@ html:has(.note) { overflow-anchor: none; }
   .hero .intro { font-size: 16px; min-block-size: 8.5em; }
   .hero .actions { flex-direction: column; align-items: flex-start; align-self: stretch; gap: 16px; }
   .hero .actions .button.primary { width: 100%; }
+  .hero-icons { margin-inline-start: -13px; }
   .specialty-strip > .shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .stack-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
   .expertise-grid { grid-template-columns: minmax(0, 1fr); }

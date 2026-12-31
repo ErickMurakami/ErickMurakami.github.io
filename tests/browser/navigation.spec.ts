@@ -305,3 +305,20 @@ for (const [prefix, contact, projects] of [["/", "Get in touch", "View projects"
     });
   }
 }
+
+for (const [prefix, cv, file] of [["/", "View CV", "erick-murakami-resume-en.pdf"], ["/pt/", "Ver currículo", "erick-murakami-curriculo-pt.pdf"]] as const) {
+  test(`home contact links show one CV and carry the lava lamp on hover: ${prefix}`, async ({ page }) => {
+    await page.goto(prefix);
+    await expect(page.locator('#contact a[href$=".pdf"]')).toHaveCount(1);
+    await expect(page.locator("#contact").getByRole("link", { name: cv })).toHaveAttribute("href", `/resume/${file}`);
+    for (const links of [page.locator(".hero-icons a"), page.locator("#contact .contact-links a")]) {
+      await expect(links).toHaveCount(4);
+      for (const link of await links.all()) {
+        const lava = () => link.locator(".lava-icon").evaluate((el) => getComputedStyle(el, "::before").opacity);
+        expect(await lava()).toBe("0");
+        await link.hover();
+        await expect.poll(lava).toBe("1");
+      }
+    }
+  });
+}

@@ -167,7 +167,7 @@ test("language switch preserves case-study route and resume language", async ({
   await expect(page).toHaveURL(/\/projects\/econolyze\/$/);
   await page.goto("/pt/");
   await expect(
-    page.getByRole("link", { name: "Ver currículo", exact: false }),
+    page.locator(".hero").getByRole("link", { name: "Ver currículo", exact: true }),
   ).toHaveAttribute("href", "/resume/erick-murakami-curriculo-pt.pdf");
   await page
     .getByRole("link", {
@@ -176,7 +176,7 @@ test("language switch preserves case-study route and resume language", async ({
     })
     .click();
   await expect(
-    page.getByRole("link", { name: "View CV", exact: false }),
+    page.locator(".hero").getByRole("link", { name: "View CV", exact: true }),
   ).toHaveAttribute("href", "/resume/erick-murakami-resume-en.pdf");
 });
 

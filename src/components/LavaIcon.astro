@@ -1,0 +1,14 @@
+---
+// An icon used as a mask, so the lava lamp can flow inside the drawing while its link is hovered or focused.
+import { iconPaths } from "../lib/icons";
+interface Props {
+  /** A logo file under public/, or the name of a line icon. */
+  logo?: string;
+  name?: string;
+}
+const { logo, name = "arrow" } = Astro.props;
+const drawing = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${iconPaths[name] ?? iconPaths.arrow}"/></svg>`;
+const mask = logo ?? `data:image/svg+xml,${encodeURIComponent(drawing)}`;
+---
+
+<span class:list={["lava-icon", { "lava-icon-logo": logo }]} style={`--icon:url("${mask}")`} aria-hidden="true"></span>
