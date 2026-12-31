@@ -1,0 +1,58 @@
+name: Check pull request text
+# GitHub adds a permanent mention to any external pull request, issue or commit cited in a pull
+# request title, description or commit message. Links inside files, such as README.md, do not.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: pr-text-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  external-references:
+    name: No external references
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Look for references to other people's repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        shell: python3 {0}
+        run: |
+          import json, os, re, subprocess, sys
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          owner = os.environ["GITHUB_REPOSITORY_OWNER"].lower()
+          pull = f"repos/{repo}/pulls/{os.environ['PR_NUMBER']}"
+
+          def api(*args):
+              return subprocess.run(["gh", "api", *args], check=True, capture_output=True, text=True).stdout
+
+          # redirect.github.com is allowed: GitHub documents it as the way to link without a backlink.
+          PATTERNS = [
+              re.compile(r"(?<![\w./-])([A-Za-z0-9-]+)/[\w.-]+(?:#\d+|@[0-9a-f]{7,40})\b"),
+              re.compile(r"(?<![\w.-])(?:www\.)?github\.com/([A-Za-z0-9-]+)/[\w.-]+/(?:pull|issues|commit|discussions)/\w+", re.I),
+          ]
+
+          data = json.loads(api(pull))
+          texts = [("title", data["title"]), ("description", data["body"] or "")]
+          for line in api("--paginate", f"{pull}/commits", "--jq", ".[] | {sha, message: .commit.message} | @json").splitlines():
+              commit = json.loads(line)
+              texts.append((f"commit {commit['sha'][:7]}", commit["message"]))
+
+          found = [
+              (place, match.group(0))
+              for place, text in texts
+              for pattern in PATTERNS
+              for match in pattern.finditer(text)
+              if match.group(1).lower() != owner
+          ]
+          for place, reference in found:
+              print(f"::error title=External reference::{place}: {reference}")
+          if found:
+              print("Describe the contribution in words, or link it through https://redirect.github.com/.")
+              sys.exit(1)
+          print("No external references found.")
