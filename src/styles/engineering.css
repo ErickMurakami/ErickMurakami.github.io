@@ -188,12 +188,13 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 .hero .actions .button.primary { min-width: 200px; justify-content: space-between; }
 .hero-links { display: flex; flex-wrap: wrap; gap: 0 22px; list-style: none; margin: 0; padding: 0; }
 .hero-links a { font-size: 14px; }
-/* Icon links beside the projects button. */
-.hero-icons { align-items: center; gap: 4px; }
-.hero-icons a { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius); color: var(--foreground); }
+/* Icon links beside the projects button and in the footer. */
+:is(.hero-icons, .footer-icons) { align-items: center; gap: 4px; }
+:is(.hero-icons, .footer-icons) a { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius); color: var(--foreground); }
 /* The drawing is a mask over the text colour; the lava lamp is a layer inside it that fades in on hover and focus. */
 .lava-icon { position: relative; display: inline-block; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
 .lava-icon-logo { width: 22px; height: 22px; }
+.text-link .lava-icon { flex: none; width: 16px; height: 16px; }
 @media (prefers-reduced-motion: no-preference) {
   .lava-icon::before {
     content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity var(--dur-base) var(--ease);
@@ -517,7 +518,10 @@ h1.chapter-heading { font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-h
 .case-facts { grid-column: 2; display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 16px 56px; margin: 8px 0 0; }
 .case-facts dt { margin-bottom: 6px; }
 .case-facts dd { margin: 0; font-size: 14px; }
-.case-facts .text-link { min-height: 0; font-size: 14px; }
+/* The icon keeps the column width of the text it replaced, so the facts row stays in place. */
+.case-facts > div:has(.source-link) { min-width: 168px; }
+/* A 44px target around the icon, pulled back so the drawing lines up with its label. */
+.source-link { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -11px; border-radius: var(--radius); color: var(--foreground); }
 
 .reading-layout { display: grid; grid-template-columns: var(--rail) minmax(0, 72ch); gap: 48px; align-items: start; }
 .reading-layout > aside { position: sticky; top: calc(var(--header-offset, 96px) + 8px); display: flex; flex-direction: column; gap: 2px; max-height: calc(100dvh - var(--header-offset, 96px) - 24px); overflow: auto; font-size: 13px; color: var(--muted-foreground); }

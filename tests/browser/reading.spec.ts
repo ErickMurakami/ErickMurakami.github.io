@@ -72,6 +72,7 @@ test("footer keeps professional links reachable on every route", async ({ page }
     await expect(footer.locator('a[href="https://github.com/ErickMurakami"]')).toHaveCount(1);
     await expect(footer.locator('a[href="https://www.linkedin.com/in/erick-murakami"]')).toHaveCount(1);
     await expect(footer.locator('a[href$=".pdf"]')).toHaveCount(1);
+    await expect(footer.locator(".footer-icons a[aria-label] > .lava-icon")).toHaveCount(4);
     await expect(footer.locator(".brand-symbol")).toHaveText("EM.");
   }
 });
