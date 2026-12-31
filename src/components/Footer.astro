@@ -1,5 +1,6 @@
 ---
 import SignalStrip from "./SignalStrip.astro";
+import LavaIcon from "./LavaIcon.astro";
 // Footer: a thin animated echo of the hero waveform over a single quiet line
 // (mark, sign-off, links, back to top). The strip pulses only while visible
 // and holds still with reduced motion.
@@ -13,10 +14,12 @@ const pt = locale === "pt";
 const t = (en: string, br: string) => (pt ? br : en);
 const cv = pt ? "/resume/erick-murakami-curriculo-pt.pdf" : "/resume/erick-murakami-resume-en.pdf";
 const email = "erickmurakami.ehm@gmail.com";
-const external = [
-  ["https://github.com/ErickMurakami", "GitHub ↗"],
-  ["https://www.linkedin.com/in/erick-murakami", "LinkedIn ↗"],
-  [cv, t("CV ↗", "Currículo ↗")],
+// The same icons, in the same order, as the home hero.
+const icons = [
+  { href: "https://github.com/ErickMurakami", label: "GitHub", logo: "/technologies/github.svg" },
+  { href: "https://www.linkedin.com/in/erick-murakami", label: "LinkedIn", logo: "/technologies/linkedin.svg" },
+  { href: `mailto:${email}`, label: t("Email", "E-mail"), name: "mail" },
+  { href: cv, label: t("View CV", "Ver currículo"), name: "file" },
 ];
 ---
 
@@ -30,9 +33,20 @@ const external = [
     </p>
     <ul class="footer-inline">
       {links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
-      <li class="footer-split"><a href={`mailto:${email}`}>{t("Email", "E-mail")}</a></li>
-      {external.map(([href, label], i) => (
-        <li><a href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>
+    </ul>
+    <ul class="footer-icons">
+      {icons.map(({ href, label, logo, name }) => (
+        <li>
+          <a
+            href={href}
+            target={href.startsWith("mailto:") ? undefined : "_blank"}
+            rel={href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+            aria-label={label}
+            title={label}
+          >
+            <LavaIcon logo={logo} name={name} />
+          </a>
+        </li>
       ))}
     </ul>
     <a class="footer-top" href="#main">{t("Back to top", "Voltar ao topo")} <span aria-hidden="true">↑</span></a>

@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import ProjectCard from "./ProjectCard.astro";
 import TechLabel from "./TechLabel.astro";
+import LavaIcon from "./LavaIcon.astro";
 import { githubProjects } from "../lib/projects";
 interface Props {
   projects: (CollectionEntry<"projects"> | CollectionEntry<"projectsPt">)[];
@@ -50,7 +51,8 @@ const additional = githubProjects.filter(
             target="_blank"
             rel="noopener noreferrer"
           >
-            {pt ? "Ver código no GitHub ↗" : "View source on GitHub ↗"}
+            {pt ? "Ver código no GitHub" : "View source on GitHub"}
+            <LavaIcon logo="/technologies/github.svg" />
           </a>
         </article>
       ))}
